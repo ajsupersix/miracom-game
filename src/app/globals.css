@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* 브랜드 색상은 여기에서만 바꾸면 전체에 적용된다. */
+@theme {
+  --color-brand: #007dc5; /* CI Blue */
+  --color-ink: #1d1d1d; /* CI Black */
+  --color-navy: #0a1633;
+  --color-gold: #e5c07b;
+  --color-silver: #cfd8e3;
+  --color-bronze: #d39a6a;
+}
+
+@theme inline {
+  --font-sans: "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1200px 700px at 50% -10%, color-mix(in srgb, var(--color-brand) 35%, transparent), transparent 70%),
+    var(--color-navy);
+  background-attachment: fixed;
+  color: #fff;
+  word-break: keep-all;
+}
+
+.gold-text {
+  background: linear-gradient(100deg, #c99b4a 0%, #f6e2b3 35%, var(--color-gold) 55%, #fff4d6 70%, #c99b4a 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+}
+
+.sparkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-text,
+  .sparkle {
+    animation: none;
+  }
+}
