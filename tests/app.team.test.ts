@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { parseEmails, winnerOf } from "@/lib/teams";
+import { addTap, emptyBuckets, mergeBuckets, ropePosition, ropeStep, ropeWobble, tugResult, tugStep } from "@/lib/tug";
+
+describe("이메일 목록", () => {
+  it("여러 구분 기호를 처리하고 소문자·중복 제거한다", () => {
+    expect(parseEmails("A@x.com, b@x.com\n홍길동 <a@x.com>; bad@x")).toEqual({
+      emails: ["a@x.com", "b@x.com"],
+      invalid: ["bad@x"],
+    });
+  });
+
+  it("동점이면 우승 팀이 없다", () => {
+    expect(winnerOf([{ team: "A", points: 30 }, { team: "B", points: 49 }])).toBe("B");
+    expect(winnerOf([{ team: "A", points: 0 }, { team: "B", points: 0 }])).toBeNull();
+  });
+});
+
+describe("줄다리기 계산", () => {
+  const round = { starts_at: "2026-12-20T00:00:10Z", ends_at: "2026-12-20T00:00:25Z" };
+  const at = (seconds: number) => Date.parse("2026-12-20T00:00:00Z") + seconds * 1000;
+
+  it("서버 시각으로 구간을 정한다", () => {
+    expect(tugStep(round, at(6))).toEqual({ step: "countdown", count: 3 });
+    expect(tugStep(round, at(9.5))).toEqual({ step: "countdown", count: 1 });
+    expect(tugStep(round, at(10))).toEqual({ step: "running", leftMs: 15000, bucket: 0 });
+    expect(tugStep(round, at(24.9))).toMatchObject({ bucket: 14 });
+    expect(tugStep(round, at(25))).toEqual({ step: "closing" });
+  });
+
+  it("초당 최대치를 넘는 탭은 세지 않고 저장된 값과 합친다", () => {
+    const buckets = emptyBuckets(2);
+    expect([addTap(buckets, 0, 1), addTap(buckets, 0, 1), addTap(buckets, 2, 1)]).toEqual([true, false, false]);
+    expect(mergeBuckets(buckets, [0, 4])).toEqual([1, 4]);
+  });
+
+  it("깃발은 목표를 부드럽게 따라가고 접전에서만 흔들린다", () => {
+    const next = ropeStep(0, 1, 16);
+    expect(next).toBeGreaterThan(0);
+    expect(next).toBeLessThan(0.2);
+    expect(ropeStep(0, 1, 2000)).toBeCloseTo(1, 2);
+    expect(ropeWobble(0, 100)).not.toBe(0);
+    expect(Math.abs(ropeWobble(0.5, 100))).toBe(0);
+  });
+
+  it("휴대폰의 팀 결과 문구", () => {
+    expect(tugResult("A", null, "A").title).toBe("우리 팀 승리!");
+    expect(tugResult("A", null, "B").title).toBe("B팀 승리");
+    expect(tugResult("A", null, null).title).toBe("경기가 중단됐습니다");
+  });
+
+  it("깃발은 우세한 팀 쪽으로 움직인다", () => {
+    const totals = { round_id: "r", a_taps: 40, a_players: 4, b_taps: 30, b_players: 2 };
+    expect(ropePosition(totals, "total")).toBeLessThan(0);
+    expect(ropePosition(totals, "average")).toBeGreaterThan(0);
+    expect(ropePosition({ ...totals, a_taps: 0, b_taps: 0 }, "total")).toBe(0);
+    expect(ropePosition({ ...totals, b_taps: 0 }, "total")).toBe(-1);
+  });
+});

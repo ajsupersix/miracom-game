@@ -1,13 +1,13 @@
 # 미라콤아이앤씨 People팀 2026 송년회 미니게임
 
-Next.js(App Router) + Supabase + Tailwind. 화면: `/`(게임), `/leaderboard`(모바일 순위), `/dashboard`(프로젝터용 16:9).
+Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따라 자동 전환), `/leaderboard`(모바일 순위), `/dashboard`(프로젝터용 16:9), `/host`(사회자), `/admin`(팀 배정).
 
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에 `supabase/migrations/0001_init.sql` 전체를 붙여 넣고 **한 번** 실행합니다. 이어서 `0002_admin.sql`도 같은 방법으로 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0004`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
-4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 필요 없으니 넣지 마세요.
+4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
 
 ## 2. 로그인 설정 (Google, 카카오)
 
@@ -57,15 +57,14 @@ Vercel: 저장소를 가져오기(또는 `npx vercel`) → 환경 변수 `NEXT_P
 - [ ] 예상 인원이 Supabase 요금제의 **Realtime 동시 접속 한도** 안인지 확인
 - [ ] 무료 프로젝트는 오래 쓰지 않으면 일시 중지되므로 당일 아침에 접속 확인
 - [ ] 지연 분포 확인(아래 SQL) 후 필요하면 허용치 조정
-- [ ] 테스트 기록 삭제
+- [ ] `/admin`에서 팀 배정 확인 (미배정 로그인 사용자가 없는지)
+- [ ] 휴대폰 여러 대(iPhone·Android 포함)로 대기 → 7.77 → 줄다리기 → 최종 결과까지 리허설
+- [ ] 리허설 중 Supabase의 Realtime 보고서에서 메시지 한도를 넘지 않는지 확인
+- [ ] `/host`의 **기록 전체 초기화**로 테스트 기록 삭제
 
 ## 5. 운영 SQL (Supabase SQL Editor)
 
 ```sql
--- 게임 닫기 / 열기 (설치 직후에는 열려 있습니다)
-update games set is_open = false where id = 'stopwatch-777';
-update games set is_open = true  where id = 'stopwatch-777';
-
 -- 지연 분포: 서버 시간 - 기기 시간 (ms)
 select status, count(*), min(server_elapsed_ms - client_elapsed_ms),
        percentile_cont(0.95) within group (order by server_elapsed_ms - client_elapsed_ms) as p95,
@@ -103,27 +102,79 @@ delete from attempts;
 
 전체 또는 도전 횟수를 모두 쓴 사람을 초기화합니다. 도전 횟수와 순위 기록이 함께 삭제되며 되돌릴 수 없습니다. 마지막 도전이 진행 중인 사람은 "모두 쓴 사람" 초기화에서 제외됩니다. 참가자는 게임 화면을 새로고침해야 다시 도전할 수 있습니다.
 
-1. `supabase/migrations/0002_admin.sql` 전체를 SQL Editor에서 **한 번** 실행합니다.
-2. 관리자 계정으로 앱에 한 번 로그인한 뒤, 아래 SQL로 관리자를 등록합니다.
+1. 1의 마이그레이션을 모두 실행합니다.
+2. 아래 SQL로 관리자 이메일을 등록합니다. (소문자로 입력. 로그인 전에 등록해도 됩니다.) `/host`와 `/admin`은 등록한 관리자만 열 수 있습니다.
 
 ```sql
-insert into admins select id from auth.users where email = '관리자@gmail.com';
+insert into admin_emails values ('관리자@gmail.com');
 ```
 
-관리자 해제: `delete from admins where user_id = (select id from auth.users where email = '관리자@gmail.com');`
+관리자 해제: `delete from admin_emails where email = '관리자@gmail.com';`
+(이전 방식인 `admins` 테이블에 등록한 계정도 계속 관리자입니다.)
 
 ## 6. 기록 판정과 한계
 
 - **시작 버튼을 누르는 순간** 서버가 1회를 차감합니다. 새로고침이나 여러 탭으로 늘릴 수 없고, 중단한 도전은 돌려주지 않습니다.
 - 공식 기록은 기기에서 잰 값(0.01초 미만 버림)입니다. 서버가 잰 시간과의 차이가 `-100ms ~ +5000ms`를 벗어나거나 60초를 넘으면 무효입니다. (새로 설치하면 5의 "허용 지연 조정" SQL을 실행해야 `+5000ms`가 됩니다.)
 - 개발 지식이 있는 사람은 이 허용 범위 안에서 값을 조작할 수 있습니다. 상품이 걸린 순위는 위의 SQL로 확인하세요.
-- 모든 Google·카카오 계정이 로그인할 수 있어, 여러 계정으로 추가 도전하거나 외부인이 참여할 수 있습니다. 행사 시간에만 게임을 여세요.
-- Google과 카카오의 확인된 이메일이 같으면 Supabase가 같은 사용자로 연결합니다. 이메일이 다르거나 없으면 별도 계정이 되어 도전 횟수가 늘어나므로, 시상 전에 같은 이름이 있는지 확인하세요.
+- 모든 Google·카카오 계정이 로그인할 수 있지만, 게임은 **팀이 배정된 사람**만 참여합니다. 한 사람에게 계정 두 개를 배정하지 않도록 확인하세요.
+- Google과 카카오의 확인된 이메일이 같으면 Supabase가 같은 사용자로 연결합니다. 이메일이 다르거나 없으면 별도 계정이 되므로, `/admin`에서 같은 이름이 있는지 확인하세요.
+- 줄다리기의 초당 탭 제한은 과도한 값만 막습니다. 제한에 맞춘 자동 입력은 구별할 수 없습니다.
 
-## 7. 게임 추가
+## 7. 행사 진행
 
-1. `games` 테이블에 행을 추가합니다. (`max_attempts` 등 설정 포함)
-2. `src/games/<id>/`에 플레이 컴포넌트를 만들고 `src/games/registry.ts`에 등록합니다.
-3. 현재 `start_attempt`/`stop_attempt`는 **목표 시간에 가까울수록 이기는 시간 게임**용입니다. 판정 방식이 다르면 새 마이그레이션에 전용 함수를 추가하고, `scores.rank_value`(작을수록 상위)에 맞춰 저장하세요.
+### 팀 배정 (`/admin`)
+
+- A팀·B팀 이메일 목록을 붙여 넣으면 로그인할 때 팀이 정해집니다. 확인된 이메일에만 적용됩니다.
+- 팀이 없는 사람에게는 "관리자에게 문의하세요" 화면이 보입니다. `/admin`의 **팀 미배정 로그인 사용자**에서 팀을 고르면 자동으로 넘어갑니다. 이메일이 없는 카카오 계정은 이 방법으로 배정합니다.
+- 실제 이메일 목록은 저장소에 넣지 않습니다.
+
+### 사회자 (`/host`)
+
+`게임 시작 → 게임 종료 → 결과 공개 → 다음 스테이지` 순서로 누릅니다.
+
+- 진행 중인 게임만 기록을 제출할 수 있습니다. 7.77은 종료 전에 시작한 도전을 종료 후 15초까지 받습니다.
+- 팀 점수는 **결과 공개** 때 반영됩니다. 개인전은 팀 배정자 순위로 1위 20점 … 20위 1점, 팀전은 승리 팀 30점입니다.
+- 종료한 게임을 다시 시작하면 그 스테이지의 공개와 점수가 취소됩니다. 사용한 도전 횟수는 유지됩니다.
+- 대시보드는 `/dashboard`를 프로젝터에 띄워 두면 자동으로 바뀝니다.
+
+### 팀 줄다리기
+
+- 게임 시작을 누르면 3-2-1 뒤 15초간 진행하고, 마감 3초 후 자동으로 집계·발표합니다. `게임 종료`나 `결과 공개`는 누르지 않습니다.
+- 마감 전에 `게임 종료`를 누르면 그 판은 무효입니다. 동점이면 `게임 시작`으로 다시 겨룹니다.
+- 판정 방식(1인당 평균 / 팀 합계)은 시작 전에 `/host`에서 고릅니다. 평균은 게임 화면을 연 팀원 전체(0회 포함)로 나눕니다.
+- iPhone 브라우저는 웹 진동을 지원하지 않습니다.
+- 깃발은 판정 방식(평균 또는 합계)의 값으로 `(A − B) / (A + B)`를 구해 3배 확대하며, 가운데에서 화면 폭의 40%까지 움직입니다.
+
+### 가짜 참가자로 리허설
+
+`scripts/tug-bots.mjs`는 A팀·B팀 10명씩의 임시 계정을 만들어 무작위 속도로 연타합니다. **실제 DB를 사용하므로 행사 중에는 실행하지 마세요.**
+
+```powershell
+$env:SUPABASE_SECRET_KEY="sb_secret_..."   # Project Settings → API Keys. 파일에 저장하지 않습니다.
+npm run bots                                # 준비되면 /host에서 줄다리기 [게임 시작]
+Remove-Item Env:SUPABASE_SECRET_KEY
+```
+
+- 끝낼 때 Ctrl+C를 누르면 임시 계정을 지웁니다. 창을 그냥 닫았다면 `npm run bots -- --cleanup`을 실행합니다.
+- 계정을 지워도 승리 결과와 팀 점수는 남습니다. 리허설 후 `/host`의 **기록 전체 초기화**를 누르세요.
+- 시간·초당 제한은 `games.config`에서 바꿉니다.
+
+```sql
+update games set config = jsonb_set(config, '{duration_s}', '20') where id = 'tug-of-war';
+update games set config = jsonb_set(config, '{max_taps_per_sec}', '12') where id = 'tug-of-war';
+```
+
+## 8. 게임 추가와 순서 변경
+
+1. `games` 테이블에 행을 추가합니다. (`mode`: `individual` 또는 `team`)
+2. `stages` 테이블에 행을 추가합니다. 진행 순서는 `sort_order`입니다.
+3. 개인전은 `src/games/<id>/`에 플레이 컴포넌트를 만들고 `src/games/registry.ts`에 등록합니다. 팀전은 `engine` 설정이 없으면 현장 게임으로 보고 `/host`에서 승리 팀을 선택합니다.
+4. 현재 `start_attempt`/`stop_attempt`는 **목표 시간에 가까울수록 이기는 시간 게임**용입니다. 판정 방식이 다르면 새 마이그레이션에 전용 함수를 추가하고, `scores.rank_value`(작을수록 상위)에 맞춰 저장하세요.
+
+```sql
+-- 예: 순서 바꾸기 (sort_order는 겹칠 수 없습니다)
+update stages set sort_order = 35 where id = 'stopwatch-777';
+```
 
 색상은 `src/app/globals.css`의 `@theme`에서, 로고는 `public/logo.png`에서 바꿉니다.

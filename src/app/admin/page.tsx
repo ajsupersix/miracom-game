@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import { requireProfile } from "@/lib/auth";
 import type { Game, Participant } from "@/lib/types";
 import ResetPanel from "./ResetPanel";
+import TeamPanel, { type TeamEmail, type TeamUser } from "./TeamPanel";
 
 export default async function AdminPage() {
   const { supabase, displayName } = await requireProfile("/admin");
@@ -10,11 +12,16 @@ export default async function AdminPage() {
   if (admin.error) throw new Error(admin.error.message);
   if (admin.data !== true) notFound();
 
-  const games = await supabase.from("games").select("*").order("sort_order").returns<Game[]>();
-  if (games.error) throw new Error(games.error.message);
+  const [games, users, emails] = await Promise.all([
+    supabase.from("games").select("*").eq("mode", "individual").order("sort_order").returns<Game[]>(),
+    supabase.rpc("admin_users"),
+    supabase.rpc("admin_team_emails"),
+  ]);
+  const error = games.error ?? users.error ?? emails.error;
+  if (error) throw new Error(error.message);
 
   const sections = await Promise.all(
-    games.data.map(async (game) => {
+    games.data!.map(async (game) => {
       const { data, error } = await supabase.rpc("admin_participants", { p_game_id: game.id });
       if (error) throw new Error(error.message);
       return { game, participants: data as Participant[] };
@@ -25,7 +32,13 @@ export default async function AdminPage() {
     <>
       <Header displayName={displayName} />
       <main className="mx-auto max-w-xl space-y-10 px-4 py-6">
-        <h1 className="text-2xl font-bold">관리자</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">관리자</h1>
+          <Link href="/host" className="font-bold text-gold underline underline-offset-4">
+            사회자 화면
+          </Link>
+        </div>
+        <TeamPanel users={users.data as TeamUser[]} emails={emails.data as TeamEmail[]} />
         {sections.map(({ game, participants }) => (
           <ResetPanel key={game.id} game={game} participants={participants} />
         ))}

@@ -8,6 +8,8 @@
   --color-gold: #e5c07b;
   --color-silver: #cfd8e3;
   --color-bronze: #d39a6a;
+  --color-team-a: #e5484d;
+  --color-team-b: #1f9d6b;
 }
 
 @theme inline {

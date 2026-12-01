@@ -1,0 +1,169 @@
+import type { PGlite } from "@electric-sql/pglite";
+import { beforeEach, describe, expect, it } from "vitest";
+import { A, B, createDb } from "./harness";
+
+const HOST = "00000000-0000-0000-0000-0000000000f0";
+const A2 = "00000000-0000-0000-0000-0000000000a2";
+
+let t: Awaited<ReturnType<typeof createDb>>;
+let db: PGlite;
+let as: typeof t.as;
+
+type Tug = {
+  round_id: string;
+  status: string;
+  winner_team: string | null;
+  a_taps: number;
+  a_players: number;
+  b_taps: number;
+  my_buckets: number[] | null;
+};
+
+const tug = async (uid = HOST) => (await as<{ s: Tug | null }>(uid, "select tug_state() as s"))[0].s!;
+const version = async () => (await as<{ version: number }>(HOST, "select version from event_state"))[0].version;
+const act = async (action: string) => as(HOST, "select host_action($1, $2)", [action, await version()]);
+const join = (uid: string, round: string) => as(uid, "select tug_join($1)", [round]);
+const submit = async (uid: string, round: string, buckets: number[]) =>
+  (await as<{ n: number }>(uid, "select tug_submit($1, $2) as n", [round, buckets]))[0].n;
+/** 판이 시작된 지 seconds초가 지난 것처럼 만든다. */
+const elapse = (seconds: number) =>
+  db.query(
+    `update tug_rounds set starts_at = clock_timestamp() - make_interval(secs => $1),
+       ends_at = clock_timestamp() - make_interval(secs => $1) + make_interval(secs => duration_s)`,
+    [seconds],
+  );
+const finalize = (round: string) => as(A, "select tug_finalize($1)", [round]);
+const full = (n: number) => Array<number>(15).fill(n);
+
+let round: string;
+
+beforeEach(async () => {
+  t = await createDb();
+  ({ db, as } = t);
+  await t.addUser(HOST, "사회자");
+  await t.addUser(A, "에이", "A");
+  await t.addUser(A2, "에이둘", "A");
+  await t.addUser(B, "비이", "B");
+  await db.query("insert into admins values ($1)", [HOST]);
+  await t.setStage("tug-of-war", "ready");
+  await act("start");
+  round = (await tug()).round_id;
+});
+
+describe("줄다리기 탭 제출", () => {
+  it("시작 시각은 서버가 4초 뒤로 정하고 15초간 진행한다", async () => {
+    const { rows } = await db.query<{ lead: number; length: number }>(
+      `select round(extract(epoch from starts_at - clock_timestamp()))::int as lead,
+              extract(epoch from ends_at - starts_at)::int as length from tug_rounds`,
+    );
+    expect(rows).toEqual([{ lead: 4, length: 15 }]);
+  });
+
+  it("시작 전의 탭은 무시한다", async () => {
+    await join(A, round);
+    expect(await submit(A, round, full(10))).toBe(0);
+  });
+
+  it("초당 최대치를 넘거나 아직 오지 않은 시간의 탭은 무시한다", async () => {
+    await join(A, round);
+    await elapse(2.2); // 1~3번째 칸까지 열림
+    expect(await submit(A, round, full(100))).toBe(45);
+  });
+
+  it("누적값을 다시 보내거나 작은 값을 보내도 두 번 세거나 줄지 않는다", async () => {
+    await join(A, round);
+    await elapse(5);
+    expect(await submit(A, round, [5, 5])).toBe(10);
+    expect(await submit(A, round, [5, 5])).toBe(10);
+    expect(await submit(A, round, [1, 7, -3])).toBe(12);
+    expect((await tug(A)).my_buckets?.slice(0, 3)).toEqual([5, 7, 0]);
+  });
+
+  it("종료 3초 뒤에는 받지 않는다", async () => {
+    await join(A, round);
+    await elapse(17);
+    expect(await submit(A, round, [3])).toBe(3);
+    await elapse(19);
+    await expect(submit(A, round, [9])).rejects.toThrow("ROUND_CLOSED");
+  });
+
+  it("팀이 없거나 참여하지 않으면 제출할 수 없고 직접 쓸 수 없다", async () => {
+    await expect(join(HOST, round)).rejects.toThrow("TEAM_REQUIRED");
+    await expect(submit(A, round, [1])).rejects.toThrow("NOT_JOINED");
+    await expect(as(A, "update tug_players set taps = 999")).rejects.toThrow(/permission denied/);
+    await expect(as(A, "select tug_broadcast($1)", [round])).rejects.toThrow(/permission denied/);
+    await expect(as(A, "insert into realtime.messages values ('tug', 'broadcast', 'totals', '{}')")).rejects.toThrow(
+      /row-level security/,
+    );
+  });
+
+  it("합계를 비공개 채널로 방송한다", async () => {
+    await join(A, round);
+    const { rows } = await db.query<{ payload: { a_players: number } }>(
+      "select payload from realtime.messages where topic = 'tug'",
+    );
+    expect(rows[0].payload.a_players).toBe(1);
+  });
+});
+
+describe("줄다리기 판정", () => {
+  /** A팀 2명(30, 0), B팀 1명(20) */
+  async function playRound() {
+    for (const uid of [A, A2, B]) await join(uid, round);
+    await elapse(5);
+    await submit(A, round, [15, 15]);
+    await submit(B, round, [10, 10]);
+    await elapse(19);
+  }
+
+  it("마감 전에는 집계하지 않는다", async () => {
+    await expect(finalize(round)).rejects.toThrow("TOO_EARLY");
+  });
+
+  it("평균 방식: 참여 인원(0번 포함) 1인당 탭 수로 비교하고 바로 공개한다", async () => {
+    await playRound();
+    await finalize(round);
+    await finalize(round); // 반복 호출해도 같다.
+    expect(await tug()).toMatchObject({ status: "done", winner_team: "B", a_taps: 30, a_players: 2, b_taps: 20 });
+    expect(await as(A, "select phase, revealed, winner_team from get_event_state()")).toEqual([
+      { phase: "ended", revealed: true, winner_team: "B" },
+    ]);
+    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 0 }, { points: 30 }]);
+  });
+
+  it("합계 방식", async () => {
+    await act("end");
+    await as(HOST, "select host_set_tug_metric('total')");
+    await act("start");
+    round = (await tug()).round_id;
+    await playRound();
+    await finalize(round);
+    expect((await tug()).winner_team).toBe("A");
+  });
+
+  it("동점은 공개하지 않는다", async () => {
+    await join(A, round);
+    await join(B, round);
+    await elapse(19);
+    await finalize(round);
+    expect(await as(A, "select phase, revealed, winner_team from get_event_state()")).toEqual([
+      { phase: "ended", revealed: false, winner_team: null },
+    ]);
+  });
+
+  it("마감 전에 종료하면 무효, 다시 시작하면 이전 점수가 취소된다", async () => {
+    await playRound();
+    await finalize(round);
+    await act("start");
+    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 0 }, { points: 0 }]);
+    expect((await tug()).round_id).not.toBe(round);
+    await act("end");
+    expect(await tug()).toBeNull();
+  });
+
+  it("전체 초기화는 판 기록도 지운다", async () => {
+    await join(A, round);
+    await as(HOST, "select host_reset_all()");
+    expect((await db.query("select 1 from tug_players")).rows).toHaveLength(0);
+  });
+});

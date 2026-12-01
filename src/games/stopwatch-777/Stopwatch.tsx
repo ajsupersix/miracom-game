@@ -14,6 +14,7 @@ type Result = { status: "valid" | "rejected"; result_value: number };
 const START_ERRORS: Record<string, string> = {
   NO_ATTEMPTS_LEFT: "도전 횟수를 모두 사용했습니다.",
   GAME_CLOSED: "지금은 참여할 수 없습니다. 진행자의 안내를 기다려 주세요.",
+  TEAM_REQUIRED: "팀이 배정되지 않았습니다. 관리자에게 문의하세요.",
 };
 
 const STATUS_LABEL: Record<Attempt["status"], string> = {
@@ -26,7 +27,7 @@ const STATUS_LABEL: Record<Attempt["status"], string> = {
 /** 실수로 두 번 누르는 것을 막는 시간 */
 const GUARD_MS = 700;
 
-export default function Stopwatch({ game, initialAttempts }: PlayProps) {
+export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
   const [attempts, setAttempts] = useState(initialAttempts);
   const [used, setUsed] = useState(initialAttempts.length);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -79,7 +80,7 @@ export default function Stopwatch({ game, initialAttempts }: PlayProps) {
   }
 
   async function start() {
-    if (!["idle", "result"].includes(phaseRef.current) || left === 0 || !game.is_open) return;
+    if (!["idle", "result"].includes(phaseRef.current) || left === 0 || !open) return;
     go("starting");
     setResult(null);
     setMessage("");
@@ -132,8 +133,13 @@ export default function Stopwatch({ game, initialAttempts }: PlayProps) {
         go("result");
         return;
       }
-      if (error.message.includes("ATTEMPT_CLOSED")) {
-        setMessage("다른 화면에서 새 도전이 시작되어 이번 기록은 반영되지 않았습니다.");
+      const closed = error.message.includes("STAGE_CLOSED");
+      if (closed || error.message.includes("ATTEMPT_CLOSED")) {
+        setMessage(
+          closed
+            ? "게임이 종료되어 이번 기록은 반영되지 않았습니다."
+            : "다른 화면에서 새 도전이 시작되어 이번 기록은 반영되지 않았습니다.",
+        );
         setDisplay(formatCs(Math.floor(elapsedMs / 10)));
         await refreshAttempts();
         guard();
@@ -150,12 +156,12 @@ export default function Stopwatch({ game, initialAttempts }: PlayProps) {
   const exact = result?.status === "valid" && result.result_value === game.target_value;
 
   const button = {
-    idle: { label: left === 0 ? "도전 완료" : "시작", disabled: left === 0 || !game.is_open },
+    idle: { label: left === 0 ? "도전 완료" : "시작", disabled: left === 0 || !open },
     starting: { label: "준비 중…", disabled: true },
     running: { label: "정지", disabled: guarded },
     sending: { label: "기록 확인 중…", disabled: true },
     sendFailed: { label: "다시 전송", disabled: false },
-    result: { label: left === 0 ? "도전 완료" : "다시 도전", disabled: guarded || left === 0 || !game.is_open },
+    result: { label: left === 0 ? "도전 완료" : open ? "다시 도전" : "게임 종료", disabled: guarded || left === 0 || !open },
   }[phase];
 
   return (
@@ -206,8 +212,8 @@ export default function Stopwatch({ game, initialAttempts }: PlayProps) {
           )}
           {phase === "idle" && !message && (
             <p className="text-white/60">
-              {!game.is_open
-                ? START_ERRORS.GAME_CLOSED
+              {!open
+                ? "게임이 종료됐습니다. 결과 발표를 기다려 주세요."
                 : left === 0
                   ? START_ERRORS.NO_ATTEMPTS_LEFT
                   : "시작을 누르는 순간 도전 1회가 차감됩니다."}

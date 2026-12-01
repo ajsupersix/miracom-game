@@ -1,11 +1,11 @@
 import Header from "@/components/Header";
-import { requireProfile } from "@/lib/auth";
+import { requireTeamOrAdmin } from "@/lib/auth";
 import type { Game } from "@/lib/types";
 import LeaderboardView from "./LeaderboardView";
 
 export default async function LeaderboardPage() {
-  const { supabase, userId, displayName } = await requireProfile("/leaderboard");
-  const { data, error } = await supabase.from("games").select("*").order("sort_order").returns<Game[]>();
+  const { supabase, userId, displayName } = await requireTeamOrAdmin("/leaderboard");
+  const { data, error } = await supabase.from("games").select("*").eq("mode", "individual").order("sort_order").returns<Game[]>();
   if (error) throw new Error(error.message);
 
   return (

@@ -1,25 +1,9 @@
-// 마이그레이션을 메모리 Postgres(PGlite)에서 실행해 DB 규칙을 검증한다.
-// Supabase의 auth 스키마와 역할은 최소한으로 흉내 낸다.
-import { readFileSync } from "node:fs";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
-
-const migrations = ["0001_init.sql", "0002_admin.sql"].map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"));
-const A = "00000000-0000-0000-0000-00000000000a";
-const B = "00000000-0000-0000-0000-00000000000b";
-const GAME = "stopwatch-777";
+import { A, B, createDb, GAME } from "./harness";
 
 let db: PGlite;
-
-async function as<T = Record<string, unknown>>(uid: string, sql: string, params: unknown[] = []) {
-  await db.query("select set_config('test.uid', $1, false)", [uid]);
-  await db.exec("set role authenticated");
-  try {
-    return (await db.query<T>(sql, params)).rows;
-  } finally {
-    await db.exec("reset role");
-  }
-}
+let as: Awaited<ReturnType<typeof createDb>>["as"];
 
 const start = async (uid: string) =>
   (await as<{ attempt_id: string; attempts_used: number }>(uid, "select * from start_attempt($1)", [GAME]))[0];
@@ -41,20 +25,11 @@ const board = () =>
   as<{ user_id: string; result_value: number; rank_value: number }>(A, "select * from get_leaderboard($1)", [GAME]);
 
 beforeEach(async () => {
-  db = new PGlite();
-  await db.exec(`
-    create role anon; create role authenticated;
-    create schema auth;
-    create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql as
-      $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated;
-    create publication supabase_realtime;
-  `);
-  for (const migration of migrations) await db.exec(migration);
-  await db.query("insert into auth.users values ($1), ($2)", [A, B]);
-  await as(A, "select confirm_display_name($1)", ["  김   미라 "]);
-  await as(B, "select confirm_display_name($1)", ["이콤"]);
+  const t = await createDb();
+  ({ db, as } = t);
+  await t.addUser(A, "  김   미라 ", "A");
+  await t.addUser(B, "이콤", "B");
+  await t.setStage(GAME, "live");
 });
 
 describe("이름 확인", () => {
@@ -76,8 +51,8 @@ describe("도전 횟수", () => {
     await expect(stop(A, first.attempt_id, 10)).rejects.toThrow("ATTEMPT_CLOSED");
   });
 
-  it("닫힌 게임은 시작할 수 없다", async () => {
-    await db.exec("update games set is_open = false");
+  it("진행 중이 아니면 시작할 수 없다", async () => {
+    await db.exec("update event_state set phase = 'ready'");
     await expect(start(A)).rejects.toThrow("GAME_CLOSED");
   });
 });

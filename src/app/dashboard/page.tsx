@@ -1,13 +1,14 @@
-import { requireProfile } from "@/lib/auth";
-import type { Game } from "@/lib/types";
+import { requireTeamOrAdmin } from "@/lib/auth";
+import type { EventState, Game } from "@/lib/types";
 import Dashboard from "./Dashboard";
 
-export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
-  const requested = (await searchParams).game;
-  const { supabase } = await requireProfile("/dashboard");
-  const { data, error } = await supabase.from("games").select("*").order("sort_order").returns<Game[]>();
-  if (error) throw new Error(error.message);
+export default async function DashboardPage() {
+  const { supabase } = await requireTeamOrAdmin("/dashboard");
+  const [games, state] = await Promise.all([
+    supabase.from("games").select("*").order("sort_order").returns<Game[]>(),
+    supabase.rpc("get_event_state").single<EventState>(),
+  ]);
+  if (games.error || state.error) throw new Error((games.error ?? state.error)!.message);
 
-  const initial = data.find((g) => g.id === requested)?.id ?? data[0]?.id ?? "";
-  return <Dashboard games={data} initialGameId={initial} />;
+  return <Dashboard games={games.data} initial={state.data} />;
 }

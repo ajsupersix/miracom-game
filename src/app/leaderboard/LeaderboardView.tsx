@@ -5,12 +5,14 @@ import { useState } from "react";
 import GameTabs from "@/components/GameTabs";
 import { gameModules } from "@/games/registry";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
+import { useTrackPresence } from "@/hooks/usePresence";
 import { MEDALS } from "@/lib/medals";
 import type { Game } from "@/lib/types";
 
 export default function LeaderboardView({ games, userId }: { games: Game[]; userId: string }) {
   const [selected, setSelected] = useState(games[0]?.id ?? "");
   const game = games.find((g) => g.id === selected);
+  useTrackPresence(userId);
 
   if (!game) return <p className="text-white/60">준비된 게임이 없습니다.</p>;
 
@@ -22,7 +24,7 @@ export default function LeaderboardView({ games, userId }: { games: Game[]; user
   );
 }
 
-function Ranking({ game, userId }: { game: Game; userId: string }) {
+export function Ranking({ game, userId }: { game: Game; userId: string }) {
   const { rows, error } = useLeaderboard(game.id);
   const format = gameModules[game.id];
 

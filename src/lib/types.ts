@@ -4,8 +4,15 @@ export type Game = {
   description: string;
   max_attempts: number;
   target_value: number;
-  config: Record<string, number>;
-  is_open: boolean;
+  config: GameConfig;
+  mode: "individual" | "team";
+};
+
+export type GameConfig = {
+  blind_after_ms?: number;
+  /** 팀전을 앱에서 진행하는 방식 */
+  engine?: "tug";
+  win_metric?: WinMetric;
 };
 
 export type Attempt = {
@@ -28,4 +35,47 @@ export type Participant = {
   display_name: string;
   attempts_used: number;
   exhausted: boolean;
+};
+
+export type Team = "A" | "B";
+
+export type Phase = "ready" | "live" | "ended";
+
+/** get_event_state() 결과 */
+export type EventState = {
+  stage_id: string;
+  kind: "lobby" | "game" | "final";
+  game_id: string | null;
+  title: string;
+  phase: Phase;
+  revealed: boolean;
+  winner_team: Team | null;
+  next_title: string | null;
+  version: number;
+  reset_no: number;
+};
+
+export type TeamScore = { team: Team; points: number };
+
+export type WinMetric = "average" | "total";
+
+/** tug_state() 결과 */
+export type TugState = {
+  round_id: string;
+  starts_at: string;
+  ends_at: string;
+  duration_s: number;
+  max_taps_per_sec: number;
+  win_metric: WinMetric;
+  status: "running" | "done";
+  winner_team: Team | null;
+  my_buckets: number[] | null;
+} & TugTotals;
+
+export type TugTotals = {
+  round_id: string;
+  a_taps: number;
+  a_players: number;
+  b_taps: number;
+  b_players: number;
 };
