@@ -72,8 +72,8 @@ select status, count(*), min(server_elapsed_ms - client_elapsed_ms),
        max(server_elapsed_ms - client_elapsed_ms)
 from attempts where stopped_at is not null group by status;
 
--- 허용 지연 조정 (기본 800ms)
-update games set config = jsonb_set(config, '{max_lag_ms}', '1200') where id = 'stopwatch-777';
+-- 허용 지연 조정 (운영 값 5000ms. 마이그레이션 직후의 값은 800ms)
+update games set config = jsonb_set(config, '{max_lag_ms}', '5000') where id = 'stopwatch-777';
 
 -- 시상 전 확인: 상위 기록의 도전 내역
 select s.display_name, s.user_id, a.attempt_no, a.status, a.result_value,
@@ -115,7 +115,7 @@ insert into admins select id from auth.users where email = '관리자@gmail.com'
 ## 6. 기록 판정과 한계
 
 - **시작 버튼을 누르는 순간** 서버가 1회를 차감합니다. 새로고침이나 여러 탭으로 늘릴 수 없고, 중단한 도전은 돌려주지 않습니다.
-- 공식 기록은 기기에서 잰 값(0.01초 미만 버림)입니다. 서버가 잰 시간과의 차이가 `-100ms ~ +800ms`를 벗어나거나 60초를 넘으면 무효입니다.
+- 공식 기록은 기기에서 잰 값(0.01초 미만 버림)입니다. 서버가 잰 시간과의 차이가 `-100ms ~ +5000ms`를 벗어나거나 60초를 넘으면 무효입니다. (새로 설치하면 5의 "허용 지연 조정" SQL을 실행해야 `+5000ms`가 됩니다.)
 - 개발 지식이 있는 사람은 이 허용 범위 안에서 값을 조작할 수 있습니다. 상품이 걸린 순위는 위의 SQL로 확인하세요.
 - 모든 Google·카카오 계정이 로그인할 수 있어, 여러 계정으로 추가 도전하거나 외부인이 참여할 수 있습니다. 행사 시간에만 게임을 여세요.
 - Google과 카카오의 확인된 이메일이 같으면 Supabase가 같은 사용자로 연결합니다. 이메일이 다르거나 없으면 별도 계정이 되어 도전 횟수가 늘어나므로, 시상 전에 같은 이름이 있는지 확인하세요.
