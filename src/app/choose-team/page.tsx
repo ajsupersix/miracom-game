@@ -1,34 +1,35 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Logo from "@/components/Logo";
+import { TeamsProvider } from "@/components/TeamsProvider";
 import { requireProfile } from "@/lib/auth";
-import WaitForTeam from "./WaitForTeam";
+import { loadTeams } from "@/lib/load-teams";
+import ChooseTeam from "./ChooseTeam";
 
-export default async function NoTeamPage() {
+export default async function ChooseTeamPage() {
   const { supabase, displayName } = await requireProfile("/");
-  const [team, admin, claims] = await Promise.all([
+  const [team, admin, teams] = await Promise.all([
     supabase.rpc("my_team"),
     supabase.rpc("is_admin"),
-    supabase.auth.getClaims(),
+    loadTeams(supabase),
   ]);
   if (team.error) throw new Error(team.error.message);
   if (team.data) redirect("/");
-  const email = claims.data?.claims.email;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       <Logo className="h-5 w-auto" />
-      <h1 className="text-2xl font-bold">관리자에게 문의하세요</h1>
-      <p className="text-white/70">
-        아직 팀이 배정되지 않았습니다.
-        <br />
-        배정되면 이 화면이 자동으로 넘어갑니다.
-      </p>
-      <p className="rounded-2xl bg-white/10 px-4 py-3">
-        <strong>{displayName}</strong>
-        {email && <span className="block break-all text-sm text-white/60">{email}</span>}
-      </p>
-      <WaitForTeam />
+      <div>
+        <h1 className="text-2xl font-bold">팀 선택</h1>
+        <p className="mt-2 text-white/70">
+          {displayName} 님, 참가할 팀을 골라 주세요.
+          <br />
+          <strong className="text-gold">확정하면 바꿀 수 없습니다.</strong>
+        </p>
+      </div>
+      <TeamsProvider initial={teams}>
+        <ChooseTeam />
+      </TeamsProvider>
       {admin.data === true && (
         <nav className="flex gap-5 font-bold text-gold underline underline-offset-4">
           <Link href="/admin">관리자</Link>

@@ -25,7 +25,7 @@ export async function requireParticipant(next = "/") {
   const profile = await requireProfile(next);
   const { data, error } = await profile.supabase.rpc("my_team");
   if (error) throw new Error(error.message);
-  if (!data) redirect("/no-team");
+  if (!data) redirect("/choose-team");
   return { ...profile, team: data as Team };
 }
 
@@ -35,6 +35,6 @@ export async function requireTeamOrAdmin(next: string) {
   const [team, admin] = await Promise.all([profile.supabase.rpc("my_team"), profile.supabase.rpc("is_admin")]);
   const error = team.error ?? admin.error;
   if (error) throw new Error(error.message);
-  if (!team.data && admin.data !== true) redirect("/no-team");
+  if (!team.data && admin.data !== true) redirect("/choose-team");
   return profile;
 }

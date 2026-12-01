@@ -1,12 +1,14 @@
 "use client";
 
 import TeamScores from "@/components/TeamScores";
+import { useTeams } from "@/components/TeamsProvider";
 import { gameModules } from "@/games/registry";
 import TugPlay from "@/games/tug-of-war/TugPlay";
 import { useEventState } from "@/hooks/useEventState";
+import { useMyTeam } from "@/hooks/useMyTeam";
 import { useTrackPresence } from "@/hooks/usePresence";
 import { useTeamScores } from "@/hooks/useTeamScores";
-import { TEAMS, winnerOf } from "@/lib/teams";
+import { winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team } from "@/lib/types";
 import IndividualPlay from "./IndividualPlay";
 import { Ranking } from "./leaderboard/LeaderboardView";
@@ -14,8 +16,9 @@ import { Ranking } from "./leaderboard/LeaderboardView";
 type Props = { initial: EventState; games: Game[]; userId: string; displayName: string; team: Team };
 
 /** 참가자 화면. 사회자가 넘기는 스테이지를 따라 자동으로 바뀐다. */
-export default function EventScreen({ initial, games, userId, displayName, team }: Props) {
+export default function EventScreen({ initial, games, userId, displayName, team: initialTeam }: Props) {
   const { state, error } = useEventState(initial);
+  const team = useMyTeam(initialTeam);
   useTrackPresence(userId);
 
   return (
@@ -31,9 +34,10 @@ export default function EventScreen({ initial, games, userId, displayName, team 
 }
 
 function Screen({ state, games, userId, displayName, team }: Omit<Props, "initial"> & { state: EventState }) {
+  const teams = useTeams();
   const who = (
     <p className="text-white/70">
-      {displayName} 님 · <strong className={TEAMS[team].text}>{TEAMS[team].name}</strong>
+      {displayName} 님 · <strong className={teams[team].text}>{teams[team].name}</strong>
     </p>
   );
 
@@ -70,7 +74,7 @@ function Screen({ state, games, userId, displayName, team }: Omit<Props, "initia
       );
     }
     if (state.revealed && state.winner_team) {
-      const winner = TEAMS[state.winner_team];
+      const winner = teams[state.winner_team];
       return (
         <Notice title={`${winner.name} 승리!`} titleClass={winner.text} detail={state.title}>
           <Scores version={state.version} />
@@ -110,12 +114,13 @@ function Scores({ version }: { version: number }) {
 
 function Final({ version }: { version: number }) {
   const scores = useTeamScores(version);
+  const teams = useTeams();
   const winner = winnerOf(scores);
 
   return (
     <Notice
-      title={!scores ? "최종 결과" : winner ? `${TEAMS[winner].name} 우승!` : "무승부!"}
-      titleClass={winner ? TEAMS[winner].text : ""}
+      title={!scores ? "최종 결과" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
+      titleClass={winner ? teams[winner].text : ""}
       detail="최종 결과"
     >
       <TeamScores scores={scores} />
@@ -139,7 +144,7 @@ function Notice({
       className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center justify-center gap-5 px-6 py-10 text-center"
       aria-live="polite"
     >
-      <h1 className={`text-3xl font-bold ${titleClass}`}>{title}</h1>
+      <h1 className={`text-3xl font-bold wrap-anywhere ${titleClass}`}>{title}</h1>
       {detail && <p className="text-xl text-gold">{detail}</p>}
       {children}
     </main>

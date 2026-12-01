@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEmails, winnerOf } from "@/lib/teams";
+import { parseEmails, winnerOf, withRo } from "@/lib/teams";
 import { addTap, emptyBuckets, mergeBuckets, ropePosition, ropeStep, ropeWobble, tugResult, tugStep } from "@/lib/tug";
 
 describe("이메일 목록", () => {
@@ -14,6 +14,13 @@ describe("이메일 목록", () => {
     expect(winnerOf([{ team: "A", points: 30 }, { team: "B", points: 49 }])).toBe("B");
     expect(winnerOf([{ team: "A", points: 0 }, { team: "B", points: 0 }])).toBeNull();
   });
+});
+
+describe("팀명 조사", () => {
+  it.each([["불꽃", "불꽃으로"], ["파도", "파도로"], ["하늘", "하늘로"], ["A팀", "A팀으로"], ["Team B", "Team B(으)로"]])(
+    "%s",
+    (name, expected) => expect(withRo(name)).toBe(expected),
+  );
 });
 
 describe("줄다리기 계산", () => {
@@ -44,9 +51,10 @@ describe("줄다리기 계산", () => {
   });
 
   it("휴대폰의 팀 결과 문구", () => {
-    expect(tugResult("A", null, "A").title).toBe("우리 팀 승리!");
-    expect(tugResult("A", null, "B").title).toBe("B팀 승리");
-    expect(tugResult("A", null, null).title).toBe("경기가 중단됐습니다");
+    const names = { A: "불꽃", B: "파도" };
+    expect(tugResult("A", null, "A", names).title).toBe("우리 팀 승리!");
+    expect(tugResult("A", null, "B", names).title).toBe("파도 승리");
+    expect(tugResult("A", null, null, names).title).toBe("경기가 중단됐습니다");
   });
 
   it("깃발은 우세한 팀 쪽으로 움직인다", () => {

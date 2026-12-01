@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import { TeamsProvider } from "@/components/TeamsProvider";
 import { requireProfile } from "@/lib/auth";
-import type { Game, Participant } from "@/lib/types";
+import { loadTeams } from "@/lib/load-teams";
+import type { Game, Participant, TeamUser } from "@/lib/types";
 import ResetPanel from "./ResetPanel";
-import TeamPanel, { type TeamEmail, type TeamUser } from "./TeamPanel";
+import TeamPanel, { type TeamEmail } from "./TeamPanel";
 
 export default async function AdminPage() {
   const { supabase, displayName } = await requireProfile("/admin");
@@ -12,10 +14,11 @@ export default async function AdminPage() {
   if (admin.error) throw new Error(admin.error.message);
   if (admin.data !== true) notFound();
 
-  const [games, users, emails] = await Promise.all([
+  const [games, users, emails, teams] = await Promise.all([
     supabase.from("games").select("*").eq("mode", "individual").order("sort_order").returns<Game[]>(),
     supabase.rpc("admin_users"),
     supabase.rpc("admin_team_emails"),
+    loadTeams(supabase),
   ]);
   const error = games.error ?? users.error ?? emails.error;
   if (error) throw new Error(error.message);
@@ -38,7 +41,9 @@ export default async function AdminPage() {
             사회자 화면
           </Link>
         </div>
-        <TeamPanel users={users.data as TeamUser[]} emails={emails.data as TeamEmail[]} />
+        <TeamsProvider initial={teams}>
+          <TeamPanel users={users.data as TeamUser[]} emails={emails.data as TeamEmail[]} />
+        </TeamsProvider>
         {sections.map(({ game, participants }) => (
           <ResetPanel key={game.id} game={game} participants={participants} />
         ))}

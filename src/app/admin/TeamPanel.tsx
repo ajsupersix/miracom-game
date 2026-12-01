@@ -2,17 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { TEAMS } from "@/lib/teams";
-import type { Team } from "@/lib/types";
+import { useTeams } from "@/components/TeamsProvider";
+import { TEAM_IDS } from "@/lib/teams";
+import type { Team, TeamUser } from "@/lib/types";
 import { removeTeamEmail, saveTeamEmails, setMemberTeam } from "./actions";
 
-export type TeamUser = {
-  user_id: string;
-  display_name: string | null;
-  email: string | null;
-  team: Team | null;
-  assigned_directly: boolean;
-};
 export type TeamEmail = { email: string; team: Team; signed_in: boolean };
 
 const initial = { message: "", failed: false };
@@ -28,6 +22,7 @@ function Status({ state }: { state: typeof initial }) {
 
 export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails: TeamEmail[] }) {
   const router = useRouter();
+  const teams = useTeams();
   const [saved, save, saving] = useActionState(saveTeamEmails, initial);
   const [member, assign, assigning] = useActionState(setMemberTeam, initial);
   const [removed, remove, removing] = useActionState(removeTeamEmail, initial);
@@ -39,26 +34,26 @@ export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails
       <span className="min-w-0 flex-1">
         <span className="block truncate font-bold">
           {u.display_name ?? "(이름 미확인)"}
-          {u.team && <span className={`ml-2 text-sm ${TEAMS[u.team].text}`}>{TEAMS[u.team].name}</span>}
+          {u.team && <span className={`ml-2 text-sm ${teams[u.team].text}`}>{teams[u.team].name}</span>}
         </span>
         <span className="block truncate text-xs text-white/50">{u.email ?? "이메일 없음"}</span>
       </span>
       <form action={assign} className="flex shrink-0 gap-2 text-sm font-bold">
         <input type="hidden" name="userId" value={u.user_id} />
-        {(["A", "B"] as const).map((team) => (
+        {TEAM_IDS.map((team) => (
           <button
             key={team}
             name="team"
             value={team}
             disabled={assigning || u.team === team}
-            className={`rounded-xl px-3 py-2 disabled:opacity-30 ${TEAMS[team].bg}`}
+            className={`rounded-xl px-3 py-2 disabled:opacity-30 ${teams[team].bg}`}
           >
-            {TEAMS[team].name}
+            {teams[team].name}
           </button>
         ))}
-        {u.assigned_directly && (
+        {u.team && (
           <button name="team" value="" disabled={assigning} className="rounded-xl border border-white/20 px-3 py-2">
-            해제
+            미배정
           </button>
         )}
       </form>
@@ -87,9 +82,9 @@ export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails
         <p className="text-sm text-white/60">
           줄바꿈이나 쉼표로 구분해 붙여 넣으세요. 목록에 있는 이메일은 추가하거나 팀을 바꾸며, 없는 이메일은 그대로 둡니다.
         </p>
-        {(["A", "B"] as const).map((team) => (
+        {TEAM_IDS.map((team) => (
           <label key={team} className="block">
-            <span className={`font-bold ${TEAMS[team].text}`}>{TEAMS[team].name} 이메일</span>
+            <span className={`font-bold ${teams[team].text}`}>{teams[team].name} 이메일</span>
             <textarea
               name={team}
               rows={5}
@@ -105,14 +100,13 @@ export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails
 
       <div className="space-y-3">
         <h2 className="text-lg font-bold">
-          등록된 이메일 (A팀 {emails.filter((e) => e.team === "A").length} · B팀{" "}
-          {emails.filter((e) => e.team === "B").length})
+          등록된 이메일 ({TEAM_IDS.map((id) => `${teams[id].name} ${emails.filter((e) => e.team === id).length}`).join(" · ")})
         </h2>
         <Status state={removed} />
         <ul className="divide-y divide-white/10 text-sm">
           {emails.map((e) => (
             <li key={e.email} className="flex items-center gap-3 py-2">
-              <span className={`w-10 font-bold ${TEAMS[e.team].text}`}>{TEAMS[e.team].name}</span>
+              <span className={`max-w-24 truncate font-bold ${teams[e.team].text}`}>{teams[e.team].name}</span>
               <span className="min-w-0 flex-1 truncate">{e.email}</span>
               <span className="text-xs text-white/50">{e.signed_in ? "로그인함" : "로그인 전"}</span>
               <form action={remove}>
@@ -128,8 +122,8 @@ export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails
 
       <div className="space-y-3">
         <h2 className="text-lg font-bold">
-          팀이 정해진 로그인 사용자 (A팀 {assigned.filter((u) => u.team === "A").length} · B팀{" "}
-          {assigned.filter((u) => u.team === "B").length})
+          팀이 정해진 로그인 사용자 (
+          {TEAM_IDS.map((id) => `${teams[id].name} ${assigned.filter((u) => u.team === id).length}`).join(" · ")})
         </h2>
         <ul className="divide-y divide-white/10">{assigned.map(userRow)}</ul>
       </div>

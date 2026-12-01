@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import { TeamsProvider } from "@/components/TeamsProvider";
 import { requireProfile } from "@/lib/auth";
+import { loadTeams } from "@/lib/load-teams";
 import type { EventState, Game } from "@/lib/types";
 import HostPanel, { type Stage } from "./HostPanel";
 
@@ -10,10 +12,11 @@ export default async function HostPage() {
   if (admin.error) throw new Error(admin.error.message);
   if (admin.data !== true) notFound();
 
-  const [stages, games, state] = await Promise.all([
+  const [stages, games, state, teams] = await Promise.all([
     supabase.from("stages").select("id, title, game_id").order("sort_order").returns<Stage[]>(),
     supabase.from("games").select("*").order("sort_order").returns<Game[]>(),
     supabase.rpc("get_event_state").single<EventState>(),
+    loadTeams(supabase),
   ]);
   const error = stages.error ?? games.error ?? state.error;
   if (error) throw new Error(error.message);
@@ -21,7 +24,9 @@ export default async function HostPage() {
   return (
     <>
       <Header displayName={displayName} />
-      <HostPanel stages={stages.data!} games={games.data!} initial={state.data!} />
+      <TeamsProvider initial={teams}>
+        <HostPanel stages={stages.data!} games={games.data!} initial={state.data!} />
+      </TeamsProvider>
     </>
   );
 }

@@ -1,4 +1,3 @@
-import { TEAMS } from "./teams";
 import type { Team, TugState, TugTotals, WinMetric } from "./types";
 
 /** 서버가 종료 후 마지막 전송을 받는 시간 (DB의 3초와 같아야 한다) */
@@ -62,12 +61,17 @@ export function ropeWobble(target: number, timeMs: number) {
 }
 
 /** 끝난 뒤 휴대폰에 보여 줄 우리 팀 결과 */
-export function tugResult(team: Team, round: TugState | null, revealed: Team | null) {
+export function tugResult(
+  team: Team,
+  round: TugState | null,
+  revealed: Team | null,
+  names: Record<Team, string>,
+) {
   const winner = revealed ?? round?.winner_team ?? null;
   const title = winner
     ? winner === team
       ? "우리 팀 승리!"
-      : `${TEAMS[winner].name} 승리`
+      : `${names[winner]} 승리`
     : !round
       ? "경기가 중단됐습니다"
       : round.status === "done"
@@ -78,6 +82,6 @@ export function tugResult(team: Team, round: TugState | null, revealed: Team | n
     round.win_metric === "average" ? `1인당 ${teamValue(taps, players, "average").toFixed(1)}회` : `${taps}회`;
   return {
     title,
-    detail: `A팀 ${score(round.a_taps, round.a_players)} : B팀 ${score(round.b_taps, round.b_players)}`,
+    detail: `${names.A} ${score(round.a_taps, round.a_players)} : ${names.B} ${score(round.b_taps, round.b_players)}`,
   };
 }

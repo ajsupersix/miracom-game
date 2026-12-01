@@ -79,3 +79,15 @@ export type TugTotals = {
   b_taps: number;
   b_players: number;
 };
+
+/** get_teams() 결과 */
+export type TeamInfo = { team: Team; name: string; capacity: number; members: number; updated_at: string };
+
+/** admin_users() 결과. method: 사전 배정 / 직접 선택 / 관리자 배정 */
+export type TeamUser = {
+  user_id: string;
+  display_name: string | null;
+  email: string | null;
+  team: Team | null;
+  method: "email" | "self" | "admin" | null;
+};

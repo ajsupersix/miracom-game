@@ -2,10 +2,11 @@
 
 import { useEffect } from "react";
 import Logo from "@/components/Logo";
+import { useTeams } from "@/components/TeamsProvider";
 import { useEventState } from "@/hooks/useEventState";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { celebrate } from "@/lib/celebrate";
-import { TEAMS, winnerOf } from "@/lib/teams";
+import { TEAM_IDS, winnerOf } from "@/lib/teams";
 import type { EventState, Game, TeamScore } from "@/lib/types";
 import Board from "./Board";
 import TugBoard from "./TugBoard";
@@ -43,13 +44,14 @@ export default function Dashboard({ games, initial }: { games: Game[]; initial: 
 }
 
 function Stage({ state, game, scores }: { state: EventState; game?: Game; scores: TeamScore[] | null }) {
+  const teams = useTeams();
   if (state.kind === "final") {
     const winner = winnerOf(scores);
     return (
       <Message
         label="최종 결과"
-        title={!scores ? "집계 중" : winner ? `${TEAMS[winner].name} 우승!` : "무승부!"}
-        titleClass={winner ? TEAMS[winner].text : ""}
+        title={!scores ? "집계 중" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
+        titleClass={winner ? teams[winner].text : ""}
       >
         {winner && <Celebrate />}
       </Message>
@@ -72,7 +74,7 @@ function Stage({ state, game, scores }: { state: EventState; game?: Game; scores
       return <TugBoard key={`${state.stage_id}:${state.reset_no}`} version={state.version} winner={winner} />;
     }
     return winner ? (
-      <Message label={state.title} title={`${TEAMS[winner].name} 승리!`} titleClass={TEAMS[winner].text}>
+      <Message label={state.title} title={`${teams[winner].name} 승리!`} titleClass={teams[winner].text}>
         <Celebrate />
       </Message>
     ) : (
@@ -110,22 +112,27 @@ function Message({
   return (
     <div className="m-auto text-center" aria-live="polite">
       <p className="text-[5cqh] text-white/70">{label}</p>
-      <p className={`my-[3cqh] text-[11cqh] font-bold leading-tight ${titleClass || "text-white"}`}>{title}</p>
+      <p className={`my-[3cqh] text-[11cqh] font-bold leading-tight wrap-anywhere ${titleClass || "text-white"}`}>{title}</p>
       {children}
     </div>
   );
 }
 
 function ScoreSide({ scores }: { scores: TeamScore[] | null }) {
+  const teams = useTeams();
   return (
     <aside className="flex w-[24cqh] shrink-0 flex-col justify-center gap-[2cqh]" aria-label="팀 누적 점수">
       <h2 className="text-center text-[3cqh] text-white/70">누적 점수</h2>
-      {(["A", "B"] as const).map((team) => (
+      {TEAM_IDS.map((team) => (
         <div
           key={team}
-          className={`rounded-[2.5cqh] border-[0.5cqh] bg-white/5 py-[2cqh] text-center ${TEAMS[team].border}`}
+          className={`rounded-[2.5cqh] border-[0.5cqh] bg-white/5 py-[2cqh] text-center ${teams[team].border}`}
         >
-          <p className={`text-[4.5cqh] font-bold ${TEAMS[team].text}`}>{TEAMS[team].name}</p>
+          <p
+            className={`px-[1cqh] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3.4cqh]" : "text-[4.5cqh]"} ${teams[team].text}`}
+          >
+            {teams[team].name}
+          </p>
           <p className="text-[10cqh] font-bold leading-tight tabular-nums">
             {scores?.find((s) => s.team === team)?.points ?? "–"}
           </p>

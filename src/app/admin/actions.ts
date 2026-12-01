@@ -2,7 +2,8 @@
 
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { parseEmails, TEAMS } from "@/lib/teams";
+import { loadTeams } from "@/lib/load-teams";
+import { parseEmails } from "@/lib/teams";
 
 type Result = { message: string; failed: boolean };
 
@@ -15,7 +16,9 @@ async function teamRpc(fn: string, args: Record<string, unknown>, done: string):
       failed: true,
       message: error.message.includes("NOT_ADMIN")
         ? "관리자 권한이 없습니다."
-        : "저장하지 못했습니다. 입력을 확인하고 다시 시도해 주세요.",
+        : error.message.includes("STAGE_LIVE")
+          ? "게임 진행 중에는 팀을 옮길 수 없습니다."
+          : "저장하지 못했습니다. 입력을 확인하고 다시 시도해 주세요.",
     };
   }
   refresh();
@@ -34,10 +37,12 @@ export async function saveTeamEmails(_prev: Result, formData: FormData): Promise
     ...b.emails.map((email) => ({ email, team: "B" })),
   ];
   if (!entries.length) return { failed: true, message: "이메일을 입력해 주세요." };
+  const teams = await loadTeams(await createClient());
+  const [nameA, nameB] = ["A", "B"].map((id) => teams.find((t) => t.team === id)!.name);
   return teamRpc(
     "admin_set_team_emails",
     { p_entries: entries },
-    `${TEAMS.A.name} ${a.emails.length}명, ${TEAMS.B.name} ${b.emails.length}명을 저장했습니다.`,
+    `${nameA} ${a.emails.length}명, ${nameB} ${b.emails.length}명을 저장했습니다.`,
   );
 }
 
@@ -51,7 +56,7 @@ export async function setMemberTeam(_prev: Result, formData: FormData) {
   return teamRpc(
     "admin_set_member_team",
     { p_user_id: String(formData.get("userId") ?? ""), p_team: team },
-    team ? "팀을 배정했습니다." : "직접 배정을 해제했습니다.",
+    team ? "팀을 배정했습니다." : "미배정으로 되돌렸습니다.",
   );
 }
 

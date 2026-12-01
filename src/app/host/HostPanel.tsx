@@ -1,23 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import TeamScores from "@/components/TeamScores";
+import { useTeams } from "@/components/TeamsProvider";
 import TugScene from "@/components/TugScene";
 import { useEventState } from "@/hooks/useEventState";
-import { useOnlineUsers } from "@/hooks/usePresence";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTug } from "@/hooks/useTug";
 import { createClient } from "@/lib/supabase/client";
-import { TEAMS } from "@/lib/teams";
-import type { EventState, Game, Team, WinMetric } from "@/lib/types";
+import { TEAM_IDS } from "@/lib/teams";
+import type { EventState, Game, WinMetric } from "@/lib/types";
+import Roster from "./Roster";
+import TeamSettings from "./TeamSettings";
 
 export type Stage = { id: string; title: string; game_id: string | null };
 
 const ERRORS: Record<string, string> = {
   NOT_ADMIN: "관리자 권한이 없습니다.",
   STALE_STATE: "이미 처리됐거나 다른 화면에서 상태가 바뀌었습니다. 화면을 확인해 주세요.",
-  STAGE_LIVE: "진행 중에는 스테이지를 옮길 수 없습니다. 먼저 게임을 종료해 주세요.",
+  STAGE_LIVE: "게임 진행 중에는 할 수 없습니다. 먼저 게임을 종료해 주세요.",
+  INVALID_NAME: "팀명은 1~10자로 입력해 주세요.",
+  INVALID_CAPACITY: "정원은 1~100명으로 입력해 주세요.",
   NO_STAGE: "더 이동할 스테이지가 없습니다.",
   NO_WINNER: "승리 팀이 없습니다. 게임을 다시 시작하거나 승리 팀을 선택해 주세요.",
   STILL_SUBMITTING: "제출 중인 기록이 있습니다. 15초 뒤에 다시 눌러 주세요.",
@@ -25,11 +29,12 @@ const ERRORS: Record<string, string> = {
 
 const PHASE = { ready: "준비", live: "진행 중", ended: "종료" };
 
-type Run = (fn: string, args?: Record<string, unknown>) => Promise<boolean>;
+export type Run = (fn: string, args?: Record<string, unknown>) => Promise<boolean>;
 
 export default function HostPanel({ stages, games, initial }: { stages: Stage[]; games: Game[]; initial: EventState }) {
   const { state, error, reload } = useEventState(initial);
   const scores = useTeamScores(state.version);
+  const teams = useTeams();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -147,25 +152,27 @@ export default function HostPanel({ stages, games, initial }: { stages: Stage[];
         <section className="space-y-3 rounded-2xl border border-white/15 p-4">
           <h2 className="font-bold">
             승리 팀 직접 선택
-            {state.winner_team && <span className="ml-2 text-gold">선택: {TEAMS[state.winner_team].name}</span>}
+            {state.winner_team && <span className="ml-2 text-gold">선택: {teams[state.winner_team].name}</span>}
           </h2>
           <p className="text-sm text-white/60">앱에서 판정하지 못했을 때만 사용합니다. 선택한 뒤 결과 공개를 누르세요.</p>
           <div className="grid grid-cols-2 gap-3">
-            {(["A", "B"] as const).map((team) => (
+            {TEAM_IDS.map((team) => (
               <button
                 key={team}
-                className={`${button} ${TEAMS[team].bg}`}
+                className={`${button} ${teams[team].bg}`}
                 disabled={busy}
                 onClick={() => run("host_set_winner", { p_team: team, p_version: state.version })}
               >
-                {TEAMS[team].name} 승리
+                {teams[team].name} 승리
               </button>
             ))}
           </div>
         </section>
       )}
 
-      <Presence />
+      <TeamSettings busy={busy} run={run} />
+
+      <Roster live={live} />
 
       <section>
         <h2 className="mb-2 font-bold">팀 누적 점수 (공개한 결과)</h2>
@@ -218,44 +225,6 @@ function Tug({ game, state, busy, run }: { game: Game; state: EventState; busy: 
         ))}
       </div>
       <p className="text-xs text-white/50">다음에 시작하는 판부터 적용됩니다. 평균은 게임 화면을 연 팀원 전체로 나눕니다.</p>
-    </section>
-  );
-}
-
-/** 접속 중인 사람 수. 팀은 서버의 배정 정보로 센다. */
-function Presence() {
-  const online = useOnlineUsers();
-  const [roster, setRoster] = useState<Map<string, Team | null>>(new Map());
-
-  useEffect(() => {
-    const load = async () => {
-      const { data } = await createClient().rpc("admin_users");
-      if (data) {
-        setRoster(new Map((data as { user_id: string; team: Team | null }[]).map((u) => [u.user_id, u.team])));
-      }
-    };
-    void load();
-    const timer = setInterval(load, 10000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const count = (team: Team | null) => online.filter((id) => (roster.get(id) ?? null) === team).length;
-  const total = (team: Team) => [...roster.values()].filter((t) => t === team).length;
-
-  return (
-    <section>
-      <h2 className="mb-2 font-bold">
-        접속 중 <span className="text-gold">{online.length}명</span>
-      </h2>
-      <p className="flex gap-4 tabular-nums">
-        {(["A", "B"] as const).map((team) => (
-          <span key={team} className={TEAMS[team].text}>
-            {TEAMS[team].name} {count(team)} / {total(team)}명
-          </span>
-        ))}
-        <span className="text-white/60">미배정 {count(null)}명</span>
-      </p>
-      <p className="mt-1 text-xs text-white/50">참가자 화면이나 리더보드를 열어 둔 사람입니다.</p>
     </section>
   );
 }

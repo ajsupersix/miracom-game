@@ -1,6 +1,6 @@
 "use client";
 
-import { TEAMS } from "@/lib/teams";
+import { useTeams } from "@/components/TeamsProvider";
 import type { Team } from "@/lib/types";
 
 export type PadView =
@@ -20,6 +20,7 @@ type Props = {
 
 /** 줄다리기 휴대폰 화면의 모양. 진행 중에만 큰 원형 버튼을 누를 수 있다. */
 export default function TugPad({ team, taps, view, onTap, children }: Props) {
+  const teams = useTeams();
   const running = view.mode === "running";
   const done = view.mode === "done";
 
@@ -38,7 +39,7 @@ export default function TugPad({ team, taps, view, onTap, children }: Props) {
       className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl touch-manipulation select-none flex-col items-center gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 [-webkit-touch-callout:none] [-webkit-user-select:none]"
     >
       <div className="grid w-full grid-cols-3 items-end text-center">
-        <p className={`text-2xl font-bold ${TEAMS[team].text}`}>{TEAMS[team].name}</p>
+        <p className={`text-2xl font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</p>
         <p>
           <span className="block text-xs text-white/60">남은 시간</span>
           <span className="text-4xl font-bold tabular-nums">{view.mode === "running" ? view.left : done ? 0 : "–"}</span>
@@ -71,7 +72,7 @@ export default function TugPad({ team, taps, view, onTap, children }: Props) {
           }}
           className={`flex w-[min(90vw,32rem)] shrink-0 touch-manipulation flex-col items-center justify-center rounded-[50%] border-8 font-bold text-white [-webkit-tap-highlight-color:transparent] ${
             done ? "h-[45dvh]" : "h-[62dvh]"
-          } ${running ? `${TEAMS[team].bg} border-white/70 shadow-2xl` : "border-white/10 bg-neutral-600 text-white/80"}`}
+          } ${running ? `${teams[team].bg} border-white/70 shadow-2xl` : "border-white/10 bg-neutral-600 text-white/80"}`}
         >
           {view.mode === "countdown" && (
             <span className="text-[9rem] leading-none tabular-nums" aria-live="assertive">

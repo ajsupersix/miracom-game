@@ -2,8 +2,8 @@
 
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
+import { useTeams } from "@/components/TeamsProvider";
 import { celebrate } from "@/lib/celebrate";
-import { TEAMS } from "@/lib/teams";
 import { ropePosition, ropeStep, ropeWobble, teamValue, type TugStep } from "@/lib/tug";
 import type { Team, TugState } from "@/lib/types";
 
@@ -22,6 +22,7 @@ type Props = {
 export default function TugScene({ round, step, loaded, winner: revealed }: Props) {
   // 행사 상태보다 판 결과가 먼저 도착해도 바로 승리 팀을 보여 준다.
   const winner = revealed ?? (round?.status === "done" ? round.winner_team : null);
+  const teams = useTeams();
   const running = round?.status === "running";
   const target = winner ? (winner === "A" ? -1 : 1) : round ? ropePosition(round, round.win_metric) : 0;
   const close = running && step?.step === "running";
@@ -87,10 +88,12 @@ export default function TugScene({ round, step, loaded, winner: revealed }: Prop
             className="absolute inset-x-[16%] bottom-[3cqw]"
           >
             <p
-              className={`rounded-[3cqw] border-[0.6cqw] border-white py-[2cqw] text-center text-[10cqw] font-bold leading-tight text-white ${TEAMS[winner].bg}`}
+              className={`rounded-[3cqw] border-[0.6cqw] border-white px-[2cqw] py-[2cqw] text-center font-bold leading-tight text-white wrap-anywhere ${
+                teams[winner].name.length > 5 ? "text-[6cqw]" : "text-[10cqw]"
+              } ${teams[winner].bg}`}
               role="status"
             >
-              {TEAMS[winner].name} 승리!
+              {teams[winner].name} 승리!
             </p>
           </motion.div>
         )}
@@ -124,13 +127,16 @@ function Rope({ target, shake }: { target: number; shake: boolean }) {
 }
 
 function TeamTotal({ team, round }: { team: Team; round: TugState | null }) {
+  const teams = useTeams();
   const taps = (team === "A" ? round?.a_taps : round?.b_taps) ?? 0;
   const players = (team === "A" ? round?.a_players : round?.b_players) ?? 0;
 
   return (
     <div>
-      <p className={`text-[4.5cqw] font-bold ${TEAMS[team].text}`}>
-        {TEAMS[team].name} <span className="text-[2.5cqw] text-white/60">{players}명</span>
+      <p
+        className={`px-[1cqw] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3.5cqw]" : "text-[4.5cqw]"} ${teams[team].text}`}
+      >
+        {teams[team].name} <span className="text-[2.5cqw] text-white/60">{players}명</span>
       </p>
       <p className="text-[9cqw] font-bold leading-none tabular-nums">{taps}</p>
       {round?.win_metric === "average" && (

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import TeamScores from "@/components/TeamScores";
+import { useTeams } from "@/components/TeamsProvider";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTug } from "@/hooks/useTug";
 import { createClient } from "@/lib/supabase/client";
@@ -27,6 +28,7 @@ type Props = {
 export default function TugPlay({ team, version, ended, winner }: Props) {
   const { round, step, offset, loaded } = useTug({ version });
   const scores = useTeamScores(version);
+  const teams = useTeams();
   const [mine, setMine] = useState({ roundId: "", taps: 0 });
   const localRef = useRef<Local>({ roundId: "", buckets: [], dirty: false });
 
@@ -87,7 +89,7 @@ export default function TugPlay({ team, version, ended, winner }: Props) {
 
   let view: PadView = { mode: "waiting" };
   if (round?.status === "done" || winner || (ended && loaded)) {
-    view = { mode: "done", ...tugResult(team, round, winner) };
+    view = { mode: "done", ...tugResult(team, round, winner, { A: teams.A.name, B: teams.B.name }) };
   } else if (step?.step === "countdown") {
     view = { mode: "countdown", count: step.count };
   } else if (step?.step === "running") {
