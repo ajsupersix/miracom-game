@@ -9,7 +9,9 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(게임), `/leaderboard`(�
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 필요 없으니 넣지 마세요.
 
-## 2. Google 로그인 설정
+## 2. 로그인 설정 (Google, 카카오)
+
+### Google
 
 1. [Google Cloud Console](https://console.cloud.google.com)에서 **Google Auth Platform**을 설정합니다. 대상은 **외부(External)** 이며, 게시 상태를 **프로덕션**으로 바꿉니다. (테스트 상태에서는 등록한 사용자만 로그인됩니다.)
 2. **클라이언트 만들기 → 웹 애플리케이션**
@@ -18,6 +20,21 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(게임), `/leaderboard`(�
 4. Supabase **Authentication → URL Configuration**
    - Site URL: 배포 주소 (예: `https://xxx.vercel.app`)
    - Redirect URLs: `http://localhost:3000/**`, `https://xxx.vercel.app/**`
+
+### 카카오
+
+1. [카카오 디벨로퍼스](https://developers.kakao.com)에서 애플리케이션을 만듭니다.
+2. **앱 → 일반 → 비즈니스 정보**에서 **개인 개발자 비즈 앱**으로 전환합니다. 본인인증과 약관 동의가 필요합니다. 이메일 동의항목을 켜기 위한 단계입니다.
+3. **카카오 로그인**을 활성화(ON)합니다.
+4. **동의항목**에서 닉네임, 프로필 사진, 카카오계정(이메일)을 모두 설정합니다. 이메일은 선택 동의로 둡니다. Supabase가 세 항목을 항상 요청하므로 하나라도 빠지면 `KOE205` 오류가 납니다.
+5. **플랫폼 키**의 REST API 키에서
+   - 카카오 로그인 Redirect URI: `https://<프로젝트>.supabase.co/auth/v1/callback`
+   - Client Secret 코드를 확인하고 **활성화**합니다.
+6. Supabase **Authentication → Sign In / Providers → Kakao**
+   - 활성화하고, Client ID에 REST API 키, Client Secret에 위 코드를 입력합니다.
+   - **Allow users without an email**을 켭니다. (이메일 동의를 거부한 사용자도 로그인할 수 있게)
+
+URL Configuration은 Google 4번 설정을 함께 씁니다. Client Secret은 저장소나 `.env.local`에 넣지 않습니다.
 
 ## 3. 실행과 배포
 
@@ -30,11 +47,12 @@ npm run typecheck
 npm run build
 ```
 
-Vercel: 저장소를 가져오기(또는 `npx vercel`) → 환경 변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` 등록 → 배포 → 2-4의 URL을 배포 주소로 갱신합니다.
+Vercel: 저장소를 가져오기(또는 `npx vercel`) → 환경 변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` 등록 → 배포 → 2의 Google 4번(URL Configuration)을 배포 주소로 갱신합니다.
 
 ## 4. 행사 전 점검
 
 - [ ] 실제 휴대폰(사내 Wi-Fi, LTE)으로 로그인 → 이름 확인 → 3회 플레이
+- [ ] 카카오톡 채팅방에서 링크를 눌러 열린 인앱 브라우저로 카카오 로그인 확인 (이메일 동의를 거부한 경우 포함)
 - [ ] 두 기기에서 플레이할 때 리더보드·대시보드가 바로 바뀌는지 확인 (15초 이상 걸리면 Realtime 연결 확인)
 - [ ] 예상 인원이 Supabase 요금제의 **Realtime 동시 접속 한도** 안인지 확인
 - [ ] 무료 프로젝트는 오래 쓰지 않으면 일시 중지되므로 당일 아침에 접속 확인
@@ -99,7 +117,8 @@ insert into admins select id from auth.users where email = '관리자@gmail.com'
 - **시작 버튼을 누르는 순간** 서버가 1회를 차감합니다. 새로고침이나 여러 탭으로 늘릴 수 없고, 중단한 도전은 돌려주지 않습니다.
 - 공식 기록은 기기에서 잰 값(0.01초 미만 버림)입니다. 서버가 잰 시간과의 차이가 `-100ms ~ +800ms`를 벗어나거나 60초를 넘으면 무효입니다.
 - 개발 지식이 있는 사람은 이 허용 범위 안에서 값을 조작할 수 있습니다. 상품이 걸린 순위는 위의 SQL로 확인하세요.
-- 모든 Google 계정이 로그인할 수 있어, 여러 계정으로 추가 도전하거나 외부인이 참여할 수 있습니다. 행사 시간에만 게임을 여세요.
+- 모든 Google·카카오 계정이 로그인할 수 있어, 여러 계정으로 추가 도전하거나 외부인이 참여할 수 있습니다. 행사 시간에만 게임을 여세요.
+- Google과 카카오의 확인된 이메일이 같으면 Supabase가 같은 사용자로 연결합니다. 이메일이 다르거나 없으면 별도 계정이 되어 도전 횟수가 늘어나므로, 시상 전에 같은 이름이 있는지 확인하세요.
 
 ## 7. 게임 추가
 

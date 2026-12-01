@@ -14,7 +14,7 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
   if (profile) redirect(next);
 
   const meta = data.claims.user_metadata ?? {};
-  const googleName = String(meta.full_name ?? meta.name ?? "").slice(0, 20);
+  const defaultName = String(meta.full_name ?? meta.name ?? "").slice(0, 20);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-8 px-6 py-12">
@@ -27,7 +27,7 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
           <strong className="text-gold">한 번 확정하면 바꿀 수 없습니다.</strong>
         </p>
       </div>
-      <NameForm defaultName={googleName} next={next} />
+      <NameForm defaultName={defaultName} next={next} />
     </main>
   );
 }

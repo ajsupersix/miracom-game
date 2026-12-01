@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         )}
         <LoginButton next={safePath(next)} />
         <p className="mt-3 text-center text-xs text-white/50">
-          카카오톡 등 앱 안의 브라우저에서는 Google 로그인이 차단됩니다. Chrome이나 Safari로 열어 주세요.
+          카카오톡 등 앱 안의 브라우저에서는 Google 로그인이 차단됩니다. 카카오 로그인을 쓰거나 Chrome·Safari로 열어 주세요.
         </p>
       </div>
     </main>
