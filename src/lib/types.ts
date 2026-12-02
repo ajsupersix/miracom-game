@@ -1,3 +1,6 @@
+/** 순위 기준: 목표와의 차이가 작은 순 / 탭 수가 많은 순 / 기록이 짧은 순 */
+export type RankBy = "closest_to_target" | "most_taps" | "shortest_time";
+
 export type Game = {
   id: string;
   title: string;
@@ -6,6 +9,8 @@ export type Game = {
   target_value: number;
   config: GameConfig;
   mode: "individual" | "team";
+  /** 0008 마이그레이션 전에는 없을 수 있다. */
+  rank_by?: RankBy;
 };
 
 export type GameConfig = {
@@ -28,6 +33,8 @@ export type LeaderboardRow = {
   display_name: string;
   result_value: number;
   rank_value: number;
+  /** 기록을 낸 시점의 팀. 0008 마이그레이션 전에는 없다. */
+  team?: Team | null;
 };
 
 export type Participant = {
@@ -82,6 +89,20 @@ export type TugTotals = {
 
 /** sound_settings 행. 대시보드 사운드를 사회자가 조절한다. */
 export type SoundSettings = { volume: number; muted: boolean; bgm_off: boolean };
+
+/** get_tug_results()의 한 판 */
+export type TugRoundResult = TugTotals & {
+  no: number;
+  status: "running" | "done";
+  win_metric: WinMetric;
+  winner_team: Team | null;
+};
+
+/** get_tug_results() 결과. winner_team은 공개한 뒤에만 있다. */
+export type TugResults = { winner_team: Team | null; rounds: TugRoundResult[] };
+
+/** get_team_game_scores() 결과: 공개한 게임의 팀별 획득 점수 */
+export type TeamGameScore = { game_id: string; team: Team; points: number };
 
 /** get_teams() 결과 */
 export type TeamInfo = { team: Team; name: string; capacity: number; members: number; updated_at: string };

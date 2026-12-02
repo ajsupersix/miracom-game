@@ -5,7 +5,7 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따�
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0007`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0008`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
 
@@ -150,6 +150,14 @@ insert into admin_emails values ('관리자@gmail.com');
 - 로그인 직후의 이름 확인 화면은 `/welcome`에서 `/confirm-name`으로 옮겼습니다.
 - 현수막은 대시보드의 대기·최종 결과 화면, 참가자 최종 결과 화면, `/welcome` 맨 위에 쓰입니다.
 
+### 리더보드 (`/leaderboard`)
+
+- 탭: 🏆 팀 종합 → 게임별(등록 순서). 시작 전 게임은 "곧 시작", 진행 중인 게임은 LIVE 배지가 붙습니다.
+- 팀 종합: 팀별 누적 점수와 게임별 획득 점수 표(결과 공개 후 반영). 팀명은 `/host`에서 정한 이름입니다.
+- 7.77: 개인 순위 + 팀 색 배지, 내 순위 강조. 줄다리기: 승리 팀·팀별 총 탭 수·1인당 평균, 파워 클리커 TOP 10, 여러 판이면 판별 결과.
+- 대시보드는 진행 중인 게임을 자동으로 보여 주고, 대기·최종 결과에서는 팀 종합 표를 보여 줍니다. 줄다리기는 끝나면 장면 아래에 결과가 붙습니다.
+- 줄다리기 탭 수는 Realtime 변경 알림이 없어 진행 중에는 3초마다 다시 읽습니다. 무승부로 다시 시작해도 무승부 판은 기록으로 남습니다.
+
 ### 대시보드 사운드
 
 - 소리는 `/dashboard`에서만 납니다. 브라우저 정책상 화면 위쪽의 **🔊 사운드 켜기**를 한 번 눌러야 합니다. (새로고침하면 다시 눌러야 합니다.)
@@ -198,10 +206,20 @@ update games set config = jsonb_set(config, '{max_taps_per_sec}', '12') where id
 
 ## 8. 게임 추가와 순서 변경
 
-1. `games` 테이블에 행을 추가합니다. (`mode`: `individual` 또는 `team`)
+1. `games` 테이블에 행을 추가합니다. (`mode`: `individual` 또는 `team`, `rank_by`: 순위 기준)
 2. `stages` 테이블에 행을 추가합니다. 진행 순서는 `sort_order`입니다.
 3. 개인전은 `src/games/<id>/`에 플레이 컴포넌트를 만들고 `src/games/registry.ts`에 등록합니다. 팀전은 `engine` 설정이 없으면 현장 게임으로 보고 `/host`에서 승리 팀을 선택합니다.
 4. 현재 `start_attempt`/`stop_attempt`는 **목표 시간에 가까울수록 이기는 시간 게임**용입니다. 판정 방식이 다르면 새 마이그레이션에 전용 함수를 추가하고, `scores.rank_value`(작을수록 상위)에 맞춰 저장하세요.
+
+리더보드(`/leaderboard`)와 대시보드는 `games`·`stages` 설정만 보고 탭과 정렬을 만듭니다. 탭은 `games.sort_order` 순서이고, 맨 앞에 🏆 팀 종합이 붙습니다.
+
+| `rank_by` | 정렬 | 기본 표시 |
+|---|---|---|
+| `closest_to_target` | 목표(`target_value`)와의 차이가 작은 순 | `7.77초` + 차이 |
+| `most_taps` | 값이 큰 순 | `N회` |
+| `shortest_time` | 값이 작은 순 | `7.77초` |
+
+`registry.ts`에 `formatResult`/`formatDetail`을 등록하면 게임 전용 표시가 우선합니다. `config.engine = 'tug'`인 팀 게임은 팀 결과와 개인 탭 수 순위(파워 클리커)를 보여 주고, 그 밖의 팀 게임은 팀 종합 점수만 반영됩니다.
 
 ```sql
 -- 예: 순서 바꾸기 (sort_order는 겹칠 수 없습니다)

@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from "motion/react";
-import { gameModules } from "@/games/registry";
+import TeamBadge from "@/components/TeamBadge";
+import { formatsFor } from "@/games/ranking";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { MEDALS } from "@/lib/medals";
 import type { Game, LeaderboardRow } from "@/lib/types";
@@ -13,8 +14,8 @@ const LIST_SIZE = 10; // 4~13위
 export default function Board({ game, heading, hitSound = false }: { game: Game; heading: string; hitSound?: boolean }) {
   const { rows, error } = useLeaderboard(game.id);
   useHitSound(rows, hitSound);
-  const format = gameModules[game.id];
-  const result = (row: LeaderboardRow) => format?.formatResult(row) ?? String(row.result_value);
+  const format = formatsFor(game);
+  const result = (row: LeaderboardRow) => format.formatResult(row);
   const top = rows?.slice(0, 3) ?? [];
   const rest = rows?.slice(3, 3 + LIST_SIZE) ?? [];
 
@@ -58,7 +59,8 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
                             {row.display_name}
                           </p>
                           <p className={`text-[6cqh] font-bold leading-tight tabular-nums ${medal.textClass}`}>{result(row)}</p>
-                          <p className="text-[2.8cqh] tabular-nums text-white/70">{format?.formatDetail(row, game)}</p>
+                          <p className="text-[2.8cqh] tabular-nums text-white/70">{format.formatDetail(row, game)}</p>
+                          <TeamBadge team={row.team} className="mt-[0.5cqh] text-[2.6cqh]" />
                         </motion.div>
                       ) : (
                         <p key="empty" className="text-[5cqh] text-white/30">
@@ -84,6 +86,7 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
                   >
                     <span className="w-[7cqh] text-[4cqh] font-bold tabular-nums text-white/60">{row.rank}</span>
                     <span className="min-w-0 flex-1 truncate text-[4.5cqh] font-bold">{row.display_name}</span>
+                    <TeamBadge team={row.team} className="text-[2.8cqh]" />
                     <span className="text-[4.5cqh] font-bold tabular-nums">{result(row)}</span>
                   </motion.li>
                 ))}
