@@ -3,7 +3,7 @@
 import Banner from "@/components/Banner";
 import EventInfoCard from "@/components/EventInfoCard";
 import TeamScores from "@/components/TeamScores";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { gameModules } from "@/games/registry";
 import RelayPlay from "@/games/relay-draw/RelayPlay";
 import TugPlay from "@/games/tug-of-war/TugPlay";
@@ -13,7 +13,7 @@ import { useMyTeam } from "@/hooks/useMyTeam";
 import { useTrackPresence } from "@/hooks/usePresence";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import type { EventInfo } from "@/lib/event-info";
-import { winnerOf } from "@/lib/teams";
+import { rankTeams, winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team } from "@/lib/types";
 import IndividualPlay from "./IndividualPlay";
 import { Ranking } from "./leaderboard/LeaderboardView";
@@ -139,20 +139,57 @@ function Scores({ version }: { version: number }) {
   return <TeamScores scores={useTeamScores(version)} />;
 }
 
+const PLACE_ICON = ["🥇", "🥈", "🥉"];
+
+/** 최종 결과: 배너 없이 우승 팀과 순위 카드를 보여 준다. */
 function Final({ version }: { version: number }) {
   const scores = useTeamScores(version);
   const teams = useTeams();
+  const { ids } = useTeamBook();
   const winner = winnerOf(scores);
+  const ranked = rankTeams(scores, ids);
 
   return (
-    <Notice
-      banner
-      title={!scores ? "최종 결과" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
-      titleClass={winner ? teams[winner].text : ""}
-      detail="최종 결과"
+    <main
+      className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center justify-center gap-6 px-5 py-10 text-center"
+      aria-live="polite"
     >
-      <TeamScores scores={scores} />
-    </Notice>
+      <p className="text-lg tracking-widest text-white/70">최종 결과</p>
+      <h1 className="text-4xl font-bold leading-tight wrap-anywhere">
+        {!scores ? (
+          "집계 중…"
+        ) : winner ? (
+          <>
+            <span aria-hidden>🏆 </span>
+            <span className={teams[winner].text}>{teams[winner].name}</span> 우승!
+          </>
+        ) : (
+          "무승부!"
+        )}
+      </h1>
+      <ol className="w-full space-y-3">
+        {ranked.map(({ team, rank, points }) => (
+          <li
+            key={team}
+            className={`flex items-center gap-3 rounded-2xl border px-4 ${
+              scores && rank === 1 ? "surface-hero py-5" : "surface border-white/15 py-3"
+            }`}
+          >
+            <span className="w-9 text-center text-2xl font-bold tabular-nums" aria-label={`${rank}위`}>
+              {scores ? (PLACE_ICON[rank - 1] ?? rank) : "–"}
+            </span>
+            <span aria-hidden className={`h-8 w-1.5 shrink-0 rounded-full ${teams[team].bg}`} />
+            <span className={`min-w-0 flex-1 truncate text-left text-xl font-bold ${teams[team].text}`}>
+              {teams[team].name}
+            </span>
+            <span className={`font-bold tabular-nums ${scores && rank === 1 ? "text-4xl text-gold" : "text-3xl"}`}>
+              {scores ? points : "–"}
+              <span className="ml-0.5 text-base font-normal text-white/70">점</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </main>
   );
 }
 
@@ -178,14 +215,11 @@ function Notice({
   title,
   detail,
   titleClass = "",
-  banner = false,
   children,
 }: {
   title: string;
   detail?: string;
   titleClass?: string;
-  /** 현수막을 맨 위에 보여 준다. (최종 결과) */
-  banner?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -193,7 +227,6 @@ function Notice({
       className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center justify-center gap-5 px-6 py-10 text-center"
       aria-live="polite"
     >
-      {banner && <Banner className="rounded-xl" preload />}
       <h1 className={`text-3xl font-bold wrap-anywhere ${titleClass}`}>{title}</h1>
       {detail && <p className="text-xl text-gold">{detail}</p>}
       {children}

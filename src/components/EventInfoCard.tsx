@@ -44,7 +44,7 @@ export default function EventInfoCard({ info }: { info: EventInfo }) {
   }
 
   return (
-    <section className="w-full rounded-3xl border border-gold/40 bg-white/5 p-5 text-left" aria-label="행사 정보">
+    <section className="w-full rounded-3xl border border-gold/40 surface p-5 text-left" aria-label="행사 정보">
       <dl className="space-y-3">
         {rows.map((row) => (
           <div key={row.label} className="flex gap-4">

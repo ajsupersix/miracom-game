@@ -21,7 +21,7 @@ const COLUMNS: Array<[Bracket["matches"][number]["slot"], Bracket["matches"][num
 /** 줄다리기 토너먼트 대진표. 다음에 열릴 경기를 강조하고, 끝난 경기는 승자를 표시한다. */
 export default function TugBracket({ bracket, compact = false, big = false }: Props) {
   if (!bracket || bracket.matches.length === 0) {
-    return <p className={`text-center text-white/60 ${big ? "text-[3cqh]" : "text-sm"}`}>대진표가 아직 없습니다.</p>;
+    return <p className={`text-center text-white/70 ${big ? "text-[3cqh]" : "text-sm"}`}>대진표가 아직 없습니다.</p>;
   }
   const bySlot = new Map(bracket.matches.map((m) => [m.slot, m]));
   const next = bracket.matches.find((m) => m.status === "pending")?.slot ?? null;
@@ -53,7 +53,7 @@ function MatchCard({ match, next, big, compact }: { match: TugMatch; next: boole
       <p className={`mb-1 font-bold text-gold ${big ? "text-[2.6cqh]" : "text-xs"}`}>
         {MATCH_LABEL[match.slot]}
         {next && <span className="ml-1 text-white/80">· 다음</span>}
-        {done && <span className="ml-1 text-white/60">· 종료</span>}
+        {done && <span className="ml-1 text-white/70">· 종료</span>}
       </p>
       <Side team={match.team_a} state={sideState(match, match.team_a)} size={size} />
       <Side team={match.team_b} state={sideState(match, match.team_b)} size={size} />

@@ -106,15 +106,15 @@ export default function Roster({ live }: { live: boolean }) {
               {name}
               {online.includes(u.user_id) && <span className="ml-2 text-xs font-normal text-gold">접속 중</span>}
             </span>
-            <span className="block truncate text-xs text-white/50">{u.email ?? "이메일 없음"}</span>
+            <span className="block truncate text-xs text-white/65">{u.email ?? "이메일 없음"}</span>
           </span>
           <span className="shrink-0 text-right text-sm" role="status">
             {selected ? (
               <span className={`font-bold ${teams[selected].text}`}>{teams[selected].name}</span>
             ) : (
-              <span className="text-white/60">미배정</span>
+              <span className="text-white/70">미배정</span>
             )}
-            <span className="block text-xs text-white/50">{pending ? "저장 중…" : u.method ? METHOD[u.method] : ""}</span>
+            <span className="block text-xs text-white/65">{pending ? "저장 중…" : u.method ? METHOD[u.method] : ""}</span>
           </span>
         </p>
         {/* 선택된 칸만 색으로 채운다. */}
@@ -162,9 +162,9 @@ export default function Roster({ live }: { live: boolean }) {
               {teams[id].name} {connected(id)} / {players.filter((u) => u.team === id).length}명
             </span>
           ))}
-          <span className="text-white/60">미배정 {connected(null)}명</span>
+          <span className="text-white/70">미배정 {connected(null)}명</span>
         </p>
-        <p className="mt-1 text-xs text-white/50">참가자 화면이나 리더보드를 열어 둔 사람입니다.</p>
+        <p className="mt-1 text-xs text-white/65">참가자 화면이나 리더보드를 열어 둔 사람입니다.</p>
       </section>
 
       <section aria-label="팀 배정" className="space-y-4">
@@ -174,7 +174,7 @@ export default function Roster({ live }: { live: boolean }) {
           }`}
         >
           <p className="text-sm text-white/70">팀 배정을 기다리는 참가자</p>
-          <p className={`text-6xl font-bold tabular-nums ${unassigned.length > 0 ? "text-gold" : "text-white/60"}`} role="status">
+          <p className={`text-6xl font-bold tabular-nums ${unassigned.length > 0 ? "text-gold" : "text-white/70"}`} role="status">
             {unassigned.length}
             <span className="ml-1 text-2xl">명</span>
           </p>
@@ -209,7 +209,7 @@ export default function Roster({ live }: { live: boolean }) {
               );
             })}
           </ul>
-          <p className="mt-1 text-xs text-white/50">정원은 참고용이며 넘겨도 배정됩니다. 로그인 전 사전 배정 이메일도 인원에 포함됩니다.</p>
+          <p className="mt-1 text-xs text-white/65">정원은 참고용이며 넘겨도 배정됩니다. 로그인 전 사전 배정 이메일도 인원에 포함됩니다.</p>
         </div>
 
         {live && (
@@ -223,7 +223,7 @@ export default function Roster({ live }: { live: boolean }) {
             미배정 <span className="text-gold">{unassigned.length}명</span>
           </h2>
           {unassigned.length === 0 ? (
-            <p className="mt-1 text-sm text-white/60">모두 배정됐습니다.</p>
+            <p className="mt-1 text-sm text-white/70">모두 배정됐습니다.</p>
           ) : (
             <ul className="divide-y divide-white/10">{unassigned.map(row)}</ul>
           )}

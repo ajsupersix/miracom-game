@@ -40,7 +40,7 @@ export default function SoundPanel() {
     `rounded-xl border py-3 font-bold ${on ? "border-gold bg-gold text-ink" : "border-white/20"}`;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-white/15 p-4">
+    <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
       <h2 className="font-bold">대시보드 사운드</h2>
       <label className="block">
         <span className="flex justify-between text-sm text-white/70">
@@ -74,7 +74,7 @@ export default function SoundPanel() {
           저장하지 못했습니다. 0006 마이그레이션 실행 여부와 네트워크를 확인해 주세요.
         </p>
       )}
-      <p className="text-xs text-white/50">
+      <p className="text-xs text-white/65">
         대시보드 화면에서 &quot;사운드 켜기&quot;를 한 번 눌러야 소리가 납니다. BGM 끄기는 배경음악만 끄고 효과음·북소리는 유지합니다.
       </p>
     </section>

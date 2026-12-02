@@ -41,11 +41,11 @@ export default function TugPad({ team, taps, view, onTap, children }: Props) {
       <div className="grid w-full grid-cols-3 items-end text-center">
         <p className={`text-2xl font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</p>
         <p>
-          <span className="block text-xs text-white/60">남은 시간</span>
+          <span className="block text-xs text-white/70">남은 시간</span>
           <span className="text-4xl font-bold tabular-nums">{view.mode === "running" ? view.left : done ? 0 : "–"}</span>
         </p>
         <p>
-          <span className="block text-xs text-white/60">내 탭</span>
+          <span className="block text-xs text-white/70">내 탭</span>
           <span className="text-4xl font-bold tabular-nums">{taps}</span>
         </p>
       </div>

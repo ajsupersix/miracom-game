@@ -13,22 +13,22 @@ export default function RelayResults({ live, version }: { live: boolean; version
   const summary = useRelaySummary({ pollMs: live ? 3000 : 15000, refreshKey: version });
   const teams = useTeams();
 
-  if (!summary) return <p className="py-10 text-center text-white/60">불러오는 중…</p>;
+  if (!summary) return <p className="py-10 text-center text-white/70">불러오는 중…</p>;
   return (
     <div className="space-y-6">
       <section aria-label="팀별 결과">
         <ul className="grid grid-cols-2 gap-3">
           {summary.teams.map((t) => (
-            <li key={t.team} className={`rounded-2xl border-2 bg-white/5 p-3 text-center ${teams[t.team].border}`}>
+            <li key={t.team} className={`surface rounded-2xl border-2 p-3 text-center ${teams[t.team].border}`}>
               <p className={`truncate font-bold ${teams[t.team].text}`}>{teams[t.team].name}</p>
               <p className="text-3xl font-bold tabular-nums">{t.correct}문제</p>
-              <p className="text-sm text-white/60">
+              <p className="text-sm text-white/70">
                 {t.done}/{summary.rounds_per_team}라운드 · {t.points}점
               </p>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-center text-xs text-white/50">정답 1문제 = {summary.points}점. 결과를 공개하면 팀 종합에 반영됩니다.</p>
+        <p className="mt-2 text-center text-xs text-white/65">정답 1문제 = {summary.points}점. 결과를 공개하면 팀 종합에 반영됩니다.</p>
       </section>
       <Gallery rounds={summary.rounds} />
     </div>
@@ -39,7 +39,7 @@ function Gallery({ rounds }: { rounds: RelaySummary["rounds"] }) {
   const teams = useTeams();
   const [open, setOpen] = useState<string | null>(null);
   if (rounds.length === 0) {
-    return <p className="py-6 text-center text-white/60">아직 끝난 라운드가 없습니다. 그림은 라운드가 끝나면 여기에 모입니다.</p>;
+    return <p className="py-6 text-center text-white/70">아직 끝난 라운드가 없습니다. 그림은 라운드가 끝나면 여기에 모입니다.</p>;
   }
   return (
     <section aria-label="오늘의 명작">
@@ -53,7 +53,7 @@ function Gallery({ rounds }: { rounds: RelaySummary["rounds"] }) {
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : round.id)}
-                className="block w-full rounded-2xl border border-white/15 bg-white/5 p-2 text-left"
+                className="block w-full surface rounded-2xl border border-white/15 p-2 text-left"
               >
                 <Thumb id={round.id} />
                 <p className="mt-2 flex items-center justify-between gap-2 text-sm">
@@ -66,7 +66,7 @@ function Gallery({ rounds }: { rounds: RelaySummary["rounds"] }) {
                 </p>
                 <p className="truncate text-lg font-bold">{round.word}</p>
                 {expanded && (
-                  <p className="mt-1 text-sm text-white/60">
+                  <p className="mt-1 text-sm text-white/70">
                     그린 사람 {round.drawers.join(" → ") || "-"} · 정답자 {round.guesser ?? "-"}
                   </p>
                 )}

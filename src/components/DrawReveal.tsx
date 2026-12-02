@@ -78,7 +78,7 @@ export default function DrawReveal({ bracket }: { bracket: TugBracket | null }) 
               const locked = i < run.locked;
               return (
                 <div key={i} className="text-center">
-                  <p className="text-[2.6cqh] text-white/60">{SLOTS[i]}</p>
+                  <p className="text-[2.6cqh] text-white/70">{SLOTS[i]}</p>
                   <p
                     className={`rounded-[2.5cqh] border-[0.6cqh] bg-white/5 px-[2cqh] py-[2cqh] text-[7cqh] font-bold leading-tight wrap-anywhere transition-transform ${entry.text} ${entry.border} ${
                       locked ? "scale-105" : "opacity-70"
@@ -86,7 +86,7 @@ export default function DrawReveal({ bracket }: { bracket: TugBracket | null }) 
                   >
                     {entry.name}
                   </p>
-                  {i % 2 === 0 && <p className="mt-[1cqh] text-[3cqh] text-white/60">vs</p>}
+                  {i % 2 === 0 && <p className="mt-[1cqh] text-[3cqh] text-white/70">vs</p>}
                 </div>
               );
             })}

@@ -125,13 +125,13 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
         label="그림"
       />
       {step.step === "drawing" && !myTurn && (
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-white/70">
           {step.turn.seq}/{step.total}번째 · {step.turn.name ?? "참가자"} 님이 그리는 중
         </p>
       )}
-      {round.role === "other" && !mine && <p className="text-sm text-white/50">다른 팀 그림을 구경 중이에요.</p>}
+      {round.role === "other" && !mine && <p className="text-sm text-white/65">다른 팀 그림을 구경 중이에요.</p>}
       {mine && round.role === "other" && (
-        <p className="text-sm text-white/50">이번 라운드에는 참여하지 않았어요. 구경해 주세요.</p>
+        <p className="text-sm text-white/65">이번 라운드에는 참여하지 않았어요. 구경해 주세요.</p>
       )}
     </main>
   );
@@ -143,7 +143,7 @@ function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: 
       <Screen title="당신은 정답자! 🎯" titleClass="text-gold">
         {head}
         <p className="text-lg">팀원들의 그림을 보고 제시어를 맞혀 주세요.</p>
-        <p className="text-white/60">제시어는 보이지 않아요. 시작하면 앞의 화면을 봐 주세요.</p>
+        <p className="text-white/70">제시어는 보이지 않아요. 시작하면 앞의 화면을 봐 주세요.</p>
       </Screen>
     );
   }
@@ -162,7 +162,7 @@ function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: 
             </li>
           ))}
         </ol>
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-white/70">
           {round.turns.length}명이 이어서 그립니다. 내 순서가 되면 진동으로 알려 드려요.
         </p>
       </Screen>

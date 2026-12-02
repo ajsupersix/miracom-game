@@ -24,7 +24,7 @@ export default function SoundControl() {
     );
   }
   return (
-    <p role="status" className="text-[2.2cqh] text-white/50">
+    <p role="status" className="text-[2.2cqh] text-white/65">
       {settings.muted ? "🔇 음소거" : `🔊 ${settings.volume}%${settings.bgm_off ? " · BGM 끔" : ""}`}
     </p>
   );

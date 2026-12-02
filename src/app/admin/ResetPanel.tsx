@@ -24,11 +24,11 @@ export default function ResetPanel({ game, participants }: { game: Game; partici
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{game.title}</h2>
-        <button type="button" onClick={() => router.refresh()} className="text-sm text-white/60 underline">
+        <button type="button" onClick={() => router.refresh()} className="text-sm text-white/70 underline">
           새로고침
         </button>
       </div>
-      <p className="text-sm text-white/60">초기화하면 도전 횟수와 순위 기록이 삭제되며 되돌릴 수 없습니다.</p>
+      <p className="text-sm text-white/70">초기화하면 도전 횟수와 순위 기록이 삭제되며 되돌릴 수 없습니다.</p>
       <form
         action={action}
         onSubmit={(e) => {
@@ -60,7 +60,7 @@ export default function ResetPanel({ game, participants }: { game: Game; partici
           {participants.map((p) => (
             <li key={p.user_id} className="flex justify-between py-2">
               <span>{p.display_name}</span>
-              <span className={`tabular-nums ${p.exhausted ? "text-gold" : "text-white/60"}`}>
+              <span className={`tabular-nums ${p.exhausted ? "text-gold" : "text-white/70"}`}>
                 {p.attempts_used} / {game.max_attempts}
               </span>
             </li>

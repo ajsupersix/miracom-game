@@ -146,7 +146,7 @@ function TeamTotal({ team, round, side }: { team: Team | null; round: TugState |
       <p
         className={`px-[1cqw] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3.5cqw]" : "text-[4.5cqw]"} ${teams[team].text}`}
       >
-        {teams[team].name} <span className="text-[2.5cqw] text-white/60">{players}명</span>
+        {teams[team].name} <span className="text-[2.5cqw] text-white/70">{players}명</span>
       </p>
       <p className="text-[9cqw] font-bold leading-none tabular-nums">{taps}</p>
       {round?.win_metric === "average" && (

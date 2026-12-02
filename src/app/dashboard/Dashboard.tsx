@@ -105,20 +105,7 @@ function Stage({
 }) {
   const teams = useTeams();
   if (state.kind === "final") {
-    const winner = winnerOf(scores);
-    return (
-      <div className="flex min-h-0 flex-1 flex-col items-center">
-        <Banner className="mt-[1cqh] w-1/2 rounded-[2cqh]" preload />
-        <Message
-          label="최종 결과"
-          title={!scores ? "집계 중" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
-          titleClass={winner ? teams[winner].text : ""}
-        >
-          {winner && <Celebrate />}
-        </Message>
-        <div className="min-h-0 w-full overflow-hidden">{summary}</div>
-      </div>
-    );
+    return <FinalBoard scores={scores} summary={summary} />;
   }
   if (state.kind === "lobby" || !game) {
     return <Lobby info={info} next={state.next_title} summary={summary} />;
@@ -162,6 +149,58 @@ function Stage({
       <Celebrate />
       <Board key={game.id} game={game} heading={`${state.title} 결과 발표`} />
     </>
+  );
+}
+
+const PLACE_ICON = ["🥇", "🥈", "🥉"];
+
+/** 최종 결과: 우승 팀 발표, 순위 카드 4장, 게임별 점수 표. 배너 없이 점수에 집중한다. */
+function FinalBoard({ scores, summary }: { scores: TeamScore[] | null; summary: React.ReactNode }) {
+  const teams = useTeams();
+  const { ids } = useTeamBook();
+  const winner = winnerOf(scores);
+  const ranked = rankTeams(scores, ids);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[1.6cqh]" aria-live="polite">
+      <p className="text-[3.4cqh] tracking-[0.4em] text-white/70">최종 결과</p>
+      <h1 className="text-[9.5cqh] font-bold leading-none wrap-anywhere">
+        {!scores ? (
+          "집계 중…"
+        ) : winner ? (
+          <>
+            <span aria-hidden>🏆 </span>
+            <span className={teams[winner].text}>{teams[winner].name}</span> <span className="gold-text">우승!</span>
+          </>
+        ) : (
+          "무승부!"
+        )}
+      </h1>
+      {winner && <Celebrate />}
+      <ol className="grid w-full grid-cols-4 items-end gap-[2cqh]">
+        {ranked.map(({ team, rank, points }) => {
+          const first = !!scores && rank === 1;
+          return (
+            <li
+              key={team}
+              className={`rounded-[2.2cqh] border-[0.5cqh] text-center ${
+                first ? "surface-hero py-[2.2cqh]" : `surface py-[1.4cqh] ${teams[team].border}`
+              }`}
+            >
+              <p className="text-[4.4cqh] leading-none" aria-label={scores ? `${rank}위` : undefined}>
+                {scores ? (PLACE_ICON[rank - 1] ?? `${rank}위`) : "–"}
+              </p>
+              <p className={`mt-[0.6cqh] truncate px-[1cqh] text-[3.6cqh] font-bold ${teams[team].text}`}>
+                {teams[team].name}
+              </p>
+              <p className={`font-bold leading-tight tabular-nums ${first ? "gold-text text-[9cqh]" : "text-[7cqh]"}`}>
+                <CountUp value={scores ? points : undefined} />
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="min-h-0 w-full overflow-hidden">{summary}</div>
+    </div>
   );
 }
 
@@ -232,7 +271,7 @@ function ScoreSide({ scores, current }: { scores: TeamScore[] | null; current?: 
             key={team}
             layout="position"
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
-            className={`relative rounded-[2.2cqh] border-[0.5cqh] bg-white/5 py-[1.2cqh] text-center transition-colors duration-500 ${teams[team].border} ${
+            className={`relative surface rounded-[2.2cqh] border-[0.5cqh] py-[1.2cqh] text-center transition-colors duration-500 ${teams[team].border} ${
               current?.team === team ? "bg-white/20" : ""
             }`}
           >

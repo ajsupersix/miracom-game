@@ -70,7 +70,7 @@ function GamePanel({ game, status, version, userId }: { game: Game; status: Game
   if (game.config.engine === "relay") return <RelayResults live={status === "live"} version={version} />;
   if (game.config.engine === "tug") return <TugPanel game={game} live={status === "live"} version={version} userId={userId} />;
   if (game.mode === "individual") return <Ranking game={game} userId={userId} live={status === "live"} version={version} />;
-  return <p className="py-10 text-center text-white/60">현장에서 진행하는 팀 게임입니다. 점수는 팀 종합에서 확인하세요.</p>;
+  return <p className="py-10 text-center text-white/70">현장에서 진행하는 팀 게임입니다. 점수는 팀 종합에서 확인하세요.</p>;
 }
 
 function TugPanel({ game, live, version, userId }: { game: Game; live: boolean; version: number; userId: string }) {
@@ -96,14 +96,14 @@ export function Ranking({
 
   return (
     <section>
-      <p className="mb-3 text-sm text-white/60">순위 기준: {rankLabel(game)}</p>
+      <p className="mb-3 text-sm text-white/70">순위 기준: {rankLabel(game)}</p>
       {error && (
         <p role="alert" className="mb-2 text-sm text-red-300">
           순위를 새로 불러오지 못했습니다. 자동으로 다시 시도합니다.
         </p>
       )}
-      {!rows && !error && <p className="text-white/60">불러오는 중…</p>}
-      {rows?.length === 0 && <p className="py-10 text-center text-white/60">아직 기록이 없습니다.</p>}
+      {!rows && !error && <p className="text-white/70">불러오는 중…</p>}
+      {rows?.length === 0 && <p className="py-10 text-center text-white/70">아직 기록이 없습니다.</p>}
       <MotionConfig reducedMotion="user">
         <ol className="space-y-2">
           {rows?.map((row) => {
@@ -113,10 +113,10 @@ export function Ranking({
                 layout
                 key={row.user_id}
                 className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-                  medal ? medal.className : "border-white/10 bg-white/5"
+                  medal ? medal.className : "border-white/15 surface"
                 } ${row.user_id === userId ? "ring-2 ring-brand" : ""}`}
               >
-                <span className={`w-8 text-center text-xl font-bold tabular-nums ${medal?.textClass ?? "text-white/60"}`}>
+                <span className={`w-8 text-center text-xl font-bold tabular-nums ${medal?.textClass ?? "text-white/70"}`}>
                   {row.rank}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-lg font-bold">
@@ -126,7 +126,7 @@ export function Ranking({
                 <TeamBadge team={row.team} />
                 <span className="text-right tabular-nums">
                   <span className="block text-lg font-bold">{format.formatResult(row)}</span>
-                  <span className="block text-xs text-white/60">{format.formatDetail(row, game)}</span>
+                  <span className="block text-xs text-white/70">{format.formatDetail(row, game)}</span>
                 </span>
               </motion.li>
             );

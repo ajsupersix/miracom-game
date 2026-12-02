@@ -42,7 +42,7 @@ export default function WaitingForTeam({ displayName }: { displayName: string })
           곧 호스트가 팀을 정해 드릴게요 <span className="sparkle inline-block">🙌</span>
         </span>
       </h1>
-      <p className="text-sm text-white/50">이 화면을 열어 두면 팀이 정해지는 대로 자동으로 넘어갑니다.</p>
+      <p className="text-sm text-white/65">이 화면을 열어 두면 팀이 정해지는 대로 자동으로 넘어갑니다.</p>
     </div>
   );
 }

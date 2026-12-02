@@ -78,7 +78,7 @@ function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult
       <p className={`font-bold tabular-nums text-gold ${big ? "mt-[0.6cqh] text-[3.4cqh]" : "mt-2 text-xl"}`}>
         1인당 {average.toFixed(1)}회
       </p>
-      <p className={`text-white/50 ${big ? "text-[2.2cqh]" : "text-xs"}`}>참여 {players}명</p>
+      <p className={`text-white/65 ${big ? "text-[2.2cqh]" : "text-xs"}`}>참여 {players}명</p>
     </div>
   );
 }
@@ -100,7 +100,7 @@ function Rounds({ rounds, big }: { rounds: TugRoundResult[]; big: boolean }) {
         {rounds.map((round) => (
           <li key={round.no} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-1">
             <span className="text-white/70">{round.match_slot ? MATCH_LABEL[round.match_slot] : `${round.no}판`}</span>
-            <span className="tabular-nums text-white/60">{score(round)}</span>
+            <span className="tabular-nums text-white/70">{score(round)}</span>
             <span className={`font-bold ${round.winner_team ? teams[round.winner_team].text : "text-white/80"}`}>
               {outcome(round)}
             </span>
@@ -118,8 +118,8 @@ function PowerRanking({ rows, userId, big }: { rows: LeaderboardRow[] | null; us
   return (
     <section aria-label="파워 클리커" className="min-h-0">
       <h3 className={`font-bold text-gold ${big ? "mb-[0.8cqh] text-[3cqh]" : "mb-2 text-lg"}`}>⚡ 파워 클리커 TOP {TOP}</h3>
-      {!rows && <p className="text-white/60">불러오는 중…</p>}
-      {rows?.length === 0 && <p className={`text-white/60 ${big ? "text-[2.6cqh]" : ""}`}>아직 기록이 없습니다.</p>}
+      {!rows && <p className="text-white/70">불러오는 중…</p>}
+      {rows?.length === 0 && <p className={`text-white/70 ${big ? "text-[2.6cqh]" : ""}`}>아직 기록이 없습니다.</p>}
       <ol
         className={
           big ? "grid grid-flow-col grid-cols-2 grid-rows-5 gap-x-[1.5cqh] gap-y-[0.8cqh]" : "space-y-2"
@@ -135,7 +135,7 @@ function PowerRanking({ rows, userId, big }: { rows: LeaderboardRow[] | null; us
                 medal ? medal.className : "border-white/10 bg-white/5"
               } ${me ? "ring-2 ring-brand" : ""}`}
             >
-              <span className={`w-[1.6em] shrink-0 text-center font-bold tabular-nums ${medal?.textClass ?? "text-white/60"}`}>
+              <span className={`w-[1.6em] shrink-0 text-center font-bold tabular-nums ${medal?.textClass ?? "text-white/70"}`}>
                 {row.rank}
               </span>
               <span className="min-w-0 flex-1 truncate font-bold">

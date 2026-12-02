@@ -121,13 +121,13 @@ export default function HostPanel({
     if (await run("host_reset_all")) setMessage("전체 초기화를 마쳤습니다.");
   }
 
-  const button = "rounded-2xl py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-30";
+  const button = "min-h-12 rounded-2xl py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-30";
 
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">사회자</h1>
-        <nav className="flex gap-4 text-sm text-white/60 underline">
+        <nav className="flex gap-4 text-sm text-white/70 underline">
           <Link href="/admin">팀 배정</Link>
           <Link href="/dashboard" target="_blank">
             대시보드
@@ -178,7 +178,7 @@ export default function HostPanel({
               key={s.id}
               aria-current={i === index ? "step" : undefined}
               className={`rounded-full border px-3 py-1 ${
-                i === index ? "border-gold bg-gold text-ink" : "border-white/20 text-white/60"
+                i === index ? "border-gold bg-gold text-ink" : "border-white/20 text-white/70"
               }`}
             >
               {s.title}
@@ -236,12 +236,12 @@ export default function HostPanel({
       )}
 
       {game?.mode === "team" && !game.config.engine && ended && !state.revealed && (
-        <section className="space-y-3 rounded-2xl border border-white/15 p-4">
+        <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
           <h2 className="font-bold">
             승리 팀 직접 선택
             {state.winner_team && <span className="ml-2 text-gold">선택: {teams[state.winner_team].name}</span>}
           </h2>
-          <p className="text-sm text-white/60">앱에서 판정하지 못했을 때만 사용합니다. 선택한 뒤 결과 공개를 누르세요.</p>
+          <p className="text-sm text-white/70">앱에서 판정하지 못했을 때만 사용합니다. 선택한 뒤 결과 공개를 누르세요.</p>
           <div className="grid grid-cols-2 gap-3">
             {TEAM_IDS.map((team) => (
               <button
@@ -278,7 +278,7 @@ export default function HostPanel({
         <button className={`${button} w-full border border-red-500 text-red-300`} disabled={busy} onClick={resetAll}>
           기록 전체 초기화 (리허설용)
         </button>
-        <p className="mt-2 text-center text-xs text-white/50">이름과 팀 배정은 유지됩니다.</p>
+        <p className="mt-2 text-center text-xs text-white/65">이름과 팀 배정은 유지됩니다.</p>
       </section>
     </main>
   );
@@ -294,7 +294,7 @@ function Tug({ game, state, busy, run }: { game: Game; state: EventState; busy: 
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-white/15 p-4">
+    <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
       {state.phase !== "ready" && (
         <TugScene round={round} step={step} loaded={loaded} winner={state.revealed ? state.winner_team : null} />
       )}
@@ -319,7 +319,7 @@ function Tug({ game, state, busy, run }: { game: Game; state: EventState; busy: 
           </button>
         ))}
       </div>
-      <p className="text-xs text-white/50">다음에 시작하는 판부터 적용됩니다. 평균은 게임 화면을 연 팀원 전체로 나눕니다.</p>
+      <p className="text-xs text-white/65">다음에 시작하는 판부터 적용됩니다. 평균은 게임 화면을 연 팀원 전체로 나눕니다.</p>
     </section>
   );
 }

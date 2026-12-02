@@ -26,7 +26,7 @@ type Overview = {
 };
 type Word = { id: string; word: string; difficulty: Difficulty; used: boolean };
 
-const card = "space-y-3 rounded-2xl border border-white/15 p-4";
+const card = "space-y-3 rounded-2xl border border-white/15 surface p-4";
 const btn = "rounded-xl py-3 font-bold transition active:scale-[0.98] disabled:opacity-30";
 
 /** 릴레이 그림 퀴즈 진행: 팀 선택 → 추첨 → 시작 → 판정, 그리고 단어·설정 관리 */
@@ -129,7 +129,7 @@ export default function RelayPanel({
             );
           })}
         </ul>
-        <p className="text-xs text-white/50">
+        <p className="text-xs text-white/65">
           팀을 누르면 그 팀의 접속 중인 팀원({online.length}명 접속)으로 정답자와 그리기 순서를 추첨합니다.
         </p>
       </div>
@@ -138,7 +138,7 @@ export default function RelayPanel({
         <div className={card} aria-live="polite">
           <h2 className="font-bold">
             <span className={teams[round.team].text}>{teams[round.team].name}</span> · {round.round_no}/{rounds}라운드
-            <span className="ml-2 text-sm font-normal text-white/60">
+            <span className="ml-2 text-sm font-normal text-white/70">
               {round.status === "ready" ? "준비" : round.status === "running" ? "진행 중" : "판정 끝"}
             </span>
           </h2>
@@ -337,7 +337,7 @@ function RelaySettings({
       <button disabled={busy || locked || !valid || !draft} className={`${btn} w-full bg-brand`}>
         설정 저장
       </button>
-      {locked && <p className="text-xs text-white/50">라운드가 진행 중일 때는 판정 후에 저장하세요.</p>}
+      {locked && <p className="text-xs text-white/65">라운드가 진행 중일 때는 판정 후에 저장하세요.</p>}
     </form>
   );
 }
@@ -380,7 +380,7 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
     <section className={card}>
       <button className="flex w-full items-center justify-between font-bold" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>단어 관리</span>
-        <span className="text-sm font-normal text-white/60">
+        <span className="text-sm font-normal text-white/70">
           {w ? `쉬움 ${w.easy_left}/${w.easy_total} · 보통 ${w.normal_left}/${w.normal_total} 남음` : ""} {open ? "▲" : "▼"}
         </span>
       </button>
@@ -421,7 +421,7 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
             {words.map((word) => (
               <li key={word.id} className="flex items-center justify-between gap-2 py-2">
                 <span className={word.used ? "text-white/40 line-through" : ""}>
-                  {word.word} <span className="text-xs text-white/50">{DIFFICULTY[word.difficulty]}</span>
+                  {word.word} <span className="text-xs text-white/65">{DIFFICULTY[word.difficulty]}</span>
                   {word.used && <span className="ml-1 text-xs text-white/40">사용함</span>}
                 </span>
                 <span className="flex shrink-0 gap-2">

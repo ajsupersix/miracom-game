@@ -22,8 +22,8 @@ type Props = {
 export default function TeamSummary({ games, statusOf, totals, gameScores, bonus, big = false }: Props) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
-  const cell = big ? "px-[2cqh] py-[0.9cqh]" : "px-3 py-2";
-  const text = big ? "text-[3.3cqh]" : "text-base";
+  const cell = big ? "px-[2cqh] py-[0.6cqh]" : "px-3 py-2";
+  const text = big ? "text-[2.9cqh]" : "text-base";
   const points = (team: Team) => totals?.find((s) => s.team === team)?.points;
   const bonusSum = bonus ? bonusTotals(bonus) : null;
   const active = bonus?.filter((b) => !b.cancelled_at) ?? [];
@@ -54,7 +54,7 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
                 <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>
                   {game.title}
                   {!revealed && (
-                    <span className={`ml-2 font-normal text-white/50 ${big ? "text-[2.4cqh]" : "text-xs"}`}>
+                    <span className={`ml-2 font-normal text-white/65 ${big ? "text-[2.4cqh]" : "text-xs"}`}>
                       {status === "live" ? "진행 중" : status === "upcoming" ? "곧 시작" : "집계 전"}
                     </span>
                   )}
@@ -136,7 +136,7 @@ function BonusHistory({ items }: { items: TeamBonus[] }) {
             <tr key={group.reason} className="bg-white/5">
               <th scope="row" className="rounded-l-xl px-3 py-2 text-left font-bold">
                 {group.reason}
-                {group.count > 1 && <span className="ml-1 text-xs font-normal text-white/50">{group.count}회</span>}
+                {group.count > 1 && <span className="ml-1 text-xs font-normal text-white/65">{group.count}회</span>}
               </th>
               {TEAM_IDS.map((team, i) => (
                 <td
@@ -157,7 +157,7 @@ function BonusHistory({ items }: { items: TeamBonus[] }) {
         <ol className="mt-2 space-y-1">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2">
-              <span className="tabular-nums text-white/50">{time(item.created_at)}</span>
+              <span className="tabular-nums text-white/65">{time(item.created_at)}</span>
               <TeamBadge team={item.team} />
               <span className="min-w-0 flex-1 truncate">{item.reason || "기타"}</span>
               <span className="font-bold tabular-nums">{signed(item.points)}</span>

@@ -55,7 +55,7 @@ function Standings({ summary }: { summary: ReturnType<typeof useRelaySummary> })
           {summary.teams.map((t) => (
             <li
               key={t.team}
-              className={`rounded-[2.2cqh] border-[0.5cqh] bg-white/5 px-[2cqh] py-[1.6cqh] ${teams[t.team].border}`}
+              className={`surface rounded-[2.2cqh] border-[0.5cqh] px-[2cqh] py-[1.6cqh] ${teams[t.team].border}`}
             >
               <p className={`text-[4cqh] font-bold ${teams[t.team].text}`}>{teams[t.team].name}</p>
               <p className="text-[3.4cqh] tabular-nums text-white/80">

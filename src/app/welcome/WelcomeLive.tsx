@@ -38,7 +38,7 @@ function EntryArea({ open }: { open: boolean }) {
           >
             <Link
               href="/"
-              className="block w-full rounded-2xl bg-brand py-4 text-center text-lg font-bold shadow-[0_0_24px_rgba(0,125,197,0.45)] transition active:scale-[0.98]"
+              className="btn btn-primary w-full py-4 text-lg"
             >
               미니게임 입장하기
             </Link>
@@ -50,7 +50,7 @@ function EntryArea({ open }: { open: boolean }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.4 }}
-            className="soft-glow rounded-2xl border border-gold/30 bg-white/5 px-5 py-5 text-center text-lg leading-relaxed text-white/90"
+            className="soft-glow surface rounded-2xl border border-gold/30 px-5 py-5 text-center text-lg leading-relaxed text-white/90"
           >
             미니게임은 곧 시작됩니다.
             <br />

@@ -84,7 +84,7 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
                     exit={{ opacity: 0 }}
                     className="flex min-h-0 items-center gap-[2cqh] rounded-[1.5cqh] border border-white/10 bg-white/5 px-[2.5cqh]"
                   >
-                    <span className="w-[7cqh] text-[4cqh] font-bold tabular-nums text-white/60">{row.rank}</span>
+                    <span className="w-[7cqh] text-[4cqh] font-bold tabular-nums text-white/70">{row.rank}</span>
                     <span className="min-w-0 flex-1 truncate text-[4.5cqh] font-bold">{row.display_name}</span>
                     <TeamBadge team={row.team} className="text-[2.8cqh]" />
                     <span className="text-[4.5cqh] font-bold tabular-nums">{result(row)}</span>

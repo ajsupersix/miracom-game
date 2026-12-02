@@ -169,19 +169,19 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{game.title}</h1>
-          <p className="mt-1 text-sm text-white/60">
+          <p className="mt-1 text-sm text-white/70">
             {formatCs(blindAfterMs / 10).replace(/\.00$/, "")}초부터 숫자가 가려집니다.
           </p>
         </div>
         <p className="shrink-0 text-right" aria-live="polite">
-          <span className="block text-xs text-white/60">남은 도전</span>
+          <span className="block text-xs text-white/70">남은 도전</span>
           <span className="text-3xl font-bold text-gold tabular-nums">{left}</span>
-          <span className="text-white/60"> / {game.max_attempts}</span>
+          <span className="text-white/70"> / {game.max_attempts}</span>
         </p>
       </div>
 
       <section className="flex flex-1 flex-col items-center justify-center py-6 text-center">
-        <p className="text-white/60">
+        <p className="text-white/70">
           목표 <span className="font-bold text-gold">{target}초</span>
         </p>
         <p
@@ -196,7 +196,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
               <p className="text-2xl font-bold text-gold">
                 {exact ? "정확히 맞혔습니다. 축하합니다!" : `차이 ${formatDiff(result.result_value - game.target_value)}초`}
               </p>
-              <p className="mt-2 text-sm text-white/60">가장 가까운 기록 하나가 순위에 반영됩니다.</p>
+              <p className="mt-2 text-sm text-white/70">가장 가까운 기록 하나가 순위에 반영됩니다.</p>
             </>
           )}
           {phase === "result" && result?.status === "rejected" && (
@@ -211,7 +211,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
             </p>
           )}
           {phase === "idle" && !message && (
-            <p className="text-white/60">
+            <p className="text-white/70">
               {!open
                 ? "게임이 종료됐습니다. 결과 발표를 기다려 주세요."
                 : left === 0
@@ -234,7 +234,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
             })}
           </ol>
         )}
-        <Link href="/leaderboard" className="mt-4 text-sm text-white/60 underline underline-offset-4">
+        <Link href="/leaderboard" className="mt-4 text-sm text-white/70 underline underline-offset-4">
           리더보드 보기
         </Link>
       </section>

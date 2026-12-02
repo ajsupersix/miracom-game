@@ -62,7 +62,7 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
   const button = "rounded-xl border border-white/20 py-3 font-bold transition active:scale-95 disabled:opacity-40";
 
   return (
-    <section className="space-y-4 rounded-2xl border border-white/15 p-4">
+    <section className="space-y-4 rounded-2xl border border-white/15 surface p-4">
       <h2 className="font-bold">👏 응원 점수</h2>
 
       <div>
@@ -140,7 +140,7 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
       <div>
         <h3 className="mb-2 text-sm font-bold text-white/70">지급 내역 ({items.filter((i) => !i.cancelled_at).length}건)</h3>
         {items.length === 0 ? (
-          <p className="text-sm text-white/50">아직 지급한 응원 점수가 없습니다.</p>
+          <p className="text-sm text-white/65">아직 지급한 응원 점수가 없습니다.</p>
         ) : (
           <ol className="max-h-72 space-y-1 overflow-y-auto">
             {items.map((item) => (
@@ -148,12 +148,12 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
                 key={item.id}
                 className={`flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm ${item.cancelled_at ? "opacity-50" : ""}`}
               >
-                <span className="tabular-nums text-white/50">{time(item.created_at)}</span>
+                <span className="tabular-nums text-white/65">{time(item.created_at)}</span>
                 <TeamBadge team={item.team} />
                 <span className={`min-w-0 flex-1 truncate ${item.cancelled_at ? "line-through" : ""}`}>{item.reason || "사유 없음"}</span>
                 <span className={`font-bold tabular-nums ${item.cancelled_at ? "line-through" : ""}`}>{signed(item.points)}</span>
                 {item.cancelled_at ? (
-                  <span className="w-12 text-center text-xs text-white/60">취소됨</span>
+                  <span className="w-12 text-center text-xs text-white/70">취소됨</span>
                 ) : (
                   <button
                     disabled={busy}

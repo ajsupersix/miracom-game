@@ -12,7 +12,7 @@ export default function Header({ displayName }: { displayName: string }) {
           <Link href="/">게임</Link>
           <Link href="/leaderboard">리더보드</Link>
           <form action="/auth/signout" method="post">
-            <button className="text-white/50" title={`${displayName} 님`}>
+            <button className="text-white/65" title={`${displayName} 님`}>
               로그아웃
             </button>
           </form>

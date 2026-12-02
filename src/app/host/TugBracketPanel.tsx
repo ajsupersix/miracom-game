@@ -54,7 +54,7 @@ export default function TugBracketPanel({
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-white/15 p-4">
+    <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
       <h2 className="font-bold">토너먼트 대진</h2>
       {!four && <p className="text-sm text-red-300">토너먼트는 팀이 4개일 때만 진행할 수 있습니다.</p>}
       <TugBracket bracket={bracket} compact />
@@ -82,7 +82,7 @@ export default function TugBracketPanel({
           직접 정하기
         </button>
       </div>
-      {played && <p className="text-xs text-white/50">경기가 끝난 뒤에는 대진을 바꿀 수 없습니다. 처음부터 다시 하려면 초기화하세요.</p>}
+      {played && <p className="text-xs text-white/65">경기가 끝난 뒤에는 대진을 바꿀 수 없습니다. 처음부터 다시 하려면 초기화하세요.</p>}
 
       {picks && (
         <form onSubmit={save} className="space-y-2">
