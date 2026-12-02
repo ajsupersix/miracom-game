@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { useTeams } from "@/components/TeamsProvider";
-import { TEAM_IDS } from "@/lib/teams";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import type { Team, TeamUser } from "@/lib/types";
 import { removeTeamEmail, saveTeamEmails, setMemberTeam } from "./actions";
 
@@ -23,6 +22,7 @@ function Status({ state }: { state: typeof initial }) {
 export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails: TeamEmail[] }) {
   const router = useRouter();
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const [saved, save, saving] = useActionState(saveTeamEmails, initial);
   const [member, assign, assigning] = useActionState(setMemberTeam, initial);
   const [removed, remove, removing] = useActionState(removeTeamEmail, initial);
@@ -30,7 +30,7 @@ export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails
   const assigned = users.filter((u) => u.team);
 
   const userRow = (u: TeamUser) => (
-    <li key={u.user_id} className="flex items-center gap-2 py-2">
+    <li key={u.user_id} className="flex flex-wrap items-center gap-2 py-2">
       <span className="min-w-0 flex-1">
         <span className="block truncate font-bold">
           {u.display_name ?? "(이름 미확인)"}
@@ -38,7 +38,7 @@ export default function TeamPanel({ users, emails }: { users: TeamUser[]; emails
         </span>
         <span className="block truncate text-xs text-white/50">{u.email ?? "이메일 없음"}</span>
       </span>
-      <form action={assign} className="flex shrink-0 gap-2 text-sm font-bold">
+      <form action={assign} className="flex flex-wrap gap-2 text-sm font-bold">
         <input type="hidden" name="userId" value={u.user_id} />
         {TEAM_IDS.map((team) => (
           <button

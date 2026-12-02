@@ -45,7 +45,7 @@ export async function createDb() {
   }
 
   /** 가입 + 이름 확인 + (선택) 팀 직접 배정 */
-  async function addUser(id: string, name: string, team?: "A" | "B") {
+  async function addUser(id: string, name: string, team?: string) {
     await db.query("insert into auth.users values ($1, $2, now())", [id, `${id.slice(-4)}@test.dev`]);
     await as(id, "select confirm_display_name($1)", [name]);
     if (team) await db.query("insert into team_members values ($1, $2)", [id, team]);

@@ -3,21 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import TeamScores from "@/components/TeamScores";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TugScene from "@/components/TugScene";
 import { useEventState } from "@/hooks/useEventState";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTug } from "@/hooks/useTug";
 import { createClient } from "@/lib/supabase/client";
-import { TEAM_IDS } from "@/lib/teams";
 import type { EventInfo } from "@/lib/event-info";
 import type { EventState, Game, WinMetric } from "@/lib/types";
 import BonusPanel from "./BonusPanel";
 import EventInfoPanel from "./EventInfoPanel";
 import Roster from "./Roster";
+import ScoringSettings from "./ScoringSettings";
 import SoundPanel from "./SoundPanel";
 import TeamSettings from "./TeamSettings";
+import TugBracketPanel from "./TugBracketPanel";
 
 export type Stage = { id: string; title: string; game_id: string | null };
 
@@ -26,6 +27,13 @@ const ERRORS: Record<string, string> = {
   STALE_STATE: "이미 처리됐거나 다른 화면에서 상태가 바뀌었습니다. 화면을 확인해 주세요.",
   STAGE_LIVE: "게임 진행 중에는 할 수 없습니다. 먼저 게임을 종료해 주세요.",
   INVALID_NAME: "팀명은 1~10자로 입력해 주세요.",
+  DUPLICATE_NAME: "같은 이름의 팀이 있습니다. 팀마다 다른 이름을 써 주세요.",
+  INVALID_TEAM: "팀을 확인해 주세요. 네 자리에 서로 다른 팀이 들어가야 합니다.",
+  INVALID_POINTS: "점수를 확인해 주세요.",
+  BRACKET_REQUIRED: "토너먼트 대진을 먼저 정해 주세요. (랜덤 추첨 또는 직접 정하기)",
+  TOURNAMENT_DONE: "모든 경기가 끝났습니다. 처음부터 다시 하려면 토너먼트를 초기화하세요.",
+  BRACKET_LOCKED: "경기가 시작된 뒤에는 대진을 바꿀 수 없습니다.",
+  TEAM_COUNT: "토너먼트는 팀이 4개일 때만 진행할 수 있습니다.",
   INVALID_CAPACITY: "정원은 1~100명으로 입력해 주세요.",
   NO_STAGE: "더 이동할 스테이지가 없습니다.",
   NO_WINNER: "승리 팀이 없습니다. 게임을 다시 시작하거나 승리 팀을 선택해 주세요.",
@@ -51,6 +59,7 @@ export default function HostPanel({
   const bonus = useTeamBonus();
   const scores = useTeamScores(state.version, bonus.revision);
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -132,17 +141,17 @@ export default function HostPanel({
           disabled={busy || state.kind !== "game" || live}
           onClick={startGame}
         >
-          게임 시작
+          {game?.config.engine ? "경기 시작" : "게임 시작"}
         </button>
         <button className={`${button} bg-red-600`} disabled={busy || !live} onClick={() => act("end")}>
-          게임 종료
+          {game?.config.engine ? "경기 중단" : "게임 종료"}
         </button>
         <button
           className={`${button} col-span-2 bg-gold text-ink`}
           disabled={busy || !ended || state.revealed}
           onClick={() => act("reveal")}
         >
-          결과 공개
+          {game?.config.engine ? "결과 공개 (토너먼트 종료 시 자동)" : "결과 공개"}
         </button>
         <button className={`${button} bg-white/10`} disabled={busy || live || index <= 0} onClick={() => act("prev")}>
           ◀ 이전 스테이지
@@ -162,9 +171,14 @@ export default function HostPanel({
         </p>
       )}
 
-      {game?.config.engine && <Tug game={game} state={state} busy={busy} run={run} />}
+      {game?.config.engine && (
+        <>
+          <TugBracketPanel version={state.version} live={live} busy={busy} run={run} />
+          <Tug game={game} state={state} busy={busy} run={run} />
+        </>
+      )}
 
-      {game?.mode === "team" && ended && !state.revealed && (
+      {game?.mode === "team" && !game.config.engine && ended && !state.revealed && (
         <section className="space-y-3 rounded-2xl border border-white/15 p-4">
           <h2 className="font-bold">
             승리 팀 직접 선택
@@ -193,6 +207,8 @@ export default function HostPanel({
       <SoundPanel />
 
       <TeamSettings busy={busy} run={run} />
+
+      <ScoringSettings busy={busy} run={run} />
 
       <Roster live={live} />
 

@@ -13,8 +13,9 @@ let as: typeof t.as;
 type TeamRow = { team: string; name: string; capacity: number; members: number };
 
 const teams = async () => as<TeamRow>(A, "select team, name, capacity, members from get_teams()");
-const setTeams = (a: string, b: string, capacity = 10, uid = HOST) =>
-  as(uid, "select host_set_teams($1, $2, $3)", [a, b, capacity]);
+const NAMES = { A: "1팀", B: "2팀", C: "3팀", D: "4팀" };
+const setTeams = (names: Record<string, string>, capacity = 5, uid = HOST) =>
+  as(uid, "select host_set_teams($1, $2)", [JSON.stringify({ ...NAMES, ...names }), capacity]);
 const choose = (uid: string, team: string) => as(uid, "select choose_team($1)", [team]);
 const move = (uid: string, team: string | null) => as(HOST, "select admin_set_member_team($1, $2)", [uid, team]);
 const myTeam = async (uid: string) => (await as<{ team: string | null }>(uid, "select my_team() as team"))[0].team;
@@ -33,19 +34,33 @@ beforeEach(async () => {
 });
 
 describe("팀명", () => {
-  it("기본값은 A팀·B팀이고 관리자가 바꿀 수 있다", async () => {
-    expect((await teams()).map((r) => r.name)).toEqual(["A팀", "B팀"]);
-    await setTeams("  불꽃  ", "가나다라마바사아자차");
-    expect((await teams()).map((r) => r.name)).toEqual(["불꽃", "가나다라마바사아자차"]);
+  it("기본값은 1팀~4팀(정원 8)이고 관리자가 4팀 모두 바꿀 수 있다", async () => {
+    expect((await teams()).map((r) => [r.team, r.name, r.capacity])).toEqual([
+      ["A", "1팀", 8],
+      ["B", "2팀", 8],
+      ["C", "3팀", 8],
+      ["D", "4팀", 8],
+    ]);
+    await setTeams({ A: "  불꽃  ", D: "가나다라마바사아자차" });
+    expect((await teams()).map((r) => r.name)).toEqual(["불꽃", "2팀", "3팀", "가나다라마바사아자차"]);
+  });
+
+  it("팀마다 서로 다른 색을 가진다", async () => {
+    const colors = (await as<{ color: string }>(A, "select color from get_teams()")).map((r) => r.color);
+    expect(new Set(colors).size).toBe(4);
   });
 
   it.each([[""], ["   "], ["열한 글자를 넘긴 팀명"]])("%j은 저장하지 않는다", async (name) => {
-    await expect(setTeams(name, "B팀")).rejects.toThrow("INVALID_NAME");
-    expect((await teams())[0].name).toBe("A팀");
+    await expect(setTeams({ A: name })).rejects.toThrow("INVALID_NAME");
+    expect((await teams())[0].name).toBe("1팀");
+  });
+
+  it("같은 이름의 팀은 만들 수 없다", async () => {
+    await expect(setTeams({ A: "2팀" })).rejects.toThrow("DUPLICATE_NAME");
   });
 
   it("참가자는 바꿀 수 없다", async () => {
-    await expect(setTeams("x", "y", 10, A)).rejects.toThrow("NOT_ADMIN");
+    await expect(setTeams({ A: "x" }, 5, A)).rejects.toThrow("NOT_ADMIN");
     await expect(as(A, "update teams set name = 'x'")).rejects.toThrow(/permission denied/);
   });
 });
@@ -60,19 +75,19 @@ describe("팀 직접 선택", () => {
     await expect(as(LATE, "insert into team_members values (auth.uid(), 'A', 'self')")).rejects.toThrow(
       /permission denied/,
     );
-    await expect(choose(LATE, "C")).rejects.toThrow("INVALID_TEAM");
+    await expect(choose(LATE, "Z")).rejects.toThrow("INVALID_TEAM");
   });
 
   it("정원이 차면 거부한다", async () => {
-    await setTeams("A팀", "B팀", 2);
+    await setTeams({}, 2);
     await choose(NEW, "A");
     await expect(choose(LATE, "A")).rejects.toThrow("TEAM_FULL");
-    await choose(LATE, "B");
-    expect((await teams()).map((r) => r.members)).toEqual([2, 2]);
+    await choose(LATE, "C");
+    expect((await teams()).map((r) => r.members)).toEqual([2, 1, 1, 0]);
   });
 
   it("로그인하지 않은 사전 배정자의 자리를 남겨 두고, 로그인해도 두 번 세지 않는다", async () => {
-    await setTeams("A팀", "B팀", 2);
+    await setTeams({}, 2);
     await as(HOST, "select admin_set_team_emails($1)", [JSON.stringify([{ email: "00e0@test.dev", team: "A" }])]);
     expect((await teams())[0].members).toBe(2);
     await expect(choose(NEW, "A")).rejects.toThrow("TEAM_FULL");
@@ -127,6 +142,6 @@ describe("팀 이동", () => {
     await db.query("insert into stage_runs values ($1, now(), now(), null)", [GAME]);
     await t.setStage(GAME, "ended");
     await move(A, "B");
-    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 20 }, { points: 0 }]);
+    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 2 }, { points: 0 }, { points: 0 }, { points: 0 }]);
   });
 });

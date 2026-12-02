@@ -4,6 +4,8 @@ import { A, B, createDb } from "./harness";
 
 const HOST = "00000000-0000-0000-0000-0000000000f0";
 const A2 = "00000000-0000-0000-0000-0000000000a2";
+const C1 = "00000000-0000-0000-0000-0000000000c1";
+const D1 = "00000000-0000-0000-0000-0000000000d1";
 
 let t: Awaited<ReturnType<typeof createDb>>;
 let db: PGlite;
@@ -44,8 +46,11 @@ beforeEach(async () => {
   await t.addUser(A, "에이", "A");
   await t.addUser(A2, "에이둘", "A");
   await t.addUser(B, "비이", "B");
+  await t.addUser(C1, "씨이", "C");
+  await t.addUser(D1, "디이", "D");
   await db.query("insert into admins values ($1)", [HOST]);
   await t.setStage("tug-of-war", "ready");
+  await as(HOST, "select host_set_bracket('A', 'B', 'C', 'D')"); // 준결승1 A:B, 준결승2 C:D
   await act("start");
   round = (await tug()).round_id;
 });
@@ -89,6 +94,7 @@ describe("줄다리기 탭 제출", () => {
 
   it("팀이 없거나 참여하지 않으면 제출할 수 없고 직접 쓸 수 없다", async () => {
     await expect(join(HOST, round)).rejects.toThrow("TEAM_REQUIRED");
+    await expect(join(C1, round)).rejects.toThrow("NOT_IN_MATCH"); // 경기에 나오지 않는 팀
     await expect(submit(A, round, [1])).rejects.toThrow("NOT_JOINED");
     await expect(as(A, "update tug_players set taps = 999")).rejects.toThrow(/permission denied/);
     await expect(as(A, "select tug_broadcast($1)", [round])).rejects.toThrow(/permission denied/);
@@ -120,15 +126,21 @@ describe("줄다리기 판정", () => {
     await expect(finalize(round)).rejects.toThrow("TOO_EARLY");
   });
 
-  it("평균 방식: 참여 인원(0번 포함) 1인당 탭 수로 비교하고 바로 공개한다", async () => {
+  it("평균 방식: 참여 인원(0번 포함) 1인당 탭 수로 비교한다", async () => {
     await playRound();
     await finalize(round);
     await finalize(round); // 반복 호출해도 같다.
     expect(await tug()).toMatchObject({ status: "done", winner_team: "B", a_taps: 30, a_players: 2, b_taps: 20 });
+    // 준결승 하나가 끝났을 뿐이므로 최종 결과는 아직 공개되지 않고 점수도 없다.
     expect(await as(A, "select phase, revealed, winner_team from get_event_state()")).toEqual([
-      { phase: "ended", revealed: true, winner_team: "B" },
+      { phase: "ended", revealed: false, winner_team: null },
     ]);
-    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 0 }, { points: 30 }]);
+    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([
+      { points: 0 },
+      { points: 0 },
+      { points: 0 },
+      { points: 0 },
+    ]);
   });
 
   it("합계 방식", async () => {
@@ -151,19 +163,89 @@ describe("줄다리기 판정", () => {
     ]);
   });
 
-  it("마감 전에 종료하면 무효, 다시 시작하면 이전 점수가 취소된다", async () => {
-    await playRound();
-    await finalize(round);
-    await act("start");
-    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 0 }, { points: 0 }]);
-    expect((await tug()).round_id).not.toBe(round);
+  it("마감 전에 종료하면 그 판은 무효이고 같은 경기를 다시 시작한다", async () => {
     await act("end");
     expect(await tug()).toBeNull();
+    await act("start");
+    const again = (await tug()).round_id;
+    expect(again).not.toBe(round);
+    expect((await db.query("select match_slot from tug_rounds where id = $1", [again])).rows).toEqual([
+      { match_slot: "sf1" },
+    ]);
   });
 
   it("전체 초기화는 판 기록도 지운다", async () => {
     await join(A, round);
     await as(HOST, "select host_reset_all()");
     expect((await db.query("select 1 from tug_players")).rows).toHaveLength(0);
+  });
+});
+
+describe("토너먼트", () => {
+  /** 현재 경기에서 winner 쪽이 이기도록 두 사람이 연타하고 마감한다. */
+  async function playMatch(winner: string, loser: string) {
+    const r = (await tug()).round_id;
+    await join(winner, r);
+    await join(loser, r);
+    await elapse(5);
+    await submit(winner, r, [15, 15]);
+    await submit(loser, r, [1, 1]);
+    await elapse(19);
+    await finalize(r);
+  }
+  const scores = async () =>
+    (await as<{ team: string; points: number }>(A, "select * from get_team_scores()")).map((r) => [r.team, r.points]);
+  const bracket = async () =>
+    (await as<{ b: { matches: { slot: string; team_a: string | null; team_b: string | null; status: string }[]; placements: { place: number; team: string }[] } }>(
+      A, "select get_tug_bracket() as b"))[0].b;
+
+  it("준결승 → 3·4위전 → 결승 순서로 진행하고 최종 순위대로 점수를 준다", async () => {
+    await playMatch(A, B); // 준결승1: A 승
+    expect((await bracket()).matches.map((m) => [m.slot, m.team_a, m.team_b])).toEqual([
+      ["sf1", "A", "B"],
+      ["sf2", "C", "D"],
+      ["third", "B", null],
+      ["final", "A", null],
+    ]);
+    await act("start");
+    await playMatch(C1, D1); // 준결승2: C 승
+    await act("start");
+    await playMatch(B, D1); // 3·4위전 (B vs D): B 승
+    expect((await bracket()).placements).toEqual([]); // 결승 전에는 순위가 없다.
+    expect(await scores()).toEqual([["A", 0], ["B", 0], ["C", 0], ["D", 0]]);
+    await act("start");
+    await playMatch(C1, A); // 결승 (A vs C): C 승
+
+    expect((await bracket()).placements).toEqual([
+      { place: 1, team: "C" },
+      { place: 2, team: "A" },
+      { place: 3, team: "B" },
+      { place: 4, team: "D" },
+    ]);
+    expect(await as(A, "select phase, revealed, winner_team from get_event_state()")).toEqual([
+      { phase: "ended", revealed: true, winner_team: "C" },
+    ]);
+    expect(await scores()).toEqual([["A", 60], ["B", 45], ["C", 80], ["D", 25]]);
+    await expect(act("start")).rejects.toThrow("TOURNAMENT_DONE");
+
+    // 배점은 설정으로 바꾼다.
+    await as(HOST, "select host_set_scoring('{10,5,3,1}', null)");
+    expect(await scores()).toEqual([["A", 5], ["B", 3], ["C", 10], ["D", 1]]);
+  });
+
+  it("대진은 추첨하거나 직접 정하고, 경기가 시작되면 바꿀 수 없다", async () => {
+    await act("end");
+    await as(HOST, "select host_draw_bracket()");
+    const b = await bracket();
+    expect(b.matches.slice(0, 2).flatMap((m) => [m.team_a, m.team_b]).sort()).toEqual(["A", "B", "C", "D"]);
+    await expect(as(A, "select host_draw_bracket()")).rejects.toThrow("NOT_ADMIN");
+    await expect(as(HOST, "select host_set_bracket('A', 'A', 'C', 'D')")).rejects.toThrow("INVALID_TEAM");
+    await act("start");
+    await expect(as(HOST, "select host_draw_bracket()")).rejects.toThrow("STAGE_LIVE");
+    await act("end");
+    await as(HOST, "select host_set_bracket('D', 'C', 'B', 'A')");
+    expect((await bracket()).matches[0]).toMatchObject({ team_a: "D", team_b: "C" });
+    await as(HOST, "select host_reset_tug()");
+    expect((await bracket()).matches).toEqual([]);
   });
 });

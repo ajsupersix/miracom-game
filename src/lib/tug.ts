@@ -1,4 +1,12 @@
-import type { Team, TugState, TugTotals, WinMetric } from "./types";
+import type { MatchSlot, Team, TugState, TugTotals, WinMetric } from "./types";
+
+/** 토너먼트 경기 이름 */
+export const MATCH_LABEL: Record<MatchSlot, string> = {
+  sf1: "준결승 1",
+  sf2: "준결승 2",
+  third: "3·4위전",
+  final: "결승",
+};
 
 /** 서버가 종료 후 마지막 전송을 받는 시간 (DB의 3초와 같아야 한다) */
 export const GRACE_MS = 3000;
@@ -41,7 +49,7 @@ export function teamValue(taps: number, players: number, metric: WinMetric) {
   return players > 0 ? taps / players : 0;
 }
 
-/** 깃발 위치. -1(A팀 쪽 끝) ~ 1(B팀 쪽 끝). 차이를 잘 보이게 3배로 확대한다. */
+/** 깃발 위치. -1(왼쪽 팀 쪽 끝) ~ 1(오른쪽 팀 쪽 끝). 차이를 잘 보이게 3배로 확대한다. */
 export function ropePosition(t: TugTotals, metric: WinMetric) {
   const a = teamValue(t.a_taps, t.a_players, metric);
   const b = teamValue(t.b_taps, t.b_players, metric);
@@ -67,7 +75,8 @@ export function tugResult(
   revealed: Team | null,
   names: Record<Team, string>,
 ) {
-  const winner = revealed ?? round?.winner_team ?? null;
+  // 경기 결과는 그 판의 승자가 우선이다. (우승 팀은 모든 경기가 끝나야 공개된다.)
+  const winner = round?.winner_team ?? revealed ?? null;
   const title = winner
     ? winner === team
       ? "우리 팀 승리!"
@@ -82,6 +91,6 @@ export function tugResult(
     round.win_metric === "average" ? `1인당 ${teamValue(taps, players, "average").toFixed(1)}회` : `${taps}회`;
   return {
     title,
-    detail: `${names.A} ${score(round.a_taps, round.a_players)} : ${names.B} ${score(round.b_taps, round.b_players)}`,
+    detail: `${names[round.team_a]} ${score(round.a_taps, round.a_players)} : ${names[round.team_b]} ${score(round.b_taps, round.b_players)}`,
   };
 }

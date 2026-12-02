@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import TeamBadge from "@/components/TeamBadge";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { QUICK_POINTS, QUICK_REASONS, signed } from "@/lib/bonus";
 import { createClient } from "@/lib/supabase/client";
-import { TEAM_IDS } from "@/lib/teams";
 import type { Team, TeamBonus } from "@/lib/types";
 
 const ERRORS: Record<string, string> = {
@@ -20,6 +19,7 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString("ko-KR", { hour: 
 /** 응원(보너스) 점수 지급·취소. 대시보드에 바로 크게 표시된다. */
 export default function BonusPanel({ items }: { items: TeamBonus[] }) {
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const [reason, setReason] = useState("");
   const [custom, setCustom] = useState<Record<Team, string>>({ A: "", B: "" });
   const [busy, setBusy] = useState(false);

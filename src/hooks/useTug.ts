@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { joinSharedChannel } from "@/lib/supabase/shared-channel";
 import { GRACE_MS, tugStep } from "@/lib/tug";
-import type { TugState, TugTotals } from "@/lib/types";
+import type { Team, TugState, TugTotals } from "@/lib/types";
 
 /** 왕복 시간이 가장 짧았던 측정으로 서버 시각과 기기 시각의 차이를 구한다. */
 function useServerOffset() {
@@ -38,14 +38,18 @@ type Options = {
   version: number;
   /** 대형 화면·사회자: 합계 방송을 구독하고 1초마다 조회한다. */
   watch?: boolean;
+  /** 내 팀. 지금 경기에 나오지 않는 팀이면 응원하는 쪽이므로 watch처럼 실시간으로 따라간다. */
+  team?: Team;
 };
 
 /** 현재 판의 상태와 서버 시각 기준 진행 구간. 마감 후에는 집계를 요청한다. */
-export function useTug({ version, watch = false }: Options) {
+export function useTug({ version, watch = false, team }: Options) {
   const offset = useServerOffset();
   const [round, setRound] = useState<TugState | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const spectating = !!team && !!round && team !== round.team_a && team !== round.team_b;
+  const live = watch || spectating;
 
   useEffect(() => {
     let active = true;
@@ -59,15 +63,15 @@ export function useTug({ version, watch = false }: Options) {
     };
     void load();
     // 휴대폰은 상태 변경을 놓친 경우에 대비해 드물게만 조회한다.
-    const poll = setInterval(load, watch ? 1000 : 4000);
+    const poll = setInterval(load, live ? 1000 : 4000);
     return () => {
       active = false;
       clearInterval(poll);
     };
-  }, [version, watch]);
+  }, [version, live]);
 
   useEffect(() => {
-    if (!watch) return;
+    if (!live) return;
     return joinSharedChannel("tug", { config: { private: true } }, (channel) => {
       channel
         .on("broadcast", { event: "totals" }, ({ payload }) => {
@@ -81,7 +85,7 @@ export function useTug({ version, watch = false }: Options) {
         })
         .subscribe();
     });
-  }, [watch]);
+  }, [live]);
 
   const running = round?.status === "running";
   useEffect(() => {

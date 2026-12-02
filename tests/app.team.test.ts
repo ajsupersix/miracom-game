@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEmails, winnerOf, withRo } from "@/lib/teams";
+import { parseEmails, rankTeams, winnerOf, withRo } from "@/lib/teams";
 import { addTap, emptyBuckets, mergeBuckets, ropePosition, ropeStep, ropeWobble, tugResult, tugStep } from "@/lib/tug";
 
 describe("이메일 목록", () => {
@@ -13,6 +13,32 @@ describe("이메일 목록", () => {
   it("동점이면 우승 팀이 없다", () => {
     expect(winnerOf([{ team: "A", points: 30 }, { team: "B", points: 49 }])).toBe("B");
     expect(winnerOf([{ team: "A", points: 0 }, { team: "B", points: 0 }])).toBeNull();
+  });
+
+  it("4팀 중 최고 점수 팀이 우승이고 공동 1위면 없다", () => {
+    const scores = [
+      { team: "A", points: 80 },
+      { team: "B", points: 95 },
+      { team: "C", points: 95 },
+      { team: "D", points: 10 },
+    ];
+    expect(winnerOf(scores)).toBeNull();
+    expect(winnerOf([...scores.slice(0, 1), { team: "B", points: 96 }, ...scores.slice(2)])).toBe("B");
+  });
+
+  it("순위는 점수 순이고 동점은 같은 순위로 표시 순서를 유지한다", () => {
+    const scores = [
+      { team: "A", points: 20 },
+      { team: "B", points: 50 },
+      { team: "C", points: 50 },
+      { team: "D", points: 35 },
+    ];
+    expect(rankTeams(scores, ["A", "B", "C", "D"]).map((r) => [r.team, r.rank])).toEqual([
+      ["B", 1],
+      ["C", 1],
+      ["D", 3],
+      ["A", 4],
+    ]);
   });
 });
 
@@ -51,14 +77,14 @@ describe("줄다리기 계산", () => {
   });
 
   it("휴대폰의 팀 결과 문구", () => {
-    const names = { A: "불꽃", B: "파도" };
+    const names = { A: "불꽃", B: "파도", C: "바람", D: "숲" };
     expect(tugResult("A", null, "A", names).title).toBe("우리 팀 승리!");
     expect(tugResult("A", null, "B", names).title).toBe("파도 승리");
     expect(tugResult("A", null, null, names).title).toBe("경기가 중단됐습니다");
   });
 
   it("깃발은 우세한 팀 쪽으로 움직인다", () => {
-    const totals = { round_id: "r", a_taps: 40, a_players: 4, b_taps: 30, b_players: 2 };
+    const totals = { round_id: "r", match_slot: "sf1" as const, team_a: "A", team_b: "B", a_taps: 40, a_players: 4, b_taps: 30, b_players: 2 };
     expect(ropePosition(totals, "total")).toBeLessThan(0);
     expect(ropePosition(totals, "average")).toBeGreaterThan(0);
     expect(ropePosition({ ...totals, a_taps: 0, b_taps: 0 }, "total")).toBe(0);

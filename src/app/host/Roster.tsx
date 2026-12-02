@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { useOnlineUsers } from "@/hooks/usePresence";
 import { createClient } from "@/lib/supabase/client";
-import { TEAM_IDS } from "@/lib/teams";
 import type { Team, TeamUser } from "@/lib/types";
 
 const METHOD = { email: "사전배정", self: "직접선택", admin: "관리자배정" };
@@ -12,6 +11,7 @@ const METHOD = { email: "사전배정", self: "직접선택", admin: "관리자�
 /** 접속 현황과 참가자 팀 관리 */
 export default function Roster({ live }: { live: boolean }) {
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const online = useOnlineUsers();
   const [users, setUsers] = useState<TeamUser[]>([]);
   // 저장 중인 변경. 서버 응답 전에도 누른 팀이 선택된 것으로 보인다.
@@ -111,7 +111,7 @@ export default function Roster({ live }: { live: boolean }) {
                   </span>
                 </p>
                 {/* 선택된 칸만 색으로 채운다. */}
-                <div role="radiogroup" aria-label={`${name} 팀`} className="grid grid-cols-3 gap-1 rounded-2xl bg-white/5 p-1">
+                <div role="radiogroup" aria-label={`${name} 팀`} className="grid grid-cols-3 gap-1 rounded-2xl bg-white/5 p-1 sm:grid-cols-5">
                   {[...TEAM_IDS, null].map((id) => {
                     const on = selected === id;
                     return (

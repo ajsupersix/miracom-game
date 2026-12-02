@@ -44,7 +44,8 @@ export type Participant = {
   exhausted: boolean;
 };
 
-export type Team = "A" | "B";
+/** 팀 id. teams 테이블의 id이며 팀 수와 이름·색은 DB 설정이다. */
+export type Team = string;
 
 export type Phase = "ready" | "live" | "ended";
 
@@ -64,6 +65,27 @@ export type EventState = {
 
 export type TeamScore = { team: Team; points: number };
 
+export type MatchSlot = "sf1" | "sf2" | "third" | "final";
+
+/** get_tug_bracket()의 경기 하나. 3·4위전과 결승의 팀은 준결승이 끝나야 채워진다. */
+export type TugMatch = {
+  slot: MatchSlot;
+  ord: number;
+  team_a: Team | null;
+  team_b: Team | null;
+  status: "pending" | "done";
+  winner_team: Team | null;
+  loser_team: Team | null;
+};
+
+/** get_tug_bracket() 결과. draw_no는 대진을 정할 때마다 늘고, via_draw면 무작위 추첨이다. */
+export type TugBracket = {
+  draw_no: number;
+  via_draw: boolean;
+  matches: TugMatch[];
+  placements: { place: number; team: Team }[];
+};
+
 export type WinMetric = "average" | "total";
 
 /** tug_state() 결과 */
@@ -79,8 +101,12 @@ export type TugState = {
   my_buckets: number[] | null;
 } & TugTotals;
 
+/** a는 그 경기의 왼쪽 팀(team_a), b는 오른쪽 팀(team_b) */
 export type TugTotals = {
   round_id: string;
+  match_slot: MatchSlot | null;
+  team_a: Team;
+  team_b: Team;
   a_taps: number;
   a_players: number;
   b_taps: number;
@@ -99,7 +125,7 @@ export type TugRoundResult = TugTotals & {
 };
 
 /** get_tug_results() 결과. winner_team은 공개한 뒤에만 있다. */
-export type TugResults = { winner_team: Team | null; rounds: TugRoundResult[] };
+export type TugResults = { winner_team: Team | null; bracket: TugBracket; rounds: TugRoundResult[] };
 
 /** get_team_game_scores() 결과: 공개한 게임의 팀별 획득 점수 */
 export type TeamGameScore = { game_id: string; team: Team; points: number };
@@ -115,7 +141,18 @@ export type TeamBonus = {
 };
 
 /** get_teams() 결과 */
-export type TeamInfo = { team: Team; name: string; capacity: number; members: number; updated_at: string };
+export type TeamInfo = {
+  team: Team;
+  name: string;
+  capacity: number;
+  members: number;
+  updated_at: string;
+  color: string;
+  sort_order: number;
+};
+
+/** event_settings 행: 배점 설정 */
+export type ScoringSettings = { tug_placement_points: number[]; individual_top_points: number | null };
 
 /** admin_users() 결과. method: 사전 배정 / 직접 선택 / 관리자 배정 */
 export type TeamUser = {

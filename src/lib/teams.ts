@@ -1,12 +1,6 @@
 import type { Team, TeamScore } from "./types";
 
-export const TEAM_IDS: Team[] = ["A", "B"];
-
-/** 팀 색. 팀명과 정원은 DB(teams 테이블)에 있으며 useTeams()로 읽는다. */
-export const TEAM_STYLE: Record<Team, { text: string; bg: string; border: string }> = {
-  A: { text: "text-team-a", bg: "bg-team-a", border: "border-team-a" },
-  B: { text: "text-team-b", bg: "bg-team-b", border: "border-team-b" },
-};
+// 팀 목록·이름·색·정원은 DB(teams 테이블)에 있으며 useTeams()/useTeamBook()으로 읽는다.
 
 /** 팀명 뒤의 "(으)로". 받침이 없거나 ㄹ이면 "로". 한글이 아니면 "(으)로". */
 export function withRo(word: string) {
@@ -16,11 +10,22 @@ export function withRo(word: string) {
   return `${word}${final === 0 || final === 8 ? "로" : "으로"}`;
 }
 
-/** 점수가 더 높은 팀. 동점이거나 아직 모르면 null. */
+/** 점수가 가장 높은 팀. 공동 1위이거나 아직 점수가 없으면 null. */
 export function winnerOf(scores: TeamScore[] | null): Team | null {
-  const a = scores?.find((s) => s.team === "A")?.points ?? 0;
-  const b = scores?.find((s) => s.team === "B")?.points ?? 0;
-  return a > b ? "A" : b > a ? "B" : null;
+  if (!scores?.length) return null;
+  const top = Math.max(...scores.map((s) => s.points));
+  const leaders = scores.filter((s) => s.points === top);
+  return top > 0 && leaders.length === 1 ? leaders[0].team : null;
+}
+
+/** 점수 높은 순으로 순위를 매긴다. 동점은 같은 순위이고 표시 순서(order)를 유지한다. */
+export function rankTeams(scores: TeamScore[] | null, order: Team[]) {
+  const points = (team: Team) => scores?.find((s) => s.team === team)?.points ?? 0;
+  const sorted = [...order].sort((a, b) => points(b) - points(a) || order.indexOf(a) - order.indexOf(b));
+  return sorted.map((team, i) => {
+    const first = sorted.findIndex((t) => points(t) === points(team));
+    return { team, points: points(team), rank: first + 1, index: i };
+  });
 }
 
 /** 줄바꿈·쉼표·공백으로 구분한 목록에서 이메일을 뽑는다. "이름 <a@b.com>" 형태도 허용. */

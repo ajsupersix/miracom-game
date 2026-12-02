@@ -3,8 +3,7 @@
 import TeamBadge from "@/components/TeamBadge";
 import { useTeams } from "@/components/TeamsProvider";
 import { MEDALS } from "@/lib/medals";
-import { TEAM_IDS } from "@/lib/teams";
-import { teamValue } from "@/lib/tug";
+import { MATCH_LABEL, teamValue } from "@/lib/tug";
 import type { LeaderboardRow, Team, TugResults as Results, TugRoundResult } from "@/lib/types";
 
 type Props = {
@@ -23,10 +22,10 @@ export default function TugResults({ results, rows, userId, big = false }: Props
   const rounds = results?.rounds ?? [];
   const latest = rounds.at(-1);
   const winner = results?.winner_team ?? null;
-  const tied = !winner && latest?.status === "done";
+  const tied = !winner && latest?.status === "done" && !latest.winner_team;
 
   const headline = winner
-    ? `${teams[winner].name} 승리!`
+    ? `${teams[winner].name} 우승!`
     : tied
       ? "무승부! 다시 겨룹니다"
       : latest
@@ -45,22 +44,24 @@ export default function TugResults({ results, rows, userId, big = false }: Props
           </p>
         )}
         <div className={`grid grid-cols-2 ${big ? "gap-[1.2cqh]" : "gap-3"}`}>
-          {TEAM_IDS.map((team) => (
-            <TeamCard key={team} team={team} round={latest} win={winner === team} big={big} />
-          ))}
+          {latest &&
+            [latest.team_a, latest.team_b].map((team) => (
+              <TeamCard key={team} team={team} round={latest} win={latest.winner_team === team} big={big} />
+            ))}
         </div>
-        {rounds.length > 1 && <Rounds rounds={rounds} big={big} />}
+        {rounds.length > 0 && <Rounds rounds={rounds} big={big} />}
       </div>
       <PowerRanking rows={rows} userId={userId} big={big} />
     </div>
   );
 }
 
-function TeamCard({ team, round, win, big }: { team: Team; round?: TugRoundResult; win: boolean; big: boolean }) {
+function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult; win: boolean; big: boolean }) {
   const teams = useTeams();
-  const taps = round?.[`${team === "A" ? "a" : "b"}_taps`] ?? 0;
-  const players = round?.[`${team === "A" ? "a" : "b"}_players`] ?? 0;
-  const average = round ? teamValue(taps, players, "average") : 0;
+  const left = team === round.team_a;
+  const taps = left ? round.a_taps : round.b_taps;
+  const players = left ? round.a_players : round.b_players;
+  const average = teamValue(taps, players, "average");
 
   return (
     <div
@@ -98,7 +99,7 @@ function Rounds({ rounds, big }: { rounds: TugRoundResult[]; big: boolean }) {
       <ol className={`mt-1 space-y-1 ${big ? "text-[2.4cqh]" : "text-sm"}`}>
         {rounds.map((round) => (
           <li key={round.no} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-1">
-            <span className="text-white/70">{round.no}판</span>
+            <span className="text-white/70">{round.match_slot ? MATCH_LABEL[round.match_slot] : `${round.no}판`}</span>
             <span className="tabular-nums text-white/60">{score(round)}</span>
             <span className={`font-bold ${round.winner_team ? teams[round.winner_team].text : "text-white/80"}`}>
               {outcome(round)}

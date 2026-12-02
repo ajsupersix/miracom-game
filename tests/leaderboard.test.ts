@@ -9,12 +9,13 @@ let t: Awaited<ReturnType<typeof createDb>>;
 let db: PGlite;
 let as: typeof t.as;
 
+const bracket = () => as(HOST, "select host_set_bracket('A', 'B', 'C', 'D')");
 type Row = { rank: number; display_name: string; team: string | null; result_value: number; rank_value: number };
 const ranking = (game: string) => as<Row>(A, "select * from get_game_ranking($1)", [game]);
 const version = async () => (await as<{ version: number }>(HOST, "select version from event_state"))[0].version;
 const act = async (action: string) => as(HOST, "select host_action($1, $2)", [action, await version()]);
 const tugResults = async () =>
-  (await as<{ r: { winner_team: string | null; rounds: { no: number; status: string; winner_team: string | null; a_taps: number; b_taps: number }[] } }>(
+  (await as<{ r: { winner_team: string | null; bracket: { matches: { slot: string; winner_team: string | null }[] }; rounds: { no: number; status: string; winner_team: string | null; a_taps: number; b_taps: number }[] } }>(
     A, "select get_tug_results('tug-of-war') as r"))[0].r;
 
 /** 기록을 직접 넣는다. rank_value는 목표(777)와의 차이. */
@@ -89,6 +90,7 @@ describe("줄다리기 결과", () => {
 
   beforeEach(async () => {
     await t.setStage("tug-of-war", "ready");
+    await bracket(); // 준결승1: A vs B, 준결승2: C vs D
     await act("start");
     round = await current();
   });
@@ -105,7 +107,7 @@ describe("줄다리기 결과", () => {
     ]);
   });
 
-  it("승리 팀은 공개한 뒤에만 알려 준다", async () => {
+  it("경기 승자는 끝난 뒤 대진표에 나오고, 우승 팀은 모든 경기가 끝나야 공개된다", async () => {
     for (const uid of [A, B]) await join(uid, round);
     await elapse(5);
     await submit(A, round, [15, 15]);
@@ -115,11 +117,17 @@ describe("줄다리기 결과", () => {
     await elapse(19);
     await as(A, "select tug_finalize($1)", [round]);
     const results = await tugResults();
-    expect(results.winner_team).toBe("A");
+    expect(results.winner_team).toBeNull(); // 아직 준결승 하나만 끝남
+    expect(results.bracket.matches.map((m) => [m.slot, m.winner_team])).toEqual([
+      ["sf1", "A"],
+      ["sf2", null],
+      ["third", null],
+      ["final", null],
+    ]);
     expect(results.rounds).toMatchObject([{ no: 1, status: "done", winner_team: "A", a_taps: 30, b_taps: 10 }]);
   });
 
-  it("무승부로 다시 한 판을 하면 판별 결과가 남고, 승부가 난 판을 다시 하면 이전 판은 지운다", async () => {
+  it("무승부로 다시 한 판을 하면 판별 결과가 남고, 승부가 나면 다음 경기로 넘어간다", async () => {
     for (const uid of [A, B]) await join(uid, round);
     await elapse(19);
     await as(A, "select tug_finalize($1)", [round]); // 0 : 0 무승부
@@ -134,26 +142,25 @@ describe("줄다리기 결과", () => {
     await elapse(19);
     await as(A, "select tug_finalize($1)", [second]);
     let results = await tugResults();
-    expect(results.winner_team).toBe("B");
     expect(results.rounds.map((r) => [r.no, r.status, r.winner_team])).toEqual([
       [1, "done", null],
       [2, "done", "B"],
     ]);
 
-    await act("start"); // 승부가 난 판을 다시: 그 판만 무효가 된다.
+    await act("start"); // 준결승1이 끝났으므로 준결승2가 시작된다. 이전 판 기록은 그대로다.
     results = await tugResults();
-    expect(results.winner_team).toBeNull();
     expect(results.rounds.map((r) => [r.no, r.status])).toEqual([
       [1, "done"],
-      [2, "running"],
+      [2, "done"],
+      [3, "running"],
     ]);
   });
 });
 
 describe("팀 종합", () => {
   it("공개한 게임만 팀별 점수를 돌려주고 합계는 get_team_scores와 같다", async () => {
-    await score(A, "에이", 777, 1); // 1위 → A팀 20점
-    await score(B, "비이", 790, 2); // 2위 → B팀 19점
+    await score(A, "에이", 777, 1); // 1위 → A팀 3점 (팀이 정해진 참가자 3명)
+    await score(B, "비이", 790, 2); // 2위 → B팀 2점
     expect(await as(A, "select * from get_team_game_scores()")).toEqual([]);
 
     await t.setStage("stopwatch-777", "live");
@@ -161,9 +168,16 @@ describe("팀 종합", () => {
     await act("reveal");
     const rows = await as<{ game_id: string; team: string; points: number }>(A, "select * from get_team_game_scores()");
     expect(rows).toEqual([
-      { game_id: GAME, team: "A", points: 20 },
-      { game_id: GAME, team: "B", points: 19 },
+      { game_id: GAME, team: "A", points: 3 },
+      { game_id: GAME, team: "B", points: 2 },
+      { game_id: GAME, team: "C", points: 0 },
+      { game_id: GAME, team: "D", points: 0 },
     ]);
-    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([{ points: 20 }, { points: 19 }]);
+    expect(await as(A, "select points from get_team_scores() order by team")).toEqual([
+      { points: 3 },
+      { points: 2 },
+      { points: 0 },
+      { points: 0 },
+    ]);
   });
 });

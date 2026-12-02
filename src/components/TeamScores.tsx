@@ -1,12 +1,12 @@
 "use client";
 
-import { useTeams } from "@/components/TeamsProvider";
-import { TEAM_IDS } from "@/lib/teams";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import type { TeamScore } from "@/lib/types";
 
 /** 휴대폰·사회자 화면의 팀 누적 점수 */
 export default function TeamScores({ scores }: { scores: TeamScore[] | null }) {
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   return (
     <dl className="mb-4 grid w-full grid-cols-2 gap-3">
       {TEAM_IDS.map((team) => (

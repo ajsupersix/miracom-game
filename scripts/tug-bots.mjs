@@ -1,4 +1,4 @@
-// 줄다리기 리허설: 가짜 참가자 A팀 10명, B팀 10명이 무작위 속도로 연타한다.
+// 줄다리기 리허설: 활성 팀마다 가짜 참가자 5명이 무작위 속도로 연타한다. (경기에 나온 두 팀의 봇만 참여한다.)
 //
 //   PowerShell:  $env:SUPABASE_SECRET_KEY="sb_secret_..."; npm run bots
 //   정리만 하기: npm run bots -- --cleanup
@@ -11,9 +11,9 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const secret = process.env.SUPABASE_SECRET_KEY;
-const PER_TEAM = 10;
+const PER_TEAM = 5;
 const SEND_MS = 400;
-const EMAIL = /^tugbot-[ab]\d{2}@example\.com$/;
+const EMAIL = /^tugbot-[a-z]\d{2}@example\.com$/;
 
 if (!url || !publishable || !secret) {
   console.error("SUPABASE_SECRET_KEY 환경 변수와 .env.local의 Supabase 설정이 필요합니다.");
@@ -65,6 +65,7 @@ async function serverOffset(client) {
 
 /** 한 명의 한 판. 속도는 사람마다 다르고, 팀 흐름이 출렁여 우세한 팀이 바뀐다. */
 async function playBot(bot, round, offset) {
+  if (bot.team !== round.team_a && bot.team !== round.team_b) return; // 응원만 한다.
   const { error } = await bot.client.rpc("tug_join", { p_round_id: round.round_id });
   if (error) return console.warn(`${bot.label} 참여 실패: ${error.message}`);
 
@@ -72,7 +73,8 @@ async function playBot(bot, round, offset) {
   const start = Date.parse(round.starts_at);
   const end = Date.parse(round.ends_at);
   const base = 3 + Math.random() * 8; // 초당 3~11회
-  const phase = (bot.team === "A" ? 0 : Math.PI) + Math.random();
+  // 경기의 왼쪽 팀과 오른쪽 팀이 번갈아 우세하도록 위상을 반대로 둔다.
+  const phase = (bot.team === round.team_a ? 0 : Math.PI) + Math.random();
   let pending = 0;
   let last = Date.now() + offset;
   let sentAt = 0;
@@ -120,11 +122,12 @@ async function main() {
 
   try {
     const bots = [];
-    for (const team of ["A", "B"]) {
+    const teams = must(await admin.from("teams").select("id").eq("active", true).order("sort_order"), "팀 목록");
+    for (const { id: team } of teams) {
       for (let n = 1; n <= PER_TEAM; n++) bots.push(await createBot(team, n));
     }
     console.log(`가짜 참가자 ${bots.length}명 준비 완료.`);
-    console.log("/host에서 팀 줄다리기 스테이지의 [게임 시작]을 누르세요. 끝내려면 Ctrl+C.");
+    console.log("/host에서 대진을 정하고 팀 줄다리기 스테이지의 [경기 시작]을 누르세요. 끝내려면 Ctrl+C.");
 
     const offset = await serverOffset(bots[0].client);
     let played = "";
@@ -132,14 +135,14 @@ async function main() {
       const { data: round } = await bots[0].client.rpc("tug_state");
       if (round?.status === "running" && round.round_id !== played && Date.now() + offset < Date.parse(round.ends_at)) {
         played = round.round_id;
-        console.log("경기 시작!");
+        console.log(`경기 시작! (${round.match_slot ?? "-"}: ${round.team_a} vs ${round.team_b})`);
         const watch = setInterval(async () => {
           const { data: s } = await bots[0].client.rpc("tug_state");
-          if (s) console.log(`  A ${s.a_taps} (${s.a_players}명)  :  B ${s.b_taps} (${s.b_players}명)`);
+          if (s) console.log(`  ${s.team_a} ${s.a_taps} (${s.a_players}명)  :  ${s.team_b} ${s.b_taps} (${s.b_players}명)`);
         }, 1000);
         await Promise.all(bots.map((bot) => playBot(bot, round, offset)));
         clearInterval(watch);
-        console.log("전송 완료. 결과는 대시보드에서 확인하세요. 다시 시작하면 이어서 참여합니다.");
+        console.log("전송 완료. 결과는 대시보드에서 확인하세요. 다음 경기를 시작하면 이어서 참여합니다.");
       }
       await sleep(500);
     }

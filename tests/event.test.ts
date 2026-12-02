@@ -138,29 +138,44 @@ describe("팀 배정", () => {
 });
 
 describe("팀 점수", () => {
-  it("공개한 뒤에만 팀 배정자 순위로 20점부터 합산한다", async () => {
+  it("공개한 뒤에만 팀 배정자 순위로 참가자 수(N)점부터 합산한다", async () => {
     await act("next");
     await act("start");
     await play(A, 7770);
     await play(B, 7000);
     await act("end");
-    expect(await scores()).toEqual({ A: 0, B: 0 });
+    expect(await scores()).toEqual({ A: 0, B: 0, C: 0, D: 0 });
     await act("reveal");
-    expect(await scores()).toEqual({ A: 20, B: 19 });
+    // 팀이 정해진 참가자는 2명이므로 1등 2점, 2등 1점
+    expect(await scores()).toEqual({ A: 2, B: 1, C: 0, D: 0 });
     // 다시 시작하면 공개가 취소된다.
     await act("start");
-    expect(await scores()).toEqual({ A: 0, B: 0 });
+    expect(await scores()).toEqual({ A: 0, B: 0, C: 0, D: 0 });
   });
 
-  it("팀전은 승리 팀에 30점 (직접 지정)", async () => {
+  it("개인전 1등 점수는 설정으로 바꿀 수 있다", async () => {
+    await as(HOST, "select host_set_scoring('{80,60,45,25}', 20)");
+    await act("next");
+    await act("start");
+    await play(A, 7770);
+    await play(B, 7000);
+    await act("end");
+    await act("reveal");
+    expect(await scores()).toEqual({ A: 20, B: 19, C: 0, D: 0 });
+    await expect(as(A, "select host_set_scoring('{1}', null)")).rejects.toThrow("NOT_ADMIN");
+    await expect(as(HOST, "select host_set_scoring('{}', null)")).rejects.toThrow("INVALID_POINTS");
+  });
+
+  it("줄다리기는 토너먼트가 승자를 정하므로 직접 지정할 수 없다", async () => {
     await t.setStage("tug-of-war", "ready");
+    await expect(act("start")).rejects.toThrow("BRACKET_REQUIRED");
+    await as(HOST, "select host_draw_bracket()");
     await act("start");
     await act("end"); // 마감 전 종료 → 판 무효
     await expect(act("reveal")).rejects.toThrow("NO_WINNER");
-    await as(HOST, "select host_set_winner('B', $1)", [(await state()).version]);
-    expect((await state(A)).winner_team).toBeNull();
-    await act("reveal");
-    expect(await scores()).toEqual({ A: 0, B: 30 });
+    await expect(as(HOST, "select host_set_winner('B', $1)", [(await state()).version])).rejects.toThrow(
+      "INVALID_ACTION",
+    );
   });
 
   it("전체 초기화는 기록과 결과만 지운다", async () => {
@@ -171,7 +186,7 @@ describe("팀 점수", () => {
     await act("reveal");
     await as(HOST, "select host_reset_all()");
     expect(await state()).toMatchObject({ stage_id: "lobby", phase: "ready", revealed: false });
-    expect(await scores()).toEqual({ A: 0, B: 0 });
+    expect(await scores()).toEqual({ A: 0, B: 0, C: 0, D: 0 });
     expect((await db.query("select 1 from attempts")).rows).toHaveLength(0);
     expect((await db.query("select 1 from team_members")).rows).toHaveLength(2);
   });

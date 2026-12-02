@@ -1,11 +1,10 @@
 "use client";
 
 import TeamScores from "@/components/TeamScores";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TeamBadge from "@/components/TeamBadge";
 import { bonusByReason, bonusTotals, signed } from "@/lib/bonus";
 import type { GameStatus } from "@/lib/leaderboard";
-import { TEAM_IDS } from "@/lib/teams";
 import type { Game, Team, TeamBonus, TeamGameScore, TeamScore } from "@/lib/types";
 
 type Props = {
@@ -22,6 +21,7 @@ type Props = {
 /** 팀 종합: 팀별 누적 점수와 게임별 획득 점수 */
 export default function TeamSummary({ games, statusOf, totals, gameScores, bonus, big = false }: Props) {
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const cell = big ? "px-[2cqh] py-[0.9cqh]" : "px-3 py-2";
   const text = big ? "text-[3.3cqh]" : "text-base";
   const points = (team: Team) => totals?.find((s) => s.team === team)?.points;
@@ -81,10 +81,10 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
                 <td
                   key={team}
                   className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""} ${
-                    bonusSum[team] === 0 ? "text-white/30" : ""
+                    (bonusSum[team] ?? 0) === 0 ? "text-white/30" : ""
                   }`}
                 >
-                  {bonusSum[team] === 0 ? "–" : signed(bonusSum[team])}
+                  {(bonusSum[team] ?? 0) === 0 ? "–" : signed(bonusSum[team] ?? 0)}
                 </td>
               ))}
             </tr>
@@ -109,6 +109,7 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
 /** 응원 점수 지급 내역: 사유별 합계와 건별 내역 */
 function BonusHistory({ items }: { items: TeamBonus[] }) {
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const groups = bonusByReason(items);
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -141,10 +142,10 @@ function BonusHistory({ items }: { items: TeamBonus[] }) {
                 <td
                   key={team}
                   className={`px-3 py-2 text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""} ${
-                    group[team] === 0 ? "text-white/30" : ""
+                    (group.points[team] ?? 0) === 0 ? "text-white/30" : ""
                   }`}
                 >
-                  {group[team] === 0 ? "–" : signed(group[team])}
+                  {(group.points[team] ?? 0) === 0 ? "–" : signed(group.points[team])}
                 </td>
               ))}
             </tr>

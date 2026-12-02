@@ -1,12 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import Banner from "@/components/Banner";
 import CountUp from "@/components/CountUp";
 import Logo from "@/components/Logo";
 import TeamSummary from "@/components/TeamSummary";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
@@ -16,7 +16,7 @@ import { signed } from "@/lib/bonus";
 import { celebrate } from "@/lib/celebrate";
 import type { EventInfo } from "@/lib/event-info";
 import { gameStatus, type StageInfo } from "@/lib/leaderboard";
-import { TEAM_IDS, winnerOf } from "@/lib/teams";
+import { rankTeams, winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team, TeamBonus, TeamScore } from "@/lib/types";
 import Board from "./Board";
 import BonusOverlay from "./BonusOverlay";
@@ -122,7 +122,7 @@ function Stage({
   if (state.kind === "lobby" || !game) {
     return <Lobby info={info} next={state.next_title} summary={summary} />;
   }
-  if (state.phase === "ready") {
+  if (state.phase === "ready" && !game.config.engine) {
     return (
       <Message label="다음 게임" title={state.title}>
         <p className="text-[4cqh] text-white/70">{game.description}</p>
@@ -139,7 +139,6 @@ function Stage({
           gameId={game.id}
           version={state.version}
           winner={winner}
-          ended={state.phase === "ended"}
         />
       );
     }
@@ -214,29 +213,44 @@ function Message({
   );
 }
 
+/** 4팀 순위 카드. 점수가 바뀌어 순위가 달라지면 카드가 자리를 바꾸며 움직인다. */
 function ScoreSide({ scores, current }: { scores: TeamScore[] | null; current?: TeamBonus }) {
   const teams = useTeams();
+  const { ids } = useTeamBook();
+  // 점수를 아직 못 읽었으면 표시 순서 그대로 둔다.
+  const ranked = scores ? rankTeams(scores, ids) : ids.map((team, index) => ({ team, points: 0, rank: 1, index }));
   return (
-    <aside className="flex w-[24cqh] shrink-0 flex-col justify-center gap-[2cqh]" aria-label="팀 누적 점수">
-      <h2 className="text-center text-[3cqh] text-white/70">누적 점수</h2>
-      {TEAM_IDS.map((team) => (
-        <div
-          key={team}
-          className={`relative rounded-[2.5cqh] border-[0.5cqh] bg-white/5 py-[2cqh] text-center transition-transform duration-500 ${teams[team].border} ${
-            current?.team === team ? "scale-105 bg-white/15" : ""
-          }`}
-        >
-          <BonusDelta team={team} current={current} />
-          <p
-            className={`px-[1cqh] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3.4cqh]" : "text-[4.5cqh]"} ${teams[team].text}`}
+    <aside className="flex w-[24cqh] shrink-0 flex-col justify-center gap-[1.4cqh]" aria-label="팀 누적 점수">
+      <h2 className="text-center text-[2.8cqh] text-white/70">누적 점수</h2>
+      <LayoutGroup>
+        {ranked.map(({ team, rank }) => (
+          <motion.div
+            key={team}
+            layout="position"
+            transition={{ type: "spring", stiffness: 260, damping: 28 }}
+            className={`relative rounded-[2.2cqh] border-[0.5cqh] bg-white/5 py-[1.2cqh] text-center transition-colors duration-500 ${teams[team].border} ${
+              current?.team === team ? "bg-white/20" : ""
+            }`}
           >
-            {teams[team].name}
-          </p>
-          <p className="text-[10cqh] font-bold leading-tight tabular-nums">
-            <CountUp value={scores?.find((s) => s.team === team)?.points} />
-          </p>
-        </div>
-      ))}
+            <BonusDelta team={team} current={current} />
+            <span
+              className={`absolute left-[1cqh] top-[0.8cqh] rounded-full px-[1cqh] text-[2.4cqh] font-bold ${
+                scores && rank === 1 ? "bg-gold text-ink" : "bg-white/15 text-white/80"
+              }`}
+            >
+              {scores ? `${rank}위` : ""}
+            </span>
+            <p
+              className={`px-[1cqh] pt-[1.6cqh] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3cqh]" : "text-[3.8cqh]"} ${teams[team].text}`}
+            >
+              {teams[team].name}
+            </p>
+            <p className="text-[8cqh] font-bold leading-tight tabular-nums">
+              <CountUp value={scores?.find((s) => s.team === team)?.points} />
+            </p>
+          </motion.div>
+        ))}
+      </LayoutGroup>
     </aside>
   );
 }

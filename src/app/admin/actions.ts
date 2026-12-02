@@ -26,23 +26,27 @@ async function teamRpc(fn: string, args: Record<string, unknown>, done: string):
 }
 
 export async function saveTeamEmails(_prev: Result, formData: FormData): Promise<Result> {
-  const a = parseEmails(String(formData.get("A") ?? ""));
-  const b = parseEmails(String(formData.get("B") ?? ""));
-  const invalid = [...a.invalid, ...b.invalid];
-  if (invalid.length) return { failed: true, message: `이메일 형식을 확인해 주세요: ${invalid.join(", ")}` };
-  const both = a.emails.filter((e) => b.emails.includes(e));
-  if (both.length) return { failed: true, message: `두 팀에 모두 있습니다: ${both.join(", ")}` };
-  const entries = [
-    ...a.emails.map((email) => ({ email, team: "A" })),
-    ...b.emails.map((email) => ({ email, team: "B" })),
-  ];
-  if (!entries.length) return { failed: true, message: "이메일을 입력해 주세요." };
+  // 팀 수는 DB(teams)가 정한다. 팀마다 같은 이름(팀 id)의 입력란에서 이메일을 읽는다.
   const teams = await loadTeams(await createClient());
-  const [nameA, nameB] = ["A", "B"].map((id) => teams.find((t) => t.team === id)!.name);
+  const parsed = teams.map((t) => ({ team: t, ...parseEmails(String(formData.get(t.team) ?? "")) }));
+  const invalid = parsed.flatMap((p) => p.invalid);
+  if (invalid.length) return { failed: true, message: `이메일 형식을 확인해 주세요: ${invalid.join(", ")}` };
+
+  const owner = new Map<string, string>();
+  const both = new Set<string>();
+  for (const p of parsed) {
+    for (const email of p.emails) {
+      if (owner.has(email) && owner.get(email) !== p.team.team) both.add(email);
+      owner.set(email, p.team.team);
+    }
+  }
+  if (both.size) return { failed: true, message: `두 팀 이상에 있습니다: ${[...both].join(", ")}` };
+  const entries = parsed.flatMap((p) => p.emails.map((email) => ({ email, team: p.team.team })));
+  if (!entries.length) return { failed: true, message: "이메일을 입력해 주세요." };
   return teamRpc(
     "admin_set_team_emails",
     { p_entries: entries },
-    `${nameA} ${a.emails.length}명, ${nameB} ${b.emails.length}명을 저장했습니다.`,
+    `${parsed.filter((p) => p.emails.length).map((p) => `${p.team.name} ${p.emails.length}명`).join(", ")}을 저장했습니다.`,
   );
 }
 

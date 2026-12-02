@@ -2,14 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useTeams } from "@/components/TeamsProvider";
+import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { createClient } from "@/lib/supabase/client";
-import { TEAM_IDS, withRo } from "@/lib/teams";
+import { withRo } from "@/lib/teams";
 import type { Team } from "@/lib/types";
 
 export default function ChooseTeam() {
   const router = useRouter();
   const teams = useTeams();
+  const { ids: TEAM_IDS } = useTeamBook();
   const [picked, setPicked] = useState<Team | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -71,29 +72,32 @@ export default function ChooseTeam() {
           </div>
         </div>
       ) : (
-        TEAM_IDS.map((id) => (
-          <button
-            key={id}
-            disabled={full(id)}
-            onClick={() => {
-              setMessage("");
-              setPicked(id);
-            }}
-            className={`block w-full rounded-3xl py-8 text-white shadow-lg transition active:scale-[0.98] disabled:bg-neutral-600 disabled:text-white/60 ${
-              full(id) ? "" : teams[id].bg
-            }`}
-          >
-            <span className="block px-3 text-4xl font-bold wrap-anywhere">{teams[id].name}</span>
-            <span className="mt-3 block text-xl tabular-nums">
-              {teams[id].members}/{teams[id].capacity}명
-            </span>
-            {full(id) && <span className="mt-1 block font-bold">정원 마감</span>}
-          </button>
-        ))
+        // 4팀을 2×2 카드로 보여 준다. 인원은 실시간으로 바뀐다.
+        <div className="grid grid-cols-2 gap-3">
+          {TEAM_IDS.map((id) => (
+            <button
+              key={id}
+              disabled={full(id)}
+              onClick={() => {
+                setMessage("");
+                setPicked(id);
+              }}
+              className={`flex min-h-40 flex-col items-center justify-center rounded-3xl px-2 py-6 text-white shadow-lg transition active:scale-[0.98] disabled:bg-neutral-600 disabled:text-white/60 ${
+                full(id) ? "" : teams[id].bg
+              }`}
+            >
+              <span className="block text-3xl font-bold wrap-anywhere">{teams[id].name}</span>
+              <span className="mt-3 block text-xl tabular-nums" aria-live="polite">
+                {teams[id].members}/{teams[id].capacity}명
+              </span>
+              {full(id) && <span className="mt-1 block font-bold">마감</span>}
+            </button>
+          ))}
+        </div>
       )}
       <p role="status" className="text-sm text-red-300">
         {message}
-        {full("A") && full("B") && " 두 팀 모두 정원이 찼습니다. 관리자에게 문의하세요."}
+        {TEAM_IDS.length > 0 && TEAM_IDS.every(full) && " 모든 팀의 정원이 찼습니다. 관리자에게 문의하세요."}
       </p>
     </div>
   );
