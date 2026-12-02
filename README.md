@@ -1,11 +1,11 @@
 # 미라콤아이앤씨 People팀 2026 송년회 미니게임
 
-Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따라 자동 전환), `/leaderboard`(모바일 순위), `/dashboard`(프로젝터용 16:9), `/host`(사회자), `/admin`(팀 배정).
+Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따라 자동 전환), `/leaderboard`(모바일 순위), `/dashboard`(프로젝터용 16:9), `/welcome`(로그인 없는 행사 안내), `/host`(사회자), `/admin`(팀 배정).
 
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0006`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0007`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
 
@@ -142,6 +142,13 @@ insert into admin_emails values ('관리자@gmail.com');
 - 팀 점수는 **결과 공개** 때 반영됩니다. 개인전은 팀 배정자 순위로 1위 20점 … 20위 1점, 팀전은 승리 팀 30점입니다.
 - 종료한 게임을 다시 시작하면 그 스테이지의 공개와 점수가 취소됩니다. 사용한 도전 횟수는 유지됩니다.
 - 대시보드는 `/dashboard`를 프로젝터에 띄워 두면 자동으로 바뀝니다.
+
+### 환영 안내 페이지 (`/welcome`)
+
+- 로그인 없이 열리는 행사 안내 페이지입니다. 카카오톡 등으로 링크(`https://<운영 주소>/welcome`)를 공유하면 제목·설명·썸네일이 미리보기로 뜹니다. 썸네일은 `public/og-image.png`(1200×630)이며, 현수막(`public/banner.png`)을 바꾸면 `node scripts/make-og.mjs`로 다시 만드세요.
+- 내용은 `/host`의 **환영 메시지 · 행사 정보**에서 편집합니다. 저장하면 `/welcome`, 참가자 대기 화면, 대시보드 대기 화면에 바로 반영됩니다. 참고 사항과 지도 링크는 비우면 숨겨지고, 지도 링크는 `https://`로 시작해야 합니다.
+- 로그인 직후의 이름 확인 화면은 `/welcome`에서 `/confirm-name`으로 옮겼습니다.
+- 현수막은 대시보드의 대기·최종 결과 화면, 참가자 최종 결과 화면, `/welcome` 맨 위에 쓰입니다.
 
 ### 대시보드 사운드
 

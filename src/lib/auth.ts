@@ -15,7 +15,7 @@ export async function requireProfile(next = "/") {
     .eq("id", userId)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!profile) redirect(`/welcome?next=${encodeURIComponent(next)}`);
+  if (!profile) redirect(`/confirm-name?next=${encodeURIComponent(next)}`);
 
   return { supabase, userId, displayName: profile.display_name as string };
 }

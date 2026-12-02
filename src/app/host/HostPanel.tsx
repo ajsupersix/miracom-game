@@ -10,7 +10,9 @@ import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTug } from "@/hooks/useTug";
 import { createClient } from "@/lib/supabase/client";
 import { TEAM_IDS } from "@/lib/teams";
+import type { EventInfo } from "@/lib/event-info";
 import type { EventState, Game, WinMetric } from "@/lib/types";
+import EventInfoPanel from "./EventInfoPanel";
 import Roster from "./Roster";
 import SoundPanel from "./SoundPanel";
 import TeamSettings from "./TeamSettings";
@@ -32,7 +34,17 @@ const PHASE = { ready: "준비", live: "진행 중", ended: "종료" };
 
 export type Run = (fn: string, args?: Record<string, unknown>) => Promise<boolean>;
 
-export default function HostPanel({ stages, games, initial }: { stages: Stage[]; games: Game[]; initial: EventState }) {
+export default function HostPanel({
+  stages,
+  games,
+  initial,
+  initialInfo,
+}: {
+  stages: Stage[];
+  games: Game[];
+  initial: EventState;
+  initialInfo: EventInfo;
+}) {
   const { state, error, reload } = useEventState(initial);
   const scores = useTeamScores(state.version);
   const teams = useTeams();
@@ -170,6 +182,8 @@ export default function HostPanel({ stages, games, initial }: { stages: Stage[];
           </div>
         </section>
       )}
+
+      <EventInfoPanel initial={initialInfo} />
 
       <SoundPanel />
 

@@ -1,23 +1,35 @@
 "use client";
 
+import Banner from "@/components/Banner";
+import EventInfoCard from "@/components/EventInfoCard";
 import TeamScores from "@/components/TeamScores";
 import { useTeams } from "@/components/TeamsProvider";
 import { gameModules } from "@/games/registry";
 import TugPlay from "@/games/tug-of-war/TugPlay";
+import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
 import { useMyTeam } from "@/hooks/useMyTeam";
 import { useTrackPresence } from "@/hooks/usePresence";
 import { useTeamScores } from "@/hooks/useTeamScores";
+import type { EventInfo } from "@/lib/event-info";
 import { winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team } from "@/lib/types";
 import IndividualPlay from "./IndividualPlay";
 import { Ranking } from "./leaderboard/LeaderboardView";
 
-type Props = { initial: EventState; games: Game[]; userId: string; displayName: string; team: Team };
+type Props = {
+  initial: EventState;
+  initialInfo: EventInfo;
+  games: Game[];
+  userId: string;
+  displayName: string;
+  team: Team;
+};
 
 /** 참가자 화면. 사회자가 넘기는 스테이지를 따라 자동으로 바뀐다. */
-export default function EventScreen({ initial, games, userId, displayName, team: initialTeam }: Props) {
+export default function EventScreen({ initial, initialInfo, games, userId, displayName, team: initialTeam }: Props) {
   const { state, error } = useEventState(initial);
+  const info = useEventInfo(initialInfo);
   const team = useMyTeam(initialTeam);
   useTrackPresence(userId);
 
@@ -28,12 +40,19 @@ export default function EventScreen({ initial, games, userId, displayName, team:
           연결이 불안정합니다. 자동으로 다시 연결합니다.
         </p>
       )}
-      <Screen state={state} games={games} userId={userId} displayName={displayName} team={team} />
+      <Screen state={state} info={info} games={games} userId={userId} displayName={displayName} team={team} />
     </>
   );
 }
 
-function Screen({ state, games, userId, displayName, team }: Omit<Props, "initial"> & { state: EventState }) {
+function Screen({
+  state,
+  info,
+  games,
+  userId,
+  displayName,
+  team,
+}: Omit<Props, "initial" | "initialInfo"> & { state: EventState; info: EventInfo }) {
   const teams = useTeams();
   const who = (
     <p className="text-white/70">
@@ -45,11 +64,7 @@ function Screen({ state, games, userId, displayName, team }: Omit<Props, "initia
 
   const game = games.find((g) => g.id === state.game_id);
   if (state.kind === "lobby" || !game) {
-    return (
-      <Notice title="다음 게임을 기다리는 중" detail={state.next_title ? `다음 게임: ${state.next_title}` : undefined}>
-        {who}
-      </Notice>
-    );
+    return <Lobby info={info} next={state.next_title}>{who}</Lobby>;
   }
   if (state.phase === "ready") {
     return (
@@ -119,6 +134,7 @@ function Final({ version }: { version: number }) {
 
   return (
     <Notice
+      banner
       title={!scores ? "최종 결과" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
       titleClass={winner ? teams[winner].text : ""}
       detail="최종 결과"
@@ -128,15 +144,36 @@ function Final({ version }: { version: number }) {
   );
 }
 
+/** 대기 중: 환영 메시지와 행사 정보를 함께 보여 준다. */
+function Lobby({ info, next, children }: { info: EventInfo; next: string | null; children: React.ReactNode }) {
+  return (
+    <main className="pb-10" aria-live="polite">
+      <Banner preload />
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-5 px-5 pt-6 text-center">
+        <h1 className="text-2xl font-bold">다음 게임을 기다리는 중</h1>
+        {info.welcome_message && (
+          <p className="whitespace-pre-line text-lg leading-relaxed text-white/90 wrap-anywhere">{info.welcome_message}</p>
+        )}
+        {next && <p className="text-xl text-gold">다음 게임: {next}</p>}
+        {children}
+        <EventInfoCard info={info} />
+      </div>
+    </main>
+  );
+}
+
 function Notice({
   title,
   detail,
   titleClass = "",
+  banner = false,
   children,
 }: {
   title: string;
   detail?: string;
   titleClass?: string;
+  /** 현수막을 맨 위에 보여 준다. (최종 결과) */
+  banner?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -144,6 +181,7 @@ function Notice({
       className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center justify-center gap-5 px-6 py-10 text-center"
       aria-live="polite"
     >
+      {banner && <Banner className="rounded-xl" preload />}
       <h1 className={`text-3xl font-bold wrap-anywhere ${titleClass}`}>{title}</h1>
       {detail && <p className="text-xl text-gold">{detail}</p>}
       {children}

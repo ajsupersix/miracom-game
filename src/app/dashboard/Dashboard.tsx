@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import Banner from "@/components/Banner";
 import Logo from "@/components/Logo";
 import { useTeams } from "@/components/TeamsProvider";
+import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { celebrate } from "@/lib/celebrate";
+import type { EventInfo } from "@/lib/event-info";
 import { TEAM_IDS, winnerOf } from "@/lib/teams";
 import type { EventState, Game, TeamScore } from "@/lib/types";
 import Board from "./Board";
@@ -14,8 +17,17 @@ import TugBoard from "./TugBoard";
 import { useStageSound } from "./useSounds";
 
 // 크기는 모두 16:9 무대 기준(cqh)이라 프로젝터 해상도와 무관하게 같은 비율로 보인다.
-export default function Dashboard({ games, initial }: { games: Game[]; initial: EventState }) {
+export default function Dashboard({
+  games,
+  initial,
+  initialInfo,
+}: {
+  games: Game[];
+  initial: EventState;
+  initialInfo: EventInfo;
+}) {
   const { state, error } = useEventState(initial);
+  const info = useEventInfo(initialInfo);
   const scores = useTeamScores(state.version);
   useStageSound(state, games.find((g) => g.id === state.game_id));
 
@@ -39,7 +51,7 @@ export default function Dashboard({ games, initial }: { games: Game[]; initial: 
           </header>
           <div className="flex min-h-0 flex-1 gap-[3cqh] pt-[1cqh]">
             <section className="flex min-w-0 flex-1 flex-col">
-              <Stage state={state} game={games.find((g) => g.id === state.game_id)} scores={scores} />
+              <Stage state={state} game={games.find((g) => g.id === state.game_id)} scores={scores} info={info} />
             </section>
             <ScoreSide scores={scores} />
           </div>
@@ -49,22 +61,35 @@ export default function Dashboard({ games, initial }: { games: Game[]; initial: 
   );
 }
 
-function Stage({ state, game, scores }: { state: EventState; game?: Game; scores: TeamScore[] | null }) {
+function Stage({
+  state,
+  game,
+  scores,
+  info,
+}: {
+  state: EventState;
+  game?: Game;
+  scores: TeamScore[] | null;
+  info: EventInfo;
+}) {
   const teams = useTeams();
   if (state.kind === "final") {
     const winner = winnerOf(scores);
     return (
-      <Message
-        label="최종 결과"
-        title={!scores ? "집계 중" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
-        titleClass={winner ? teams[winner].text : ""}
-      >
-        {winner && <Celebrate />}
-      </Message>
+      <>
+        <Banner className="mx-auto mt-[1cqh] w-[78%] rounded-[2cqh]" preload />
+        <Message
+          label="최종 결과"
+          title={!scores ? "집계 중" : winner ? `${teams[winner].name} 우승!` : "무승부!"}
+          titleClass={winner ? teams[winner].text : ""}
+        >
+          {winner && <Celebrate />}
+        </Message>
+      </>
     );
   }
   if (state.kind === "lobby" || !game) {
-    return <Message label="다음 게임" title={state.next_title ?? "잠시만 기다려 주세요"} />;
+    return <Lobby info={info} next={state.next_title} />;
   }
   if (state.phase === "ready") {
     return (
@@ -95,6 +120,31 @@ function Stage({ state, game, scores }: { state: EventState; game?: Game; scores
       <Celebrate />
       <Board key={game.id} game={game} heading={`${state.title} 결과 발표`} />
     </>
+  );
+}
+
+/** 대기 화면: 행사장 현수막과 같은 그림을 크게, 아래에 환영 메시지와 다음 게임 */
+function Lobby({ info, next }: { info: EventInfo; next: string | null }) {
+  const length = info.welcome_message.length;
+  const size = length <= 50 ? "text-[6.5cqh]" : length <= 110 ? "text-[5cqh]" : "text-[3.8cqh]";
+  return (
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[3cqh] text-center" aria-live="polite">
+      <Banner className="rounded-[2cqh]" preload />
+      {info.welcome_message && (
+        <p className={`${size} min-h-0 overflow-hidden whitespace-pre-line font-bold leading-snug wrap-anywhere`}>
+          <span className="gold-text">{info.welcome_message}</span>
+        </p>
+      )}
+      <p className="text-[4.2cqh] text-white/70">
+        {next ? (
+          <>
+            다음 게임 <strong className="ml-[1cqh] text-gold">{next}</strong>
+          </>
+        ) : (
+          "잠시만 기다려 주세요"
+        )}
+      </p>
+    </div>
   );
 }
 
