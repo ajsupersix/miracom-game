@@ -3,14 +3,23 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ScoringSettings as Settings } from "@/lib/types";
-import type { Run } from "./HostPanel";
+import type { Run } from "./run";
 
 type Draft = { tug: string[]; top: string };
 
 const ORDINAL = (i: number) => `${i + 1}위`;
 
 /** 배점 설정: 줄다리기 최종 순위별 점수와 개인전 1등 점수. 저장하면 점수판이 바로 다시 계산된다. */
-export default function ScoringSettings({ busy, run }: { busy: boolean; run: Run }) {
+export default function ScoringSettings({
+  busy,
+  run,
+  only,
+}: {
+  busy: boolean;
+  run: Run;
+  /** 한쪽 항목만 보여 준다. (저장은 두 값을 함께 한다) */
+  only?: "tug" | "individual";
+}) {
   const [saved, setSaved] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -50,7 +59,10 @@ export default function ScoringSettings({ busy, run }: { busy: boolean; run: Run
 
   return (
     <form onSubmit={save} className="space-y-3 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">배점 설정</h2>
+      <h2 className="text-xl font-bold">
+        {only === "tug" ? "줄다리기 순위별 배점" : only === "individual" ? "개인전 배점 방식" : "배점 설정"}
+      </h2>
+      {only !== "individual" && (
       <fieldset className="space-y-1">
         <legend className="text-sm text-white/70">줄다리기 최종 순위별 점수 (합계 {total}점)</legend>
         <div className="grid grid-cols-4 gap-2">
@@ -70,6 +82,8 @@ export default function ScoringSettings({ busy, run }: { busy: boolean; run: Run
           ))}
         </div>
       </fieldset>
+      )}
+      {only !== "tug" && (
       <label className="block text-sm">
         <span className="text-white/70">개인전 1등 점수 (비워 두면 팀이 정해진 참가자 수 N점, 2등은 1점씩 낮게)</span>
         <input
@@ -83,6 +97,7 @@ export default function ScoringSettings({ busy, run }: { busy: boolean; run: Run
           className={input}
         />
       </label>
+      )}
       <button disabled={busy || !draft || !valid} className="w-full rounded-xl bg-brand py-3 font-bold disabled:opacity-40">
         저장
       </button>

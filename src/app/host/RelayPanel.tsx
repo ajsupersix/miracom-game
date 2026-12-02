@@ -7,7 +7,7 @@ import { useOnlineUsers } from "@/hooks/usePresence";
 import { RESULT_LABEL } from "@/lib/relay";
 import { createClient } from "@/lib/supabase/client";
 import type { RelayResult, RelayTeamSummary } from "@/lib/types";
-import type { Run } from "./HostPanel";
+import { useHostRun, type Run } from "./run";
 
 type Difficulty = "easy" | "normal";
 const DIFFICULTY: Record<Difficulty, string> = { easy: "쉬움", normal: "보통" };
@@ -261,9 +261,42 @@ export default function RelayPanel({
         </div>
       )}
 
-      {overview && <RelaySettings overview={overview} busy={busy} locked={active} run={act} />}
-      <RelayWords overview={overview} busy={busy} refresh={loadOverview} />
     </section>
+  );
+}
+
+/** 게임 설정 탭: 릴레이 설정(시간·라운드·점수·난이도)과 제시어 관리 */
+export function RelaySetup() {
+  const { round } = useRelay({ watch: true, version: 0 });
+  const { run, busy, message } = useHostRun();
+  const [overview, setOverview] = useState<Overview | null>(null);
+
+  const load = useCallback(async () => {
+    const { data } = await createClient().rpc("host_rr_overview");
+    if (data) setOverview(data as Overview);
+  }, []);
+  useEffect(() => {
+    const first = setTimeout(load, 0);
+    const poll = setInterval(load, 4000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(poll);
+    };
+  }, [load]);
+
+  const act = async (fn: string, args?: Record<string, unknown>) => {
+    const ok = await run(fn, args);
+    await load();
+    return ok;
+  };
+  const active = !!round && round.status !== "done";
+
+  return (
+    <div className="space-y-10">
+      {message && <p role="status" className="text-gold">{message}</p>}
+      {overview && <RelaySettings overview={overview} busy={busy} locked={active} run={act} />}
+      <RelayWords overview={overview} busy={busy} refresh={load} />
+    </div>
   );
 }
 

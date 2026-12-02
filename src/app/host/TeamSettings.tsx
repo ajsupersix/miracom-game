@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import type { Team } from "@/lib/types";
-import type { Run } from "./HostPanel";
+import type { Run } from "./run";
 
 type Draft = { names: Record<Team, string>; capacity: string };
 

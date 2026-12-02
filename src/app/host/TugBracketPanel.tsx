@@ -6,7 +6,7 @@ import TugBracket from "@/components/TugBracket";
 import { useTugBracket } from "@/hooks/useTugBracket";
 import { MATCH_LABEL } from "@/lib/tug";
 import type { Team } from "@/lib/types";
-import type { Run } from "./HostPanel";
+import type { Run } from "./run";
 
 const SLOT_NAMES = ["준결승 1 · 왼쪽", "준결승 1 · 오른쪽", "준결승 2 · 왼쪽", "준결승 2 · 오른쪽"];
 

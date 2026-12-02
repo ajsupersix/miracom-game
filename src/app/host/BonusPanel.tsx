@@ -17,12 +17,15 @@ const ERRORS: Record<string, string> = {
 const time = (iso: string) => new Date(iso).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
 /** 응원(보너스) 점수 지급·취소. 대시보드에 바로 크게 표시된다. */
-export default function BonusPanel({ items }: { items: TeamBonus[] }) {
+export default function BonusPanel({ items, compact = false }: { items: TeamBonus[]; compact?: boolean }) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
   const [reason, setReason] = useState("");
-  const [custom, setCustom] = useState<Record<Team, string>>({ A: "", B: "" });
+  const [custom, setCustom] = useState<Record<Team, string>>({});
   const [busy, setBusy] = useState(false);
+  // 진행 화면(compact)에서는 빠른 버튼과 최근 3건만 보이고, 사유·직접 입력·전체 내역은 펼쳐서 쓴다.
+  const [more, setMore] = useState(false);
+  const simple = compact && !more;
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
   async function call(fn: string, args: Record<string, unknown>, done: string) {
@@ -65,6 +68,13 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
     <section className="space-y-4 rounded-3xl surface p-8">
       <h2 className="text-xl font-bold">👏 응원 점수</h2>
 
+      {compact && (
+        <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="text-lg text-white/70 underline">
+          {more ? "접기 ▴" : "사유·직접 입력·전체 내역 ▾"}
+        </button>
+      )}
+
+      {!simple && (
       <div>
         <label className="block text-sm text-white/70">
           사유 (선택, 30자)
@@ -92,8 +102,9 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
           ))}
         </div>
       </div>
+      )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${compact ? "" : "sm:grid-cols-2"}`}>
         {TEAM_IDS.map((team) => (
           <div key={team} className={`rounded-2xl border-2 bg-white/5 p-3 ${teams[team].border}`}>
             <p className={`mb-2 text-center font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</p>
@@ -104,6 +115,7 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
                 </button>
               ))}
             </div>
+            {!simple && (
             <form
               className="mt-2 flex gap-2"
               onSubmit={(e) => {
@@ -117,16 +129,17 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
                 min={-100}
                 max={100}
                 step={1}
-                value={custom[team]}
+                value={custom[team] ?? ""}
                 onChange={(e) => setCustom((prev) => ({ ...prev, [team]: e.target.value }))}
                 placeholder="직접 입력"
                 aria-label={`${teams[team].name} 점수 직접 입력`}
                 className="min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-3 py-2 outline-none focus:border-gold"
               />
-              <button disabled={busy || custom[team] === ""} className={`${button} px-4`}>
+              <button disabled={busy || !custom[team]} className={`${button} px-4`}>
                 주기
               </button>
             </form>
+            )}
           </div>
         ))}
       </div>
@@ -143,7 +156,7 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
           <p className="text-sm text-white/65">아직 지급한 응원 점수가 없습니다.</p>
         ) : (
           <ol className="max-h-72 space-y-1 overflow-y-auto">
-            {items.map((item) => (
+            {(simple ? items.slice(0, 3) : items).map((item) => (
               <li
                 key={item.id}
                 className={`flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm ${item.cancelled_at ? "opacity-50" : ""}`}

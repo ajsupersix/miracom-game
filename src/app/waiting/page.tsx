@@ -25,7 +25,7 @@ export default async function WaitingPage() {
       </TeamsProvider>
       {admin.data === true && (
         <nav className="flex gap-5 font-bold text-gold underline underline-offset-4">
-          <Link href="/admin">관리자</Link>
+          <Link href="/host/teams">팀 배정</Link>
           <Link href="/host">사회자</Link>
           <Link href="/dashboard">대시보드</Link>
         </nav>
