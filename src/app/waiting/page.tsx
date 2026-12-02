@@ -4,9 +4,10 @@ import Logo from "@/components/Logo";
 import { TeamsProvider } from "@/components/TeamsProvider";
 import { requireProfile } from "@/lib/auth";
 import { loadTeams } from "@/lib/load-teams";
-import ChooseTeam from "./ChooseTeam";
+import WaitingForTeam from "./WaitingForTeam";
 
-export default async function ChooseTeamPage() {
+/** 팀이 배정되지 않은 참가자의 대기 화면. 팀은 호스트만 정한다. */
+export default async function WaitingPage() {
   const { supabase, displayName } = await requireProfile("/");
   const [team, admin, teams] = await Promise.all([
     supabase.rpc("my_team"),
@@ -19,16 +20,8 @@ export default async function ChooseTeamPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       <Logo className="h-5 w-auto" />
-      <div>
-        <h1 className="text-2xl font-bold">팀 선택</h1>
-        <p className="mt-2 text-white/70">
-          {displayName} 님, 참가할 팀을 골라 주세요.
-          <br />
-          <strong className="text-gold">확정하면 바꿀 수 없습니다.</strong>
-        </p>
-      </div>
       <TeamsProvider initial={teams}>
-        <ChooseTeam />
+        <WaitingForTeam displayName={displayName} />
       </TeamsProvider>
       {admin.data === true && (
         <nav className="flex gap-5 font-bold text-gold underline underline-offset-4">

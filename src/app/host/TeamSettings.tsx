@@ -10,7 +10,7 @@ type Draft = { names: Record<Team, string>; capacity: string };
 /** 팀명과 정원. 편집하는 동안에만 임시 값을 들고, 그 외에는 저장된 값을 보여 준다. */
 export default function TeamSettings({ busy, run }: { busy: boolean; run: Run }) {
   const teams = useTeams();
-  const { ids: TEAM_IDS } = useTeamBook();
+  const { ids: TEAM_IDS, list } = useTeamBook();
   const [draft, setDraft] = useState<Draft | null>(null);
   const values: Draft = draft ?? {
     names: Object.fromEntries(TEAM_IDS.map((id) => [id, teams[id].name])),
@@ -38,23 +38,26 @@ export default function TeamSettings({ busy, run }: { busy: boolean; run: Run })
 
   return (
     <form onSubmit={save} className="space-y-3 rounded-2xl border border-white/15 p-4">
-      <h2 className="font-bold">팀 설정</h2>
+      <h2 className="font-bold">팀 설정 ({list.length}팀)</h2>
       <div className="grid grid-cols-2 gap-3">
         {TEAM_IDS.map((id, i) => (
           <label key={id} className="block text-sm">
-            <span className={`font-bold ${teams[id].text}`}>팀 {i + 1} 이름 (최대 10자)</span>
+            <span className={`flex items-center gap-2 font-bold ${teams[id].text}`}>
+              <span aria-hidden className={`inline-block size-4 rounded-full border border-white/60 ${teams[id].bg}`} />
+              팀 {i + 1} 이름 (최대 10자)
+            </span>
             <input
               value={values.names[id] ?? ""}
               maxLength={10}
               required
               onChange={(e) => setDraft({ ...values, names: { ...values.names, [id]: e.target.value } })}
-              className={input}
+              className={`${input} border-2 ${teams[id].border}`}
             />
           </label>
         ))}
       </div>
       <label className="block text-sm">
-        <span className="text-white/70">팀당 정원 (직접 선택·사전 배정 공통)</span>
+        <span className="text-white/70">팀당 정원 (참고용 · 넘겨도 배정할 수 있습니다)</span>
         <input
           type="number"
           min={1}

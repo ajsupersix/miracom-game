@@ -154,11 +154,13 @@ export type TeamInfo = {
 /** event_settings 행: 배점 설정 */
 export type ScoringSettings = { tug_placement_points: number[]; individual_top_points: number | null };
 
-/** admin_users() 결과. method: 사전 배정 / 직접 선택 / 관리자 배정 */
+/** admin_users() 결과. method: 사전 배정 / 관리자 배정 (self는 직접 선택 기능이 있던 때의 기록) */
 export type TeamUser = {
   user_id: string;
   display_name: string | null;
   email: string | null;
   team: Team | null;
   method: "email" | "self" | "admin" | null;
+  /** 호스트·관리자 계정은 참가자 배정 대상이 아니다. */
+  is_admin: boolean;
 };
