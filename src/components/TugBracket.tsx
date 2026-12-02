@@ -1,5 +1,6 @@
 "use client";
 
+import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
 import { MATCH_LABEL } from "@/lib/tug";
 import type { Team, TugBracket as Bracket, TugMatch } from "@/lib/types";
@@ -35,7 +36,7 @@ export default function TugBracket({ bracket, compact = false, big = false }: Pr
           return match ? <MatchCard key={slot} match={match} next={next === slot} big={big} compact={compact} /> : null;
         })}
       </div>
-      {bracket.placements.length > 0 && <Placements placements={bracket.placements} big={big} compact={compact} />}
+      {bracket.placements.length > 0 && <Placements placements={bracket.placements} big={big} compact={compact} columns={2} />}
     </section>
   );
 }
@@ -70,11 +71,13 @@ function Side({ team, state, size }: { team: Team | null; state: "idle" | "win" 
   const teams = useTeams();
   if (!team) return <p className={`truncate ${size} text-white/35`}>미정</p>;
   return (
-    <p
-      className={`flex items-center gap-1 truncate font-bold ${size} ${teams[team].text} ${state === "lose" ? "opacity-40" : ""}`}
-    >
-      <span className="truncate">{teams[team].name}</span>
-      {state === "win" && <span aria-label="승리">🏆</span>}
+    <p className={`flex items-center gap-1 font-bold ${teams[team].text} ${state === "lose" ? "opacity-40" : ""}`}>
+      <TeamName name={teams[team].name} size={size} className="flex-1" />
+      {state === "win" && (
+        <span aria-label="승리" className="shrink-0" style={{ fontSize: size }}>
+          🏆
+        </span>
+      )}
     </p>
   );
 }
@@ -86,24 +89,29 @@ export function Placements({
   placements,
   big,
   compact,
+  columns = 4,
 }: {
   placements: Bracket["placements"];
   big: boolean;
   compact: boolean;
+  /** 좁은 곳(대진표 아래)에서는 2열로 두어 긴 팀 이름이 많이 쪼개지지 않게 한다. */
+  columns?: 2 | 4;
 }) {
   const teams = useTeams();
   return (
-    <ol className={`mt-3 grid grid-cols-4 gap-2 text-center ${big ? "mt-[2cqh] gap-[1cqh]" : ""}`} aria-label="최종 순위">
+    <ol className={`mt-3 grid ${columns === 2 ? "grid-cols-2" : "grid-cols-4"} gap-2 text-center ${big ? "mt-[2cqh] gap-[1cqh]" : ""}`} aria-label="최종 순위">
       {placements.map((p) => (
         <li
           key={p.place}
           className={`rounded-xl border-2 bg-white/5 ${teams[p.team].border} ${big ? "rounded-[2cqh] py-[1cqh]" : "py-2"}`}
         >
           <span className={big ? "text-[3.4cqh]" : compact ? "text-lg" : "text-xl"}>{MEDAL[p.place - 1] ?? `${p.place}위`}</span>
-          <span
-            className={`block truncate px-1 font-bold ${teams[p.team].text} ${big ? "text-[3cqh]" : compact ? "text-xs" : "text-sm"}`}
-          >
-            {teams[p.team].name}
+          <span className="block px-1">
+            <TeamName
+              name={teams[p.team].name}
+              size={big ? "3cqh" : compact ? "0.75rem" : "0.875rem"}
+              className={`text-center ${teams[p.team].text}`}
+            />
           </span>
         </li>
       ))}

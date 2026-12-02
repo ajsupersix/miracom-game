@@ -2,6 +2,7 @@
 
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
+import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
 import { celebrate } from "@/lib/celebrate";
 import { MATCH_LABEL, ropePosition, ropeStep, ropeWobble, teamValue, type TugStep } from "@/lib/tug";
@@ -98,7 +99,7 @@ export default function TugScene({ round, step, loaded, winner: revealed, upcomi
           >
             <p
               className={`rounded-[3cqw] border-[0.6cqw] border-white px-[2cqw] py-[2cqw] text-center font-bold leading-tight text-white wrap-anywhere ${
-                teams[winner].name.length > 5 ? "text-[6cqw]" : "text-[10cqw]"
+                [...teams[winner].name].length > 8 ? "text-[5cqw]" : [...teams[winner].name].length > 5 ? "text-[6.5cqw]" : "text-[10cqw]"
               } ${teams[winner].bg}`}
               role="status"
             >
@@ -143,11 +144,10 @@ function TeamTotal({ team, round, side }: { team: Team | null; round: TugState |
 
   return (
     <div>
-      <p
-        className={`px-[1cqw] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3.5cqw]" : "text-[4.5cqw]"} ${teams[team].text}`}
-      >
-        {teams[team].name} <span className="text-[2.5cqw] text-white/70">{players}명</span>
-      </p>
+      <div className="flex items-baseline justify-center gap-[0.8cqw] px-[1cqw]">
+        <TeamName name={teams[team].name} size="4.5cqw" className={`min-w-0 text-center ${teams[team].text}`} />
+        <span className="shrink-0 text-[2.5cqw] text-white/70">{players}명</span>
+      </div>
       <p className="text-[9cqw] font-bold leading-none tabular-nums">{taps}</p>
       {round?.win_metric === "average" && (
         <p className="text-[2.5cqw] tabular-nums text-white/80">1인당 {teamValue(taps, players, "average").toFixed(1)}회</p>

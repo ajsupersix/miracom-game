@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
+import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
 import { signed } from "@/lib/bonus";
 import { celebrate } from "@/lib/celebrate";
@@ -45,9 +46,9 @@ export default function BonusOverlay({ current, onDone }: { current?: TeamBonus;
             <p className="text-[9cqh] leading-none" aria-hidden>
               {positive ? "🎉" : "📉"}
             </p>
-            <p className={`mt-[1.5cqh] text-[8cqh] font-bold leading-tight wrap-anywhere ${teams[current.team].text}`}>
-              {teams[current.team].name}
-            </p>
+            <div className="mt-[1.5cqh]">
+              <TeamName name={teams[current.team].name} size="8cqh" className={`text-center ${teams[current.team].text}`} />
+            </div>
             <p className={`text-[14cqh] font-bold leading-tight tabular-nums ${positive ? "gold-text" : "text-white"}`}>
               {signed(current.points)}점!
             </p>

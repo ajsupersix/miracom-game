@@ -1,5 +1,6 @@
 "use client";
 
+import TeamName from "@/components/TeamName";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import type { TeamScore } from "@/lib/types";
 
@@ -11,7 +12,9 @@ export default function TeamScores({ scores }: { scores: TeamScore[] | null }) {
     <dl className="mb-4 grid w-full grid-cols-2 gap-3">
       {TEAM_IDS.map((team) => (
         <div key={team} className={`surface rounded-2xl border-2 py-3 text-center ${teams[team].border}`}>
-          <dt className={`px-2 font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</dt>
+          <dt className="px-2">
+            <TeamName name={teams[team].name} size="1rem" className={`text-center ${teams[team].text}`} />
+          </dt>
           <dd className="text-4xl font-bold tabular-nums">{scores?.find((s) => s.team === team)?.points ?? "–"}</dd>
         </div>
       ))}

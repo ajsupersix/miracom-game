@@ -1,6 +1,7 @@
 "use client";
 
 import TeamBadge from "@/components/TeamBadge";
+import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
 import { MEDALS } from "@/lib/medals";
 import { MATCH_LABEL, teamValue } from "@/lib/tug";
@@ -69,10 +70,14 @@ function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult
         win ? "ring-4 ring-gold/70" : ""
       }`}
     >
-      <p className={`font-bold wrap-anywhere ${big ? "text-[3.2cqh]" : "text-lg"} ${teams[team].text}`}>
-        {win && "👑 "}
-        {teams[team].name}
-      </p>
+      <div className={`flex items-center justify-center gap-1 ${teams[team].text}`}>
+        {win && (
+          <span className="shrink-0" aria-label="승리">
+            👑
+          </span>
+        )}
+        <TeamName name={teams[team].name} size={big ? "3.2cqh" : "1.125rem"} className="text-center" />
+      </div>
       <p className={`font-bold tabular-nums leading-tight ${big ? "text-[7cqh]" : "text-5xl"}`}>{taps}</p>
       <p className={`text-white/70 ${big ? "text-[2.4cqh]" : "text-sm"}`}>총 탭 수</p>
       <p className={`font-bold tabular-nums text-gold ${big ? "mt-[0.6cqh] text-[3.4cqh]" : "mt-2 text-xl"}`}>

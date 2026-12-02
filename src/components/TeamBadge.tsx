@@ -9,9 +9,14 @@ export default function TeamBadge({ team, className = "text-xs" }: { team?: Team
   if (!team) return null;
   return (
     <span
-      className={`inline-block max-w-[7em] shrink-0 truncate rounded-full px-[0.7em] py-[0.1em] align-middle font-bold leading-snug text-white ${teams[team].bg} ${className}`}
+      className={`inline-block shrink-0 whitespace-nowrap rounded-full px-[0.7em] py-[0.1em] align-middle font-bold leading-snug text-white ${teams[team].bg} ${className}`}
     >
-      {teams[team].name}
+      <span
+        className="inline-block"
+        style={{ fontSize: `${[...teams[team].name].length <= 4 ? 1 : [...teams[team].name].length <= 6 ? 0.9 : 0.8}em` }}
+      >
+        {teams[team].name}
+      </span>
     </span>
   );
 }

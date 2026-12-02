@@ -18,7 +18,7 @@ const URL_FIELDS = [
 
 const input = "w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2 outline-none focus:border-gold";
 
-/** 환영 메시지·행사 정보·지도 링크 편집. 저장하면 /welcome, 참가자·대시보드 화면에 바로 반영된다. */
+/** 환영 메시지·행사 정보·지도 링크 편집. 저장하면 /welcome과 참가자 화면에 바로 반영된다. (대시보드에는 나오지 않는다.) */
 export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
   const [form, setForm] = useState<EventText>(() => pickEventText(initial));
   const [saving, setSaving] = useState(false);
@@ -60,7 +60,10 @@ export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
     <form onSubmit={save} className="space-y-3 rounded-2xl border border-white/15 surface p-4">
       <h2 className="font-bold">환영 메시지 · 행사 정보</h2>
       <label className="block text-sm text-white/70">
-        환영 메시지 (여러 줄, 200자)
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          환영 메시지 (여러 줄, 200자)
+          <span className="text-xs text-gold">웰컴 페이지·참가자 화면에만 표시됩니다 (대시보드 제외)</span>
+        </span>
         <textarea rows={3} maxLength={200} value={form.welcome_message} onChange={set("welcome_message")} className={`${input} mt-1`} />
       </label>
       <label className="block text-sm text-white/70">

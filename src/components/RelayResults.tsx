@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
 import DrawCanvas from "@/games/relay-draw/DrawCanvas";
 import { useRelaySummary } from "@/hooks/useRelaySummary";
@@ -20,7 +21,7 @@ export default function RelayResults({ live, version }: { live: boolean; version
         <ul className="grid grid-cols-2 gap-3">
           {summary.teams.map((t) => (
             <li key={t.team} className={`surface rounded-2xl border-2 p-3 text-center ${teams[t.team].border}`}>
-              <p className={`truncate font-bold ${teams[t.team].text}`}>{teams[t.team].name}</p>
+              <TeamName name={teams[t.team].name} size="1rem" className={`text-center ${teams[t.team].text}`} />
               <p className="text-3xl font-bold tabular-nums">{t.correct}문제</p>
               <p className="text-sm text-white/70">
                 {t.done}/{summary.rounds_per_team}라운드 · {t.points}점
@@ -57,8 +58,9 @@ function Gallery({ rounds }: { rounds: RelaySummary["rounds"] }) {
               >
                 <Thumb id={round.id} />
                 <p className="mt-2 flex items-center justify-between gap-2 text-sm">
-                  <span className={`truncate font-bold ${teams[round.team].text}`}>
-                    {teams[round.team].name} · {round.round_no}차
+                  <span className={`flex min-w-0 flex-1 items-baseline gap-1 font-bold ${teams[round.team].text}`}>
+                    <TeamName name={teams[round.team].name} size="0.875rem" />
+                    <span className="shrink-0">· {round.round_no}차</span>
                   </span>
                   <span className={round.result === "correct" ? "font-bold text-gold" : "text-red-300"}>
                     {RESULT_LABEL[round.result]}

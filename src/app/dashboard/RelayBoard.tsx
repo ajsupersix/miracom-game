@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import ProverbHint from "@/components/ProverbHint";
+import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
 import DrawCanvas from "@/games/relay-draw/DrawCanvas";
 import { useRelay, useRelayDrawing } from "@/hooks/useRelay";
@@ -53,9 +54,12 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
     >
       {/* 위: 팀, 지금 그리는 사람 */}
       <header className="flex items-center gap-[2cqh]">
-        <p className={`w-[40cqh] shrink-0 truncate text-[3.8cqh] font-bold ${team.text}`}>
-          {team.name} · {round.round_no}/{round.rounds_per_team}라운드
-        </p>
+        <div className="w-[40cqh] shrink-0">
+          <TeamName name={team.name} size="3.8cqh" className={team.text} />
+          <p className="text-[2.6cqh] text-white/70">
+            {round.round_no}/{round.rounds_per_team}라운드
+          </p>
+        </div>
         <div className="flex min-w-0 flex-1 items-baseline justify-center gap-[1.6cqh] whitespace-nowrap">
           {drawing && (
             <>
@@ -190,7 +194,7 @@ function Standings({ summary }: { summary: ReturnType<typeof useRelaySummary> })
               key={t.team}
               className={`surface rounded-[2.2cqh] border-[0.5cqh] px-[2cqh] py-[1.6cqh] ${teams[t.team].border}`}
             >
-              <p className={`text-[4cqh] font-bold ${teams[t.team].text}`}>{teams[t.team].name}</p>
+              <TeamName name={teams[t.team].name} size="4cqh" className={`text-center ${teams[t.team].text}`} />
               <p className="text-[3.4cqh] tabular-nums text-white/80">
                 {t.done}/{summary.rounds_per_team}라운드 · 정답 {t.correct}
               </p>
@@ -211,8 +215,9 @@ function Announce({ round, serverNow }: { round: RelayState; serverNow: number }
   const guesser = announced ? (round.guesser?.name ?? null) : null;
   return (
     <div className="m-auto w-full max-w-[130cqh] text-center" aria-live="polite">
-      <p className={`text-[5cqh] font-bold ${team.text}`}>
-        {team.name} · {round.round_no}/{round.rounds_per_team}라운드
+      <TeamName name={team.name} size="5cqh" className={`text-center ${team.text}`} />
+      <p className="text-[3cqh] text-white/70">
+        {round.round_no}/{round.rounds_per_team}라운드
       </p>
       <p className="mt-[1cqh] text-[4cqh] text-white/70">정답자 추첨</p>
       <Roulette key={`${round.round_id}:${round.announce_at}`} names={round.candidates} landOn={guesser} />
@@ -300,7 +305,7 @@ function Countdown({ round, seconds }: { round: RelayState; seconds: number }) {
   const team = useTeams()[round.team];
   return (
     <div className="m-auto text-center" aria-live="assertive">
-      <p className={`text-[5cqh] font-bold ${team.text}`}>{team.name}</p>
+      <TeamName name={team.name} size="5cqh" className={`text-center ${team.text}`} />
       <AnimatePresence mode="popLayout">
         <motion.p
           key={seconds}

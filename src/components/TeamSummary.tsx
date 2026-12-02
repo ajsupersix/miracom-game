@@ -1,6 +1,7 @@
 "use client";
 
 import TeamScores from "@/components/TeamScores";
+import TeamName from "@/components/TeamName";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TeamBadge from "@/components/TeamBadge";
 import { bonusByReason, bonusTotals, signed } from "@/lib/bonus";
@@ -39,8 +40,8 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
               게임
             </th>
             {TEAM_IDS.map((team) => (
-              <th key={team} scope="col" className={`${cell} text-right font-bold wrap-anywhere ${teams[team].text}`}>
-                {teams[team].name}
+              <th key={team} scope="col" className={`${cell} ${teams[team].text}`}>
+                <TeamName name={teams[team].name} size={big ? "2.9cqh" : "1rem"} measure={false} className="text-right" />
               </th>
             ))}
           </tr>
@@ -125,8 +126,8 @@ function BonusHistory({ items }: { items: TeamBonus[] }) {
               사유
             </th>
             {TEAM_IDS.map((team) => (
-              <th key={team} scope="col" className={`px-3 py-1 text-right font-bold wrap-anywhere ${teams[team].text}`}>
-                {teams[team].name}
+              <th key={team} scope="col" className={`px-3 py-1 ${teams[team].text}`}>
+                <TeamName name={teams[team].name} size="0.875rem" measure={false} className="text-right" />
               </th>
             ))}
           </tr>
