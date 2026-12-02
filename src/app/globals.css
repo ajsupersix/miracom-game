@@ -58,9 +58,27 @@ body {
   animation: twinkle 3.2s ease-in-out infinite;
 }
 
+/* 닫힘 안내 문구를 은은하게 숨 쉬듯 빛나게 한다. */
+@keyframes soft-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(229, 192, 123, 0);
+    border-color: rgba(229, 192, 123, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(229, 192, 123, 0.22);
+    border-color: rgba(229, 192, 123, 0.55);
+  }
+}
+
+.soft-glow {
+  animation: soft-glow 3.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gold-text,
-  .sparkle {
+  .sparkle,
+  .soft-glow {
     animation: none;
   }
 }

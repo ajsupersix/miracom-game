@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Banner from "@/components/Banner";
 import Logo from "@/components/Logo";
-import Title from "@/components/Title";
 import { loadEventInfo } from "@/lib/load-event-info";
 import { createClient } from "@/lib/supabase/server";
 import WelcomeLive from "./WelcomeLive";
@@ -32,17 +30,14 @@ export default async function WelcomePage() {
 
   return (
     <main className="pb-12">
+      {/* 행사명은 현수막에 들어 있으므로 화면에는 따로 그리지 않고, 제목은 스크린 리더용으로만 둔다. */}
+      <h1 className="sr-only">{TITLE}</h1>
       <Banner preload />
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-5 pt-8">
-        <Logo className="h-5 w-auto" />
-        <Title className="text-3xl" />
+      {/* 현수막과 본문을 나누는 얇은 골드 라인 */}
+      <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-7 px-5 pt-10 sm:pt-14">
         <WelcomeLive initial={info} />
-        <Link
-          href="/"
-          className="mt-2 w-full rounded-2xl bg-brand py-4 text-center text-lg font-bold transition active:scale-[0.98]"
-        >
-          미니게임 참여하기
-        </Link>
+        <Logo className="mt-4 h-4 w-auto opacity-50" />
       </div>
     </main>
   );

@@ -5,7 +5,7 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따�
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0010`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0011`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
 
@@ -244,3 +244,10 @@ update stages set sort_order = 35 where id = 'stopwatch-777';
 ```
 
 색상은 `src/app/globals.css`의 `@theme`에서, 로고는 `public/logo.png`에서 바꿉니다.
+
+### 입장 오픈 (`/host`)
+
+- `/host` 맨 위의 **참가자 입장** 상태(🟢 오픈 / 🔴 닫힘)와 토글로 정합니다. 기본값은 **닫힘**이며 `0011_entry_open.sql`이 필요합니다.
+- 닫혀 있으면 `/welcome`에는 입장 버튼 대신 "곧 시작됩니다" 안내만 보이고, 호스트·관리자가 아닌 사람이 `/`·`/login`·`/leaderboard` 등을 주소로 직접 열면 `/welcome`으로 돌아갑니다. 열면 새로고침 없이 "미니게임 입장하기" 버튼이 나타납니다(상태는 최대 2초 캐시).
+- 호스트가 로그인할 수 있도록 `/host`, `/admin`, 그리고 `next`가 그 둘인 `/login`은 닫혀 있어도 열려 있습니다. 관리자가 아니면 그 페이지는 보이지 않습니다. 이미 게임 화면을 열어 둔 참가자는 새로고침하기 전까지 유지됩니다.
+- 대시보드(`/dashboard`)도 닫혀 있는 동안에는 관리자 계정으로 로그인해야 열립니다.

@@ -1,4 +1,5 @@
-export type EventInfo = {
+/** 사회자가 입력하는 안내 문구 */
+export type EventText = {
   welcome_message: string;
   event_at: string;
   venue: string;
@@ -9,10 +10,25 @@ export type EventInfo = {
   tmap_url: string;
 };
 
+/** event_info 행. entry_open은 사회자가 /host에서 여는 입장 상태다. (기본값 닫힘) */
+export type EventInfo = EventText & { entry_open: boolean };
+
 export const EVENT_INFO_COLUMNS =
-  "welcome_message, event_at, venue, address, notes, naver_url, kakao_url, tmap_url";
+  "welcome_message, event_at, venue, address, notes, naver_url, kakao_url, tmap_url, entry_open";
+
+export const pickEventText = (row: EventText): EventText => ({
+  welcome_message: row.welcome_message,
+  event_at: row.event_at,
+  venue: row.venue,
+  address: row.address,
+  notes: row.notes,
+  naver_url: row.naver_url,
+  kakao_url: row.kakao_url,
+  tmap_url: row.tmap_url,
+});
 
 export const pickEventInfo = (row: EventInfo): EventInfo => ({
+  entry_open: row.entry_open === true,
   welcome_message: row.welcome_message,
   event_at: row.event_at,
   venue: row.venue,
@@ -27,6 +43,7 @@ export const sameEventInfo = (a: EventInfo, b: EventInfo) =>
   (Object.keys(a) as (keyof EventInfo)[]).every((key) => a[key] === b[key]);
 
 export const EMPTY_EVENT_INFO: EventInfo = {
+  entry_open: false,
   welcome_message: "",
   event_at: "",
   venue: "",

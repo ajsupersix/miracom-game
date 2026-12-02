@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { isHttpsUrl, type EventInfo } from "@/lib/event-info";
+import { isHttpsUrl, pickEventText, type EventInfo, type EventText } from "@/lib/event-info";
 import { createClient } from "@/lib/supabase/client";
 
 const ERRORS: Record<string, string> = {
@@ -20,11 +20,11 @@ const input = "w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2 ou
 
 /** 환영 메시지·행사 정보·지도 링크 편집. 저장하면 /welcome, 참가자·대시보드 화면에 바로 반영된다. */
 export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState<EventText>(() => pickEventText(initial));
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
-  const set = (key: keyof EventInfo) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const set = (key: keyof EventText) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
     setMessage(null);
   };
@@ -52,7 +52,7 @@ export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
         ok: false,
       });
     }
-    setForm((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [k, v.trim()])) as EventInfo);
+    setForm((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [k, v.trim()])) as EventText);
     setMessage({ text: "저장했습니다. 화면에 바로 반영됩니다.", ok: true });
   }
 

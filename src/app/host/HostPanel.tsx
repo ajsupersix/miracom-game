@@ -5,6 +5,7 @@ import { useState } from "react";
 import TeamScores from "@/components/TeamScores";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TugScene from "@/components/TugScene";
+import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamScores } from "@/hooks/useTeamScores";
@@ -24,6 +25,7 @@ export type Stage = { id: string; title: string; game_id: string | null };
 
 const ERRORS: Record<string, string> = {
   NOT_ADMIN: "관리자 권한이 없습니다.",
+  INVALID_INFO: "입장 상태를 바꾸지 못했습니다. 0011 마이그레이션 실행 여부를 확인해 주세요.",
   STALE_STATE: "이미 처리됐거나 다른 화면에서 상태가 바뀌었습니다. 화면을 확인해 주세요.",
   STAGE_LIVE: "게임 진행 중에는 할 수 없습니다. 먼저 게임을 종료해 주세요.",
   INVALID_NAME: "팀명은 1~10자로 입력해 주세요.",
@@ -56,6 +58,7 @@ export default function HostPanel({
   initialInfo: EventInfo;
 }) {
   const { state, error, reload } = useEventState(initial);
+  const entryOpen = useEventInfo(initialInfo).entry_open;
   const bonus = useTeamBonus();
   const scores = useTeamScores(state.version, bonus.revision);
   const teams = useTeams();
@@ -91,6 +94,17 @@ export default function HostPanel({
     void act("start");
   }
 
+  async function toggleEntry() {
+    if (
+      entryOpen &&
+      !window.confirm(
+        "입장을 닫으면 아직 들어오지 않은 참가자는 /welcome으로 돌아갑니다.\n이미 게임 화면을 열어 둔 참가자는 새로고침하기 전까지 유지됩니다. 닫을까요?",
+      )
+    )
+      return;
+    await run("host_set_entry_open", { p_open: !entryOpen });
+  }
+
   async function resetAll() {
     if (!window.confirm("모든 게임 기록, 결과, 응원 점수를 지우고 처음 스테이지로 돌아갑니다. 계속할까요?")) return;
     if (!window.confirm("정말 초기화할까요? 되돌릴 수 없습니다. 행사 중에는 누르지 마세요.")) return;
@@ -110,6 +124,35 @@ export default function HostPanel({
           </Link>
         </nav>
       </div>
+
+      {/* 리허설 때 헷갈리지 않도록 현재 입장 상태를 크게 보여 준다. */}
+      <section
+        className={`rounded-3xl border-4 p-5 text-center ${
+          entryOpen ? "border-emerald-400 bg-emerald-500/15" : "border-red-400 bg-red-500/10"
+        }`}
+        aria-label="입장 상태"
+      >
+        <p className="text-sm text-white/70">참가자 입장</p>
+        <p className={`text-5xl font-bold ${entryOpen ? "text-emerald-300" : "text-red-300"}`} role="status">
+          {entryOpen ? "🟢 오픈" : "🔴 닫힘"}
+        </p>
+        <p className="mt-2 text-sm text-white/70">
+          {entryOpen
+            ? "/welcome에 입장 버튼이 보이고 참가자가 게임 페이지로 들어올 수 있습니다."
+            : "/welcome에는 대기 안내만 보이고, 호스트·관리자가 아닌 사람은 다른 페이지로 들어올 수 없습니다."}
+        </p>
+        <button
+          role="switch"
+          aria-checked={entryOpen}
+          disabled={busy}
+          onClick={toggleEntry}
+          className={`mt-4 w-full rounded-2xl py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-30 ${
+            entryOpen ? "border border-red-400 text-red-200" : "bg-emerald-500 text-ink"
+          }`}
+        >
+          {entryOpen ? "입장 닫기" : "입장 열기"}
+        </button>
+      </section>
 
       <section className="rounded-3xl border border-gold/40 bg-white/5 p-5 text-center" aria-live="polite">
         <p className="text-3xl font-bold">{state.title}</p>
