@@ -26,8 +26,8 @@ type Overview = {
 };
 type Word = { id: string; word: string; difficulty: Difficulty; used: boolean };
 
-const card = "space-y-3 rounded-2xl border border-white/15 surface p-4";
-const btn = "rounded-xl py-3 font-bold transition active:scale-[0.98] disabled:opacity-30";
+const card = "space-y-3 rounded-3xl surface p-8";
+const btn = "min-h-16 rounded-2xl py-3 text-xl font-bold transition active:scale-[0.98] disabled:opacity-30";
 
 /** 릴레이 그림 퀴즈 진행: 팀 선택 → 추첨 → 시작 → 판정, 그리고 단어·설정 관리 */
 export default function RelayPanel({
@@ -106,7 +106,7 @@ export default function RelayPanel({
   return (
     <section className="space-y-4" aria-label="릴레이 그림 퀴즈">
       <div className={card}>
-        <h2 className="font-bold">릴레이 그림 퀴즈 · 팀 선택</h2>
+        <h2 className="text-xl font-bold">릴레이 그림 퀴즈 · 팀 선택</h2>
         <p className="rounded-xl border border-red-400/60 bg-red-500/10 px-3 py-2 text-sm text-red-200">
           이 화면에는 제시어가 보입니다. 프로젝터에 띄우지 마세요.
         </p>
@@ -137,7 +137,7 @@ export default function RelayPanel({
 
       {round && (
         <div className={card} aria-live="polite">
-          <h2 className="font-bold">
+          <h2 className="text-xl font-bold">
             <span className={teams[round.team].text}>{teams[round.team].name}</span> · {round.round_no}/{rounds}라운드
             <span className="ml-2 text-sm font-normal text-white/70">
               {round.status === "ready" ? "준비" : round.status === "running" ? "진행 중" : "판정 끝"}
@@ -312,7 +312,7 @@ function RelaySettings({
 
   return (
     <form onSubmit={save} className={card}>
-      <h2 className="font-bold">릴레이 설정</h2>
+      <h2 className="text-xl font-bold">릴레이 설정</h2>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <label>
           <span className="text-white/70">1인당 그리기 (초)</span>

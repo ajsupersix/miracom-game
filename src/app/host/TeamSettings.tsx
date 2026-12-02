@@ -37,8 +37,8 @@ export default function TeamSettings({ busy, run }: { busy: boolean; run: Run })
   }
 
   return (
-    <form onSubmit={save} className="space-y-3 rounded-2xl border border-white/15 surface p-4">
-      <h2 className="font-bold">팀 설정 ({list.length}팀)</h2>
+    <form onSubmit={save} className="space-y-3 rounded-3xl surface p-8">
+      <h2 className="text-xl font-bold">팀 설정 ({list.length}팀)</h2>
       <div className="grid grid-cols-2 gap-3">
         {TEAM_IDS.map((id, i) => (
           <label key={id} className="block text-sm">

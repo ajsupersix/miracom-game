@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import TeamName from "@/components/TeamName";
 import { useTeamBook } from "@/components/TeamsProvider";
 import type { Team, TugBracket } from "@/lib/types";
 
@@ -67,26 +68,22 @@ export default function DrawReveal({ bracket }: { bracket: TugBracket | null }) 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-[3cqh] bg-navy/95"
+          className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-14 bg-navy/95"
           role="status"
           aria-live="polite"
         >
-          <p className="gold-text text-[6cqh] font-bold">🎲 대진 추첨</p>
-          <div className="grid w-[80%] grid-cols-2 gap-x-[4cqh] gap-y-[2.5cqh]">
+          <p className="gold-text text-[64px] font-bold">🎲 대진 추첨</p>
+          <div className="grid w-[1400px] grid-cols-2 gap-x-20 gap-y-12">
             {run.order.map((team, i) => {
               const entry = get(team);
               const locked = i < run.locked;
               return (
                 <div key={i} className="text-center">
-                  <p className="text-[2.6cqh] text-white/70">{SLOTS[i]}</p>
-                  <p
-                    className={`rounded-[2.5cqh] border-[0.6cqh] bg-white/5 px-[2cqh] py-[2cqh] text-[7cqh] font-bold leading-tight wrap-anywhere transition-transform ${entry.text} ${entry.border} ${
-                      locked ? "scale-105" : "opacity-70"
-                    }`}
-                  >
-                    {entry.name}
-                  </p>
-                  {i % 2 === 0 && <p className="mt-[1cqh] text-[3cqh] text-white/70">vs</p>}
+                  <p className="text-[32px] text-white/70">{SLOTS[i]}</p>
+                  <div className={`mt-2 transition-transform ${locked ? "scale-105" : "opacity-70"}`}>
+                    <TeamName name={entry.name} size="72px" className={`text-center ${entry.text}`} />
+                  </div>
+                  {i % 2 === 0 && <p className="mt-4 text-[32px] text-white/70">vs</p>}
                 </div>
               );
             })}

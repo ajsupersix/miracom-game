@@ -33,9 +33,9 @@ export default function RelayBoard({ version }: { version: number }) {
 }
 
 /**
- * 그리는 중 → 답변 → 판정 → 정답 공개 화면. 무대(16:9)를 세 구역으로 나누고 크기를 고정한다.
- *   위: 팀·그리는 사람 / 가운데: 순서 · 캔버스(4:3) · 타이머 / 아래: 힌트와 정답 자리
- * 단계가 바뀌어도 구역의 높이와 캔버스 위치·크기는 변하지 않는다. 바뀌는 것은 구역 안의 내용뿐이다.
+ * 그리는 중 → 답변 → 판정 → 정답 공개 화면. 게임 구역을 세 줄로 나누고 크기를 고정한다. (구역 사이 40px)
+ *   위(96px): 팀·그리는 사람 / 가운데: 순서 · 캔버스(4:3) · 타이머 / 아래(192px): 힌트와 정답 자리
+ * 단계가 바뀌어도 줄의 높이와 캔버스 위치·크기는 변하지 않는다. 바뀌는 것은 구역 안의 내용뿐이다.
  * (정답 영역을 필요할 때 덧붙이면 세로 가운데 정렬 때문에 캔버스가 위로 밀려 올라가 화면이 깨졌다.)
  */
 export function RelayStage({ round, step, strokes }: { round: RelayState; step: RelayStep; strokes: RelayStroke[] }) {
@@ -48,51 +48,48 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
   const good = done && round.result === "correct";
 
   return (
-    <div
-      className="grid min-h-0 flex-1 grid-rows-[10cqh_minmax(0,1fr)_17.5cqh] gap-[1.2cqh] overflow-hidden"
-      aria-live="polite"
-    >
+    <div className="grid min-h-0 flex-1 grid-rows-[96px_minmax(0,1fr)_192px] gap-10 overflow-hidden" aria-live="polite">
       {/* 위: 팀, 지금 그리는 사람 */}
-      <header className="flex items-center gap-[2cqh]">
-        <div className="w-[40cqh] shrink-0">
-          <TeamName name={team.name} size="3.8cqh" className={team.text} />
-          <p className="text-[2.6cqh] text-white/70">
+      <header className="flex items-center gap-10">
+        <div className="w-[400px] shrink-0">
+          <TeamName name={team.name} size="40px" className={team.text} />
+          <p className="text-2xl text-white/70">
             {round.round_no}/{round.rounds_per_team}라운드
           </p>
         </div>
-        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-[1.6cqh] whitespace-nowrap">
+        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-6 whitespace-nowrap">
           {drawing && (
             <>
-              <span className="text-[3cqh] text-white/70">
+              <span className="text-[28px] text-white/70">
                 그리는 중 {drawing.turn.seq}/{drawing.total}
               </span>
-              <span className="truncate text-[6.5cqh] font-bold leading-tight gold-text">{drawing.turn.name ?? "참가자"}</span>
+              <span className="truncate text-[56px] font-bold leading-tight gold-text">{drawing.turn.name ?? "참가자"}</span>
             </>
           )}
-          {step.step === "answering" && <span className="text-[6cqh] font-bold gold-text">정답을 말해 주세요!</span>}
-          {step.step === "judging" && <span className="text-[5.4cqh] font-bold text-white/80">판정 중…</span>}
+          {step.step === "answering" && <span className="text-[56px] font-bold gold-text">정답을 말해 주세요!</span>}
+          {step.step === "judging" && <span className="text-[56px] font-bold text-white/80">판정 중…</span>}
           {done && (
-            <span className={`text-[6.5cqh] font-bold ${good ? "gold-text" : "text-red-300"}`}>
+            <span className={`text-[64px] font-bold ${good ? "gold-text" : "text-red-300"}`}>
               {round.result ? RESULT_LABEL[round.result] : ""}
             </span>
           )}
         </div>
-        <div className="w-[40cqh] shrink-0" aria-hidden />
+        <div className="w-[400px] shrink-0" aria-hidden />
       </header>
 
       {/* 가운데: 순서 · 캔버스 · 타이머. 양옆 칸의 너비가 고정이라 캔버스 위치가 변하지 않는다. */}
-      <div className="flex min-h-0 gap-[2cqh]">
-        <ol className="flex w-[27cqh] shrink-0 flex-col justify-center gap-[0.8cqh] text-left">
+      <div className="flex min-h-0 gap-10">
+        <ol className="flex w-[260px] shrink-0 flex-col justify-center gap-3 text-left">
           {round.turns.map((t) => {
             const now = drawing?.turn.seq === t.seq;
             return (
               <li
                 key={t.seq}
-                className={`truncate rounded-[1.4cqh] px-[1.6cqh] py-[0.7cqh] text-[3cqh] ${
-                  now ? "bg-gold font-bold text-ink" : t.status === "skipped" ? "bg-white/5 text-white/30 line-through" : "bg-white/10"
+                className={`truncate rounded-2xl px-5 py-2 text-[28px] ${
+                  now ? "bg-gold font-bold text-ink" : t.status === "skipped" ? "text-white/30 line-through" : "text-white/80"
                 }`}
               >
-                <span className="mr-[1cqh] opacity-70">{t.seq}</span>
+                <span className="mr-3 opacity-70">{t.seq}</span>
                 {t.name ?? "참가자"}
               </li>
             );
@@ -111,11 +108,15 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
           </div>
         </div>
 
-        <div role="timer" aria-label={seconds === null ? undefined : `남은 시간 ${seconds}초`} className="flex w-[27cqh] shrink-0 flex-col items-center justify-center text-center">
+        <div
+          role="timer"
+          aria-label={seconds === null ? undefined : `남은 시간 ${seconds}초`}
+          className="flex w-[260px] shrink-0 flex-col items-center justify-center text-center"
+        >
           {seconds !== null && (
             <>
-              <p className={`text-[16cqh] font-bold leading-none tabular-nums ${ratio < 0.3 ? "text-red-300" : ""}`}>{seconds}</p>
-              <div className="mt-[1cqh] h-[1.6cqh] w-full overflow-hidden rounded-full bg-white/15">
+              <p className={`text-[144px] font-bold leading-none tabular-nums ${ratio < 0.3 ? "text-red-300" : ""}`}>{seconds}</p>
+              <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-white/15">
                 <div className={`h-full rounded-full ${ratio < 0.3 ? "bg-red-400" : "bg-gold"}`} style={{ width: `${ratio * 100}%` }} />
               </div>
             </>
@@ -128,9 +129,8 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
   );
 }
 
-/** 제시어 글자 수에 맞춘 글자 크기. 속담은 길어서 두 줄까지 쓴다. */
-const answerSize = (length: number) =>
-  length <= 6 ? "text-[11cqh]" : length <= 10 ? "text-[8.5cqh]" : length <= 14 ? "text-[6.6cqh]" : "text-[5.4cqh]";
+/** 제시어 글자 수에 맞춘 글자 크기(px). 속담은 길어서 두 줄까지 쓴다. */
+const answerSize = (length: number) => (length <= 6 ? 112 : length <= 10 ? 88 : length <= 14 ? 72 : 56);
 
 /**
  * 아래 구역. 높이가 항상 같고, 진행 중에는 "그리는 중…" 또는 힌트, 판정이 나면 정답과 점수가 같은 자리에 나온다.
@@ -145,8 +145,8 @@ function AnswerBar({ round, step }: { round: RelayState; step: RelayStep }) {
     step.step === "answering" ? "정답을 말해 주세요!" : step.step === "judging" ? "판정을 기다리는 중…" : "그리는 중…";
 
   return (
-    <div className="surface flex items-center gap-[2cqh] overflow-hidden rounded-[2.2cqh] border border-white/15 px-[2.4cqh]">
-      <p className="w-[17cqh] shrink-0 text-[3cqh] text-white/70">{label}</p>
+    <div className="flex items-center gap-8 overflow-hidden rounded-3xl bg-white/5 px-8 py-8">
+      <p className="w-[150px] shrink-0 text-2xl text-white/70">{label}</p>
       <motion.div
         key={done ? "done" : (hint?.level ?? 0)}
         initial={{ opacity: 0 }}
@@ -156,24 +156,23 @@ function AnswerBar({ round, step }: { round: RelayState; step: RelayStep }) {
       >
         {done ? (
           <p
-            className={`line-clamp-2 font-bold leading-tight wrap-anywhere ${answerSize([...(round.word ?? "")].length)} ${
-              good ? "gold-text" : "text-white"
-            }`}
+            className={`line-clamp-2 font-bold leading-tight wrap-anywhere ${good ? "gold-text" : "text-white"}`}
+            style={{ fontSize: answerSize([...(round.word ?? "")].length) }}
           >
             {round.word}
           </p>
         ) : hint ? (
           <ProverbHint hint={hint} big />
         ) : (
-          <p className="text-[6cqh] font-bold text-white/80">{progress}</p>
+          <p className="text-[56px] font-bold text-white/80">{progress}</p>
         )}
       </motion.div>
-      <p className="w-[22cqh] shrink-0 text-right">
-        {done && good && <span className="block text-[6.4cqh] font-bold leading-tight text-gold">+{round.points}점!</span>}
-        {done && round.result === "foul" && <span className="block text-[3.4cqh] text-red-300">반칙 · 0점</span>}
-        {done && !good && round.result !== "foul" && <span className="block text-[4cqh] text-white/65">0점</span>}
+      <p className="w-[250px] shrink-0 text-right">
+        {done && good && <span className="block text-[64px] font-bold leading-tight text-gold">+{round.points}점!</span>}
+        {done && round.result === "foul" && <span className="block text-[32px] text-red-300">반칙 · 0점</span>}
+        {done && !good && round.result !== "foul" && <span className="block text-[40px] text-white/65">0점</span>}
         {round.hint_level >= 2 && (
-          <span className="block text-[2.6cqh] text-white/65">{done ? "힌트 사용 · 절반" : "정답 시 점수 절반"}</span>
+          <span className="block text-2xl text-white/65">{done ? "힌트 사용 · 절반" : "정답 시 점수 절반"}</span>
         )}
       </p>
     </div>
@@ -188,13 +187,13 @@ function Standings({ summary }: { summary: ReturnType<typeof useRelaySummary> })
       <p className="text-[5cqh] text-white/70">릴레이 그림 퀴즈</p>
       <p className="my-[2cqh] text-[8cqh] font-bold gold-text">다음 팀을 기다리는 중</p>
       {summary && (
-        <ul className="mx-auto grid grid-cols-2 gap-[2cqh]">
+        <ul className="mx-auto grid grid-cols-2 gap-x-20 gap-y-14">
           {summary.teams.map((t) => (
             <li
               key={t.team}
-              className={`surface rounded-[2.2cqh] border-[0.5cqh] px-[2cqh] py-[1.6cqh] ${teams[t.team].border}`}
+              className={`border-l-[6px] pl-8 text-left ${teams[t.team].border}`}
             >
-              <TeamName name={teams[t.team].name} size="4cqh" className={`text-center ${teams[t.team].text}`} />
+              <TeamName name={teams[t.team].name} size="40px" className={teams[t.team].text} />
               <p className="text-[3.4cqh] tabular-nums text-white/80">
                 {t.done}/{summary.rounds_per_team}라운드 · 정답 {t.correct}
               </p>

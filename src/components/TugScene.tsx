@@ -148,7 +148,7 @@ function TeamTotal({ team, round, side }: { team: Team | null; round: TugState |
         <TeamName name={teams[team].name} size="4.5cqw" className={`min-w-0 text-center ${teams[team].text}`} />
         <span className="shrink-0 text-[2.5cqw] text-white/70">{players}명</span>
       </div>
-      <p className="text-[9cqw] font-bold leading-none tabular-nums">{taps}</p>
+      <p className="text-[12cqw] font-bold leading-none tabular-nums">{taps}</p>
       {round?.win_metric === "average" && (
         <p className="text-[2.5cqw] tabular-nums text-white/80">1인당 {teamValue(taps, players, "average").toFixed(1)}회</p>
       )}

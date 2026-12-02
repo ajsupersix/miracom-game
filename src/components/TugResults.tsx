@@ -116,28 +116,36 @@ function Rounds({ rounds, big }: { rounds: TugRoundResult[]; big: boolean }) {
   );
 }
 
-/** 파워 클리커: 개인 탭 수 순위 TOP 10 */
-function PowerRanking({ rows, userId, big }: { rows: LeaderboardRow[] | null; userId?: string; big: boolean }) {
-  const top = rows?.slice(0, TOP) ?? [];
+/** 파워 클리커: 개인 탭 수 순위 TOP N (대시보드는 5명) */
+export function PowerRanking({
+  rows,
+  userId,
+  big,
+  limit = TOP,
+}: {
+  rows: LeaderboardRow[] | null;
+  userId?: string;
+  big: boolean;
+  limit?: number;
+}) {
+  const top = rows?.slice(0, limit) ?? [];
 
   return (
     <section aria-label="파워 클리커" className="min-h-0">
-      <h3 className={`font-bold text-gold ${big ? "mb-[0.8cqh] text-[3cqh]" : "mb-2 text-lg"}`}>⚡ 파워 클리커 TOP {TOP}</h3>
-      {!rows && <p className="text-white/70">불러오는 중…</p>}
-      {rows?.length === 0 && <p className={`text-white/70 ${big ? "text-[2.6cqh]" : ""}`}>아직 기록이 없습니다.</p>}
-      <ol
-        className={
-          big ? "grid grid-flow-col grid-cols-2 grid-rows-5 gap-x-[1.5cqh] gap-y-[0.8cqh]" : "space-y-2"
-        }
-      >
+      <h3 className={`font-bold text-gold ${big ? "mb-6 text-[40px]" : "mb-2 text-lg"}`}>⚡ 파워 클리커 TOP {limit}</h3>
+      {!rows && <p className={big ? "text-[32px] text-white/70" : "text-white/70"}>불러오는 중…</p>}
+      {rows?.length === 0 && <p className={`text-white/70 ${big ? "text-[32px]" : ""}`}>아직 기록이 없습니다.</p>}
+      <ol className={big ? "mx-auto max-w-[1000px]" : "space-y-2"}>
         {top.map((row) => {
           const medal = MEDALS[row.rank - 1];
           const me = row.user_id === userId;
           return (
             <li
               key={row.user_id}
-              className={`flex min-w-0 items-center gap-2 rounded-xl border ${big ? "px-[1.2cqh] py-[0.5cqh] text-[2.6cqh]" : "px-3 py-2"} ${
-                medal ? medal.className : "border-white/10 bg-white/5"
+              className={`flex min-w-0 items-center gap-2 ${
+                big
+                  ? "h-16 gap-6 border-b border-white/10 text-[36px]"
+                  : `rounded-xl border px-3 py-2 ${medal ? medal.className : "border-white/10 bg-white/5"}`
               } ${me ? "ring-2 ring-brand" : ""}`}
             >
               <span className={`w-[1.6em] shrink-0 text-center font-bold tabular-nums ${medal?.textClass ?? "text-white/70"}`}>
@@ -147,7 +155,7 @@ function PowerRanking({ rows, userId, big }: { rows: LeaderboardRow[] | null; us
                 {row.display_name}
                 {me && <span className="ml-1 text-[0.7em] font-normal text-gold">나</span>}
               </span>
-              <TeamBadge team={row.team} className={big ? "text-[0.75em]" : "text-xs"} />
+              <TeamBadge fixed={big} team={row.team} className={big ? "text-2xl" : "text-xs"} />
               <span className="shrink-0 font-bold tabular-nums">{row.result_value}회</span>
             </li>
           );

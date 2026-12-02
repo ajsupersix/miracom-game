@@ -153,7 +153,7 @@ export default function Roster({ live }: { live: boolean }) {
   return (
     <>
       <section>
-        <h2 className="mb-2 font-bold">
+        <h2 className="mb-2 text-xl font-bold">
           접속 중 <span className="text-gold">{online.length}명</span>
         </h2>
         <p className="flex flex-wrap gap-4 tabular-nums">
@@ -194,7 +194,7 @@ export default function Roster({ live }: { live: boolean }) {
         </div>
 
         <div>
-          <h2 className="mb-1 font-bold">팀별 인원</h2>
+          <h2 className="mb-1 text-xl font-bold">팀별 인원</h2>
           <ul className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             {TEAM_IDS.map((id) => {
               const over = teams[id].members > teams[id].capacity;
@@ -219,7 +219,7 @@ export default function Roster({ live }: { live: boolean }) {
         )}
 
         <div>
-          <h2 className="font-bold">
+          <h2 className="text-xl font-bold">
             미배정 <span className="text-gold">{unassigned.length}명</span>
           </h2>
           {unassigned.length === 0 ? (
@@ -230,7 +230,7 @@ export default function Roster({ live }: { live: boolean }) {
         </div>
 
         <div>
-          <h2 className="font-bold">배정 완료 {assigned.length}명</h2>
+          <h2 className="text-xl font-bold">배정 완료 {assigned.length}명</h2>
           <ul className="divide-y divide-white/10">{assigned.map(row)}</ul>
         </div>
       </section>

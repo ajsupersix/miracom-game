@@ -57,8 +57,8 @@ export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
   }
 
   return (
-    <form onSubmit={save} className="space-y-3 rounded-2xl border border-white/15 surface p-4">
-      <h2 className="font-bold">환영 메시지 · 행사 정보</h2>
+    <form onSubmit={save} className="space-y-3 rounded-3xl surface p-8">
+      <h2 className="text-xl font-bold">환영 메시지 · 행사 정보</h2>
       <label className="block text-sm text-white/70">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
           환영 메시지 (여러 줄, 200자)

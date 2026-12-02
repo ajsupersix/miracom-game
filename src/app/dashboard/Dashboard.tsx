@@ -5,16 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 import Banner from "@/components/Banner";
 import CountUp from "@/components/CountUp";
 import Logo from "@/components/Logo";
+import StageFrame from "@/components/StageFrame";
 import TeamName from "@/components/TeamName";
-import TeamSummary from "@/components/TeamSummary";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { useEventState } from "@/hooks/useEventState";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
-import { useTeamGameScores } from "@/hooks/useTeamGameScores";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { signed } from "@/lib/bonus";
 import { celebrate } from "@/lib/celebrate";
-import { gameStatus, type StageInfo } from "@/lib/leaderboard";
 import { rankTeams, winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team, TeamBonus, TeamScore } from "@/lib/types";
 import Board from "./Board";
@@ -24,14 +22,16 @@ import RelayBoard from "./RelayBoard";
 import TugBoard from "./TugBoard";
 import { useStageSound } from "./useSounds";
 
-// 크기는 모두 16:9 무대 기준(cqh)이라 프로젝터 해상도와 무관하게 같은 비율로 보인다.
+/**
+ * 프로젝터 화면. 1920×1080 무대(StageFrame) 기준으로 만들고, 다른 크기에서는 비율을 유지한 채 줄이거나 키운다.
+ * 바깥 여백 좌우 80px·위아래 56px, 구역 사이 40px, 글자는 24px 미만을 쓰지 않는다.
+ * 게임 화면이 가운데 넓은 구역을 쓰고, 팀 점수판은 오른쪽에 작게 고정한다.
+ */
 export default function Dashboard({
   games,
-  stages,
   initial,
 }: {
   games: Game[];
-  stages: StageInfo[];
   initial: EventState;
 }) {
   const { state, error } = useEventState(initial);
@@ -41,70 +41,64 @@ export default function Dashboard({
   const dismiss = useCallback((id: string) => setQueue((prev) => prev.filter((b) => b.id !== id)), []);
   const bonus = useTeamBonus({ onInsert: enqueue });
   const scores = useTeamScores(state.version, bonus.revision);
-  const gameScores = useTeamGameScores(state.version);
-  const summary = (
-    <TeamSummary
-      big
-      games={games}
-      statusOf={(id) => gameStatus(id, stages, state)}
-      totals={scores}
-      gameScores={gameScores}
-      bonus={bonus.items}
-    />
-  );
   useStageSound(state, games.find((g) => g.id === state.game_id));
 
   return (
-    <main className="flex h-dvh items-center justify-center overflow-hidden">
-      <div className="@container-size relative aspect-video w-[min(100vw,177.78dvh)]">
-        <div className="flex h-full flex-col px-[4cqh] py-[3cqh]">
-          <header className="flex items-center justify-between">
-            <Logo className="h-[5cqh] w-auto" />
-            <div className="flex items-center gap-[3cqh]">
-              <SoundControl />
-              {error && (
-                <p role="status" className="text-[2.5cqh] text-red-300">
-                  연결 재시도 중…
-                </p>
-              )}
-            </div>
-          </header>
-          <div className="flex min-h-0 flex-1 gap-[3cqh] pt-[1cqh]">
-            <section className="flex min-w-0 flex-1 flex-col">
-              <Stage state={state} game={games.find((g) => g.id === state.game_id)} scores={scores} summary={summary} />
-            </section>
-            <ScoreSide scores={scores} current={queue[0]} />
-          </div>
-        </div>
-        <BonusOverlay current={queue[0]} onDone={dismiss} />
-      </div>
-    </main>
+    <DashboardShell error={error} final={state.kind === "final"} scores={scores} current={queue[0]} onBonusDone={dismiss}>
+      <Stage state={state} game={games.find((g) => g.id === state.game_id)} scores={scores} />
+    </DashboardShell>
   );
 }
 
-function Stage({
-  state,
-  game,
+/** 무대 틀: 위에 로고와 소리 버튼, 아래는 게임 구역(넓게)과 팀 점수판(오른쪽 320px). */
+export function DashboardShell({
+  error,
+  final,
   scores,
-  summary,
+  current,
+  onBonusDone,
+  children,
 }: {
-  state: EventState;
-  game?: Game;
+  error: boolean;
+  final: boolean;
   scores: TeamScore[] | null;
-  /** 팀 종합 표 (게임별 획득 점수) */
-  summary: React.ReactNode;
+  current?: TeamBonus;
+  onBonusDone: (id: string) => void;
+  children: React.ReactNode;
 }) {
+  return (
+    <StageFrame>
+      <div className="flex h-full flex-col px-20 py-14">
+        <header className="flex h-12 shrink-0 items-center justify-between">
+          <Logo className="h-10 w-auto" />
+          <div className="flex items-center gap-8">
+            {error && (
+              <p role="status" className="text-2xl text-red-300">
+                연결 재시도 중…
+              </p>
+            )}
+            <SoundControl />
+          </div>
+        </header>
+        <div className="mt-10 flex min-h-0 flex-1 gap-10">
+          <section className="flex min-w-0 flex-1 flex-col">{children}</section>
+          {/* 최종 결과에서는 점수판이 본 화면이다. */}
+          {!final && <ScoreSide scores={scores} current={current} />}
+        </div>
+      </div>
+      <BonusOverlay current={current} onDone={onBonusDone} />
+    </StageFrame>
+  );
+}
+
+export function Stage({ state, game, scores }: { state: EventState; game?: Game; scores: TeamScore[] | null }) {
   const teams = useTeams();
-  if (state.kind === "final") {
-    return <FinalBoard scores={scores} summary={summary} />;
-  }
-  if (state.kind === "lobby" || !game) {
-    return <Lobby next={state.next_title} summary={summary} />;
-  }
+  if (state.kind === "final") return <FinalBoard scores={scores} />;
+  if (state.kind === "lobby" || !game) return <Lobby next={state.next_title} />;
   if (state.phase === "ready" && game.config.engine !== "tug") {
     return (
       <Message label="다음 게임" title={state.title}>
-        <p className="text-[4cqh] text-white/70">{game.description}</p>
+        <p className="mt-6 text-[40px] text-white/70">{game.description}</p>
       </Message>
     );
   }
@@ -115,17 +109,10 @@ function Stage({
       return <RelayBoard key={`${state.stage_id}:${state.reset_no}`} version={state.version} />;
     }
     if (game.config.engine) {
-      return (
-        <TugBoard
-          key={`${state.stage_id}:${state.reset_no}`}
-          gameId={game.id}
-          version={state.version}
-          winner={winner}
-        />
-      );
+      return <TugBoard key={`${state.stage_id}:${state.reset_no}`} gameId={game.id} version={state.version} winner={winner} />;
     }
     return winner ? (
-      <Message label={state.title} title={`${teams[winner].name} 승리!`} titleClass={teams[winner].text} titleSize={headlineSize(teams[winner].name, 11)}>
+      <Message label={state.title} title={`${teams[winner].name} 승리!`} titleClass={teams[winner].text} titleSize={headlineSize(teams[winner].name, 96)}>
         <Celebrate />
       </Message>
     ) : (
@@ -145,78 +132,76 @@ function Stage({
 
 const PLACE_ICON = ["🥇", "🥈", "🥉"];
 
-/** 우승·승리 발표 글자 크기(cqh). 팀 이름이 길수록 줄여서 두 줄이 되더라도 화면을 넘지 않게 한다. */
+/** 우승·승리 발표 글자 크기(px). 팀 이름이 길수록 줄여서 한 줄에 들어가게 한다. */
 function headlineSize(name: string, base: number) {
   const length = [...name].length;
-  const scale = length <= 5 ? 1 : length <= 7 ? 0.82 : 0.66;
-  return `${(base * scale).toFixed(2)}cqh`;
+  const scale = length <= 5 ? 1 : length <= 7 ? 0.83 : 0.67;
+  return Math.round(base * scale);
 }
 
-/** 최종 결과: 우승 팀 발표, 순위 카드 4장, 게임별 점수 표. 배너 없이 점수에 집중한다. */
-function FinalBoard({ scores, summary }: { scores: TeamScore[] | null; summary: React.ReactNode }) {
+/** 최종 결과: 우승 팀 발표와 4팀 순위. 박스 없이 글자 크기와 여백으로 구분한다. 게임별 점수 표는 리더보드에서 본다. */
+export function FinalBoard({ scores }: { scores: TeamScore[] | null }) {
   const teams = useTeams();
   const { ids } = useTeamBook();
   const winner = winnerOf(scores);
   const ranked = rankTeams(scores, ids);
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[1.6cqh]" aria-live="polite">
-      <p className="text-[3.4cqh] tracking-[0.4em] text-white/70">최종 결과</p>
-      <h1 className="font-bold leading-none wrap-anywhere" style={{ fontSize: headlineSize(winner ? teams[winner].name : "", 9.5) }}>
-        {!scores ? (
-          "집계 중…"
-        ) : winner ? (
-          <>
-            <span aria-hidden>🏆 </span>
-            <span className={teams[winner].text}>{teams[winner].name}</span> <span className="gold-text">우승!</span>
-          </>
-        ) : (
-          "무승부!"
-        )}
-      </h1>
+    <div className="flex h-full flex-col items-center justify-center gap-16 text-center" aria-live="polite">
+      <div>
+        <p className="text-[32px] tracking-[0.4em] text-white/70">최종 결과</p>
+        <h1
+          className="mt-6 font-bold leading-tight wrap-anywhere"
+          style={{ fontSize: winner ? headlineSize(teams[winner].name, 96) : 96 }}
+        >
+          {!scores ? (
+            "집계 중…"
+          ) : winner ? (
+            <>
+              <span aria-hidden>🏆 </span>
+              <span className={teams[winner].text}>{teams[winner].name}</span> <span className="gold-text">우승!</span>
+            </>
+          ) : (
+            "무승부!"
+          )}
+        </h1>
+      </div>
       {winner && <Celebrate />}
-      <ol className="grid w-full grid-cols-4 items-end gap-[2cqh]">
+      <ol className="grid w-full grid-cols-4 gap-10">
         {ranked.map(({ team, rank, points }) => {
           const first = !!scores && rank === 1;
           return (
-            <li
-              key={team}
-              className={`rounded-[2.2cqh] border-[0.5cqh] text-center ${
-                first ? "surface-hero py-[2.2cqh]" : `surface py-[1.4cqh] ${teams[team].border}`
-              }`}
-            >
-              <p className="text-[4.4cqh] leading-none" aria-label={scores ? `${rank}위` : undefined}>
+            <li key={team} className={`border-t-4 pt-8 ${first ? "border-gold" : "border-white/20"}`}>
+              <p className="text-[56px] leading-none" aria-label={scores ? `${rank}위` : undefined}>
                 {scores ? (PLACE_ICON[rank - 1] ?? `${rank}위`) : "–"}
               </p>
-              <div className="mt-[0.6cqh] px-[1cqh]">
-                <TeamName name={teams[team].name} size="3.6cqh" className={`text-center ${teams[team].text}`} />
+              <div className="mt-6 px-2">
+                <TeamName name={teams[team].name} size="36px" className={`text-center ${teams[team].text}`} />
               </div>
-              <p className={`font-bold leading-tight tabular-nums ${first ? "gold-text text-[9cqh]" : "text-[7cqh]"}`}>
+              <p className={`mt-6 font-bold leading-none tabular-nums ${first ? "gold-text text-[144px]" : "text-[120px]"}`}>
                 <CountUp value={scores ? points : undefined} />
               </p>
             </li>
           );
         })}
       </ol>
-      <div className="min-h-0 w-full overflow-hidden">{summary}</div>
     </div>
   );
 }
 
-/** 대기 화면: 현수막, 다음 게임 안내, 그리고 팀 종합. (환영 메시지는 /welcome과 참가자 화면에만 나온다.) */
-function Lobby({ next, summary }: { next: string | null; summary: React.ReactNode }) {
+/** 대기 화면: 현수막과 다음 게임 안내. (팀 점수판은 오른쪽에 고정되어 있다.) */
+export function Lobby({ next }: { next: string | null }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[2.4cqh] text-center" aria-live="polite">
-      <Banner className="w-[62%] rounded-[2cqh]" preload />
-      <p className="text-[4.2cqh] text-white/70">
+    <div className="flex h-full flex-col items-center justify-center gap-16 text-center" aria-live="polite">
+      <Banner className="w-[1160px] rounded-3xl" preload />
+      <p className="text-[40px] text-white/70">
         {next ? (
           <>
-            다음 게임 <strong className="ml-[1cqh] text-gold">{next}</strong>
+            다음 게임 <strong className="ml-4 text-[64px] text-gold">{next}</strong>
           </>
         ) : (
           "잠시만 기다려 주세요"
         )}
       </p>
-      <div className="min-h-0 w-full overflow-hidden">{summary}</div>
     </div>
   );
 }
@@ -227,23 +212,23 @@ export function Celebrate() {
   return null;
 }
 
-function Message({
+export function Message({
   label,
   title,
   titleClass = "gold-text",
-  titleSize = "11cqh",
+  titleSize = 64,
   children,
 }: {
   label: string;
   title: string;
   titleClass?: string;
-  titleSize?: string;
+  titleSize?: number;
   children?: React.ReactNode;
 }) {
   return (
     <div className="m-auto text-center" aria-live="polite">
-      <p className="text-[5cqh] text-white/70">{label}</p>
-      <p className={`my-[3cqh] font-bold leading-tight wrap-anywhere ${titleClass || "text-white"}`} style={{ fontSize: titleSize }}>
+      <p className="text-[32px] text-white/70">{label}</p>
+      <p className={`my-8 font-bold leading-tight wrap-anywhere ${titleClass || "text-white"}`} style={{ fontSize: titleSize }}>
         {title}
       </p>
       {children}
@@ -251,38 +236,38 @@ function Message({
   );
 }
 
-/** 4팀 순위 카드. 점수가 바뀌어 순위가 달라지면 카드가 자리를 바꾸며 움직인다. */
+/**
+ * 팀 점수판. 점수가 바뀌어 순위가 달라지면 자리를 바꾸며 움직인다.
+ * 테두리 상자 대신 팀 색 세로선으로 구분하고, 순위와 이름은 한 줄에 나란히 둔다. (겹치지 않는다)
+ */
 function ScoreSide({ scores, current }: { scores: TeamScore[] | null; current?: TeamBonus }) {
   const teams = useTeams();
   const { ids } = useTeamBook();
   // 점수를 아직 못 읽었으면 표시 순서 그대로 둔다.
   const ranked = scores ? rankTeams(scores, ids) : ids.map((team, index) => ({ team, points: 0, rank: 1, index }));
   return (
-    <aside className="flex w-[24cqh] shrink-0 flex-col justify-center gap-[1.4cqh]" aria-label="팀 누적 점수">
-      <h2 className="text-center text-[2.8cqh] text-white/70">누적 점수</h2>
+    <aside className="flex w-[320px] shrink-0 flex-col justify-center gap-8" aria-label="팀 누적 점수">
+      <h2 className="text-2xl text-white/70">누적 점수</h2>
       <LayoutGroup>
         {ranked.map(({ team, rank }) => (
           <motion.div
             key={team}
             layout="position"
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
-            className={`relative surface rounded-[2.2cqh] border-[0.5cqh] py-[1.2cqh] text-center transition-colors duration-500 ${teams[team].border} ${
-              current?.team === team ? "bg-white/20" : ""
+            className={`relative rounded-r-2xl border-l-[6px] py-2 pl-6 pr-2 transition-colors duration-500 ${teams[team].border} ${
+              current?.team === team ? "bg-white/10" : ""
             }`}
           >
             <BonusDelta team={team} current={current} />
-            {/* 배지는 고정 크기, 이름은 남은 칸을 쓴다. (겹치지 않는다) */}
-            <div className="flex items-center gap-[0.8cqh] px-[1cqh]">
+            <div className="flex items-center gap-4">
               <span
-                className={`shrink-0 rounded-full px-[1cqh] text-[2.4cqh] font-bold ${
-                  scores ? (rank === 1 ? "bg-gold text-ink" : "bg-white/15 text-white/80") : "invisible"
-                }`}
+                className={`shrink-0 text-2xl font-bold ${scores ? (rank === 1 ? "text-gold" : "text-white/70") : "invisible"}`}
               >
-                {`${rank}위`}
+                {rank}위
               </span>
-              <TeamName name={teams[team].name} size="3.8cqh" className={`flex-1 text-center ${teams[team].text}`} />
+              <TeamName name={teams[team].name} size="32px" className={`flex-1 ${teams[team].text}`} />
             </div>
-            <p className="text-[8cqh] font-bold leading-tight tabular-nums">
+            <p className="mt-2 text-[72px] font-bold leading-none tabular-nums">
               <CountUp value={scores?.find((s) => s.team === team)?.points} />
             </p>
           </motion.div>
@@ -302,7 +287,7 @@ function BonusDelta({ team, current }: { team: Team; current?: TeamBonus }) {
           initial={{ opacity: 0, y: 2, scale: 0.5 }}
           animate={{ opacity: 1, y: -2, scale: 1 }}
           exit={{ opacity: 0, y: -8 }}
-          className="absolute -top-[2.4cqh] right-[1cqh] rounded-full bg-gold px-[1.4cqh] py-[0.4cqh] text-[3.6cqh] font-bold text-ink"
+          className="absolute -top-6 right-2 rounded-full bg-gold px-4 py-1 text-4xl font-bold text-ink"
           aria-hidden
         >
           {signed(current.points)}

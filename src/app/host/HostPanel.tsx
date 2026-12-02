@@ -121,13 +121,13 @@ export default function HostPanel({
     if (await run("host_reset_all")) setMessage("전체 초기화를 마쳤습니다.");
   }
 
-  const button = "min-h-12 rounded-2xl py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-30";
+  const button = "min-h-16 rounded-2xl py-4 text-xl font-bold transition active:scale-[0.98] disabled:opacity-30";
 
   return (
-    <main className="mx-auto max-w-xl space-y-6 px-4 py-6">
-      <div className="flex items-center justify-between">
+    <main className="host-ui mx-auto max-w-[1760px] px-4 py-6 xl:px-20 xl:py-14">
+      <div className="mb-10 flex items-center justify-between">
         <h1 className="text-2xl font-bold">사회자</h1>
-        <nav className="flex gap-4 text-sm text-white/70 underline">
+        <nav className="flex gap-8 text-lg text-white/70 underline">
           <Link href="/admin">팀 배정</Link>
           <Link href="/dashboard" target="_blank">
             대시보드
@@ -135,10 +135,13 @@ export default function HostPanel({
         </nav>
       </div>
 
+      {/* 3열: 진행(왼쪽) · 게임(가운데) · 설정(오른쪽). 좁은 화면에서는 한 줄로 쌓인다. */}
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)_minmax(0,480px)] xl:items-start">
+      <div className="space-y-10">
       {/* 리허설 때 헷갈리지 않도록 현재 입장 상태를 크게 보여 준다. */}
       <section
-        className={`rounded-3xl border-4 p-5 text-center ${
-          entryOpen ? "border-emerald-400 bg-emerald-500/15" : "border-red-400 bg-red-500/10"
+        className={`rounded-3xl p-8 text-center ${
+          entryOpen ? "bg-emerald-500/15 ring-4 ring-emerald-400" : "bg-red-500/10 ring-4 ring-red-400"
         }`}
         aria-label="입장 상태"
       >
@@ -156,7 +159,7 @@ export default function HostPanel({
           aria-checked={entryOpen}
           disabled={busy}
           onClick={toggleEntry}
-          className={`mt-4 w-full rounded-2xl py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-30 ${
+          className={`mt-6 min-h-16 w-full rounded-2xl py-4 text-xl font-bold transition active:scale-[0.98] disabled:opacity-30 ${
             entryOpen ? "border border-red-400 text-red-200" : "bg-emerald-500 text-ink"
           }`}
         >
@@ -164,7 +167,7 @@ export default function HostPanel({
         </button>
       </section>
 
-      <section className="rounded-3xl border border-gold/40 bg-white/5 p-5 text-center" aria-live="polite">
+      <section className="rounded-3xl surface p-8 text-center" aria-live="polite">
         <p className="text-3xl font-bold">{state.title}</p>
         {state.kind === "game" && (
           <p className="mt-2 text-lg text-gold">
@@ -188,7 +191,7 @@ export default function HostPanel({
         {error && <p className="mt-3 text-sm text-red-300">연결 재시도 중…</p>}
       </section>
 
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 gap-4">
         <button
           className={`${button} bg-brand`}
           disabled={busy || state.kind !== "game" || live}
@@ -224,6 +227,9 @@ export default function HostPanel({
         </p>
       )}
 
+      </div>
+
+      <div className="space-y-10">
       {game?.config.engine === "relay" && (
         <RelayPanel stageVersion={state.version} live={live} ended={ended} busy={busy} run={run} />
       )}
@@ -236,8 +242,8 @@ export default function HostPanel({
       )}
 
       {game?.mode === "team" && !game.config.engine && ended && !state.revealed && (
-        <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
-          <h2 className="font-bold">
+        <section className="space-y-4 rounded-3xl surface p-8">
+          <h2 className="text-xl font-bold">
             승리 팀 직접 선택
             {state.winner_team && <span className="ml-2 text-gold">선택: {teams[state.winner_team].name}</span>}
           </h2>
@@ -258,7 +264,9 @@ export default function HostPanel({
       )}
 
       <BonusPanel items={bonus.items} />
+      </div>
 
+      <div className="space-y-10">
       <EventInfoPanel initial={initialInfo} />
 
       <SoundPanel />
@@ -270,16 +278,18 @@ export default function HostPanel({
       <Roster live={live} />
 
       <section>
-        <h2 className="mb-2 font-bold">팀 누적 점수 (공개한 결과 + 응원 점수)</h2>
+        <h2 className="mb-2 text-xl font-bold">팀 누적 점수 (공개한 결과 + 응원 점수)</h2>
         <TeamScores scores={scores} />
       </section>
 
-      <section className="border-t border-white/10 pt-6">
+      <section className="pt-2">
         <button className={`${button} w-full border border-red-500 text-red-300`} disabled={busy} onClick={resetAll}>
           기록 전체 초기화 (리허설용)
         </button>
-        <p className="mt-2 text-center text-xs text-white/65">이름과 팀 배정은 유지됩니다.</p>
+        <p className="mt-2 text-center text-sm text-white/65">이름과 팀 배정은 유지됩니다.</p>
       </section>
+      </div>
+      </div>
     </main>
   );
 }
@@ -294,11 +304,11 @@ function Tug({ game, state, busy, run }: { game: Game; state: EventState; busy: 
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
+    <section className="space-y-3 rounded-3xl surface p-8">
       {state.phase !== "ready" && (
         <TugScene round={round} step={step} loaded={loaded} winner={state.revealed ? state.winner_team : null} />
       )}
-      <h2 className="font-bold">줄다리기 판정 방식</h2>
+      <h2 className="text-xl font-bold">줄다리기 판정 방식</h2>
       <div className="grid grid-cols-2 gap-3">
         {(
           [

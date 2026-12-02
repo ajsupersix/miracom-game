@@ -59,11 +59,11 @@ export default function BonusPanel({ items }: { items: TeamBonus[] }) {
     await call("host_cancel_bonus", { p_id: item.id }, "지급을 취소했습니다.");
   }
 
-  const button = "rounded-xl border border-white/20 py-3 font-bold transition active:scale-95 disabled:opacity-40";
+  const button = "min-h-14 rounded-2xl border border-white/20 py-3 text-xl font-bold transition active:scale-95 disabled:opacity-40";
 
   return (
-    <section className="space-y-4 rounded-2xl border border-white/15 surface p-4">
-      <h2 className="font-bold">👏 응원 점수</h2>
+    <section className="space-y-4 rounded-3xl surface p-8">
+      <h2 className="text-xl font-bold">👏 응원 점수</h2>
 
       <div>
         <label className="block text-sm text-white/70">

@@ -13,13 +13,13 @@ export default function ProverbHint({ hint, big = false }: { hint: RelayHint | n
     <div
       role="group"
       aria-label={`힌트: ${hint.words.length}덩어리, 모두 ${count}글자${hint.level >= 2 ? ", 첫 글자 공개" : ""}`}
-      className={`flex flex-wrap justify-center ${big ? "gap-x-[2cqh] gap-y-[0.4cqh]" : "gap-x-4 gap-y-1"}`}
+      className={`flex flex-wrap justify-center ${big ? "gap-x-8 gap-y-1" : "gap-x-4 gap-y-1"}`}
     >
       {text.map((chunk, i) => (
         <span
           key={i}
           aria-hidden
-          className={`font-bold tabular-nums ${big ? "text-[5cqh] tracking-[0.25em]" : "text-2xl tracking-[0.25em]"}`}
+          className={`font-bold tabular-nums ${big ? "text-[48px] leading-tight tracking-[0.25em]" : "text-2xl tracking-[0.25em]"}`}
         >
           {[...chunk].map((ch, j) => (
             <span key={j} className={ch === "○" ? "text-white/55" : "text-gold"}>

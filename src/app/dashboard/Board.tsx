@@ -8,12 +8,29 @@ import { MEDALS } from "@/lib/medals";
 import type { Game, LeaderboardRow } from "@/lib/types";
 import { useHitSound } from "./useSounds";
 
-const LIST_SIZE = 10; // 4~13위
+/** 화면에는 TOP 10까지만 보여 준다. 시상대 3명 + 4~10위 7명. */
+const LIST_SIZE = 7;
+
+const PODIUM_LINE = ["border-gold", "border-silver", "border-bronze"];
 
 /** hitSound: 진행 중일 때만 정확히 맞힌 사람이 나오면 효과음을 낸다. */
 export default function Board({ game, heading, hitSound = false }: { game: Game; heading: string; hitSound?: boolean }) {
   const { rows, error } = useLeaderboard(game.id);
   useHitSound(rows, hitSound);
+  return <BoardView game={game} heading={heading} rows={rows} error={error} />;
+}
+
+export function BoardView({
+  game,
+  heading,
+  rows,
+  error,
+}: {
+  game: Game;
+  heading: string;
+  rows: LeaderboardRow[] | null;
+  error: boolean;
+}) {
   const format = formatsFor(game);
   const result = (row: LeaderboardRow) => format.formatResult(row);
   const top = rows?.slice(0, 3) ?? [];
@@ -22,29 +39,25 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 120, damping: 20 }}>
       <LayoutGroup>
-        <div className="flex items-baseline justify-between pt-[1.5cqh]">
-          <h2 className="text-[4.5cqh] font-bold text-gold">{heading}</h2>
-          <p className="text-[3cqh] text-white/70" role="status">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[64px] font-bold leading-tight text-gold">{heading}</h2>
+          <p className="text-2xl text-white/70" role="status">
             {error ? "연결 재시도 중…" : rows ? `참여 ${rows.length}명` : "불러오는 중…"}
           </p>
         </div>
 
         {rows?.length === 0 ? (
-          <p className="m-auto text-[6cqh] text-white/70">첫 번째 기록을 기다리고 있습니다.</p>
+          <p className="m-auto text-[56px] text-white/70">첫 번째 기록을 기다리고 있습니다.</p>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col gap-[2.5cqh] py-[1.5cqh]">
-            {/* 시상대: 2위 - 1위 - 3위 */}
-            <ol className="grid h-[34cqh] shrink-0 grid-cols-3 items-end gap-[2cqh]">
+          <div className="flex min-h-0 flex-1 flex-col justify-center gap-14">
+            {/* 시상대: 2위 - 1위 - 3위. 상자 대신 메달 색 선으로 구분한다. */}
+            <ol className="grid shrink-0 grid-cols-3 items-start gap-10">
               {[1, 0, 2].map((place) => {
                 const row = top[place];
                 const medal = MEDALS[place];
-                const height = ["h-[34cqh]", "h-[31cqh]", "h-[29cqh]"][place];
                 return (
-                  <li
-                    key={place}
-                    className={`relative flex ${height} flex-col items-center justify-center overflow-hidden rounded-[2.5cqh] border-[0.5cqh] ${medal.className}`}
-                  >
-                    <span className={`text-[4cqh] font-bold ${medal.textClass}`}>{place + 1}위</span>
+                  <li key={place} className={`border-t-4 pt-6 text-center ${PODIUM_LINE[place]} ${place === 0 ? "" : "mt-10"}`}>
+                    <span className={`text-[40px] font-bold ${medal.textClass}`}>{place + 1}위</span>
                     <AnimatePresence mode="popLayout" initial={false}>
                       {row ? (
                         <motion.div
@@ -53,17 +66,21 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0 }}
-                          className="w-full px-[1cqh] text-center"
+                          className="mt-2"
                         >
-                          <p className={`truncate font-bold ${place === 0 ? "text-[8cqh]" : "text-[6.5cqh]"} leading-tight`}>
+                          <p className={`truncate font-bold leading-tight ${place === 0 ? "text-[64px]" : "text-[56px]"}`}>
                             {row.display_name}
                           </p>
-                          <p className={`text-[6cqh] font-bold leading-tight tabular-nums ${medal.textClass}`}>{result(row)}</p>
-                          <p className="text-[2.8cqh] tabular-nums text-white/70">{format.formatDetail(row, game)}</p>
-                          <TeamBadge team={row.team} className="mt-[0.5cqh] text-[2.6cqh]" />
+                          <p className={`font-bold leading-tight tabular-nums ${medal.textClass} ${place === 0 ? "text-[96px]" : "text-[80px]"}`}>
+                            {result(row)}
+                          </p>
+                          <p className="text-2xl tabular-nums text-white/70">
+                            {format.formatDetail(row, game)}
+                            <TeamBadge fixed team={row.team} className="ml-4 text-2xl" />
+                          </p>
                         </motion.div>
                       ) : (
-                        <p key="empty" className="text-[5cqh] text-white/30">
+                        <p key="empty" className="mt-6 text-[40px] text-white/30">
                           도전자 대기
                         </p>
                       )}
@@ -73,7 +90,7 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
               })}
             </ol>
 
-            <ol className="grid min-h-0 flex-1 grid-flow-col grid-cols-2 grid-rows-5 gap-x-[2cqh] gap-y-[1cqh]">
+            <ol className="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-20 gap-y-3">
               <AnimatePresence initial={false}>
                 {rest.map((row) => (
                   <motion.li
@@ -82,12 +99,12 @@ export default function Board({ game, heading, hitSound = false }: { game: Game;
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="flex min-h-0 items-center gap-[2cqh] rounded-[1.5cqh] border border-white/10 bg-white/5 px-[2.5cqh]"
+                    className="flex h-16 items-center gap-6 border-b border-white/10"
                   >
-                    <span className="w-[7cqh] text-[4cqh] font-bold tabular-nums text-white/70">{row.rank}</span>
-                    <span className="min-w-0 flex-1 truncate text-[4.5cqh] font-bold">{row.display_name}</span>
-                    <TeamBadge team={row.team} className="text-[2.8cqh]" />
-                    <span className="text-[4.5cqh] font-bold tabular-nums">{result(row)}</span>
+                    <span className="w-14 text-[40px] font-bold tabular-nums text-white/70">{row.rank}</span>
+                    <span className="min-w-0 flex-1 truncate text-[40px] font-bold">{row.display_name}</span>
+                    <TeamBadge fixed team={row.team} className="text-2xl" />
+                    <span className="text-[40px] font-bold tabular-nums">{result(row)}</span>
                   </motion.li>
                 ))}
               </AnimatePresence>

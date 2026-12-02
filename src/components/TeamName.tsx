@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 /** 한 줄에 들어가지 않으면 이 순서로 글자를 줄여 본다. */
-const STEPS = [1, 0.85, 0.72, 0.62];
+const STEPS = [1, 0.88, 0.76];
 
 /** 칸의 너비를 알 수 없는 곳(표 머리글 등)에서 쓰는, 글자 수에 따른 고정 축소 비율 */
 const scaleFor = (length: number) => (length <= 4 ? 1 : length <= 6 ? 0.88 : length <= 8 ? 0.76 : 0.66);

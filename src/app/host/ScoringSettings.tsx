@@ -49,8 +49,8 @@ export default function ScoringSettings({ busy, run }: { busy: boolean; run: Run
   }
 
   return (
-    <form onSubmit={save} className="space-y-3 rounded-2xl border border-white/15 surface p-4">
-      <h2 className="font-bold">배점 설정</h2>
+    <form onSubmit={save} className="space-y-3 rounded-3xl surface p-8">
+      <h2 className="text-xl font-bold">배점 설정</h2>
       <fieldset className="space-y-1">
         <legend className="text-sm text-white/70">줄다리기 최종 순위별 점수 (합계 {total}점)</legend>
         <div className="grid grid-cols-4 gap-2">

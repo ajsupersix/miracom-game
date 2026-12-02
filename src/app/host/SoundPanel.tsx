@@ -40,8 +40,8 @@ export default function SoundPanel() {
     `rounded-xl border py-3 font-bold ${on ? "border-gold bg-gold text-ink" : "border-white/20"}`;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
-      <h2 className="font-bold">대시보드 사운드</h2>
+    <section className="space-y-3 rounded-3xl surface p-8">
+      <h2 className="text-xl font-bold">대시보드 사운드</h2>
       <label className="block">
         <span className="flex justify-between text-sm text-white/70">
           <span>음량</span>

@@ -54,8 +54,8 @@ export default function TugBracketPanel({
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-white/15 surface p-4">
-      <h2 className="font-bold">토너먼트 대진</h2>
+    <section className="space-y-3 rounded-3xl surface p-8">
+      <h2 className="text-xl font-bold">토너먼트 대진</h2>
       {!four && <p className="text-sm text-red-300">토너먼트는 팀이 4개일 때만 진행할 수 있습니다.</p>}
       <TugBracket bracket={bracket} compact />
       {next && next.team_a && next.team_b && (

@@ -2,13 +2,13 @@
 
 import DrawReveal from "@/components/DrawReveal";
 import TugBracket, { Placements } from "@/components/TugBracket";
-import TugResults from "@/components/TugResults";
+import { PowerRanking } from "@/components/TugResults";
 import TugScene from "@/components/TugScene";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useTug } from "@/hooks/useTug";
 import { useTugBracket } from "@/hooks/useTugBracket";
-import { useTugResults } from "@/hooks/useTugResults";
-import type { Team, TugBracket as Bracket } from "@/lib/types";
+import type { LeaderboardRow, MatchSlot, Team, TugBracket as Bracket, TugState } from "@/lib/types";
+import type { TugStep } from "@/lib/tug";
 import { useTugSound } from "./useSounds";
 
 type Props = {
@@ -27,33 +27,55 @@ export default function TugBoard({ gameId, version, winner }: Props) {
   const upcoming = bracket?.matches.find((m) => m.status === "pending") ?? null;
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqh]">
+    <div className="relative flex min-h-0 flex-1 flex-col justify-center gap-10">
       <DrawReveal bracket={bracket} />
       {winner ? (
         <TugAfter gameId={gameId} version={version} bracket={bracket} />
       ) : (
-        <div className="flex min-h-0 flex-1 items-center gap-[2.5cqh]">
-          <div className="min-w-0 flex-1">
-            <TugScene round={round} step={step} loaded={loaded} winner={null} upcoming={upcoming} />
-          </div>
-          <div className="w-[34cqh] shrink-0">
-            <h2 className="mb-[1cqh] text-center text-[3cqh] font-bold text-gold">토너먼트</h2>
-            <TugBracket bracket={bracket} big />
-          </div>
-        </div>
+        <TugLive round={round} step={step} loaded={loaded} bracket={bracket} upcoming={upcoming} />
       )}
     </div>
   );
 }
 
-/** 끝난 뒤의 결과: 최종 순위, 판별 결과, 파워 클리커 TOP 10 */
+/** 경기 중: 줄다리기 장면(왼쪽)과 토너먼트 대진(오른쪽 380px) */
+export function TugLive({
+  round,
+  step,
+  loaded,
+  bracket,
+  upcoming,
+}: {
+  round: TugState | null;
+  step: TugStep | null;
+  loaded: boolean;
+  bracket: Bracket | null;
+  upcoming: { slot: MatchSlot; team_a: Team | null; team_b: Team | null } | null;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 items-center gap-10">
+      <div className="min-w-0 flex-1">
+        <TugScene round={round} step={step} loaded={loaded} winner={null} upcoming={upcoming} />
+      </div>
+      <div className="w-[380px] shrink-0">
+        <h2 className="mb-8 text-[32px] font-bold text-gold">토너먼트</h2>
+        <TugBracket bracket={bracket} big />
+      </div>
+    </div>
+  );
+}
+
+/** 끝난 뒤의 결과: 최종 순위와 파워 클리커 TOP 5. (판별 결과는 리더보드에서 본다.) */
 function TugAfter({ gameId, version, bracket }: { gameId: string; version: number; bracket: Bracket | null }) {
-  const results = useTugResults(gameId, { refreshKey: version });
   const { rows } = useLeaderboard(gameId, { refreshKey: version });
+  return <TugAfterView bracket={bracket} rows={rows} />;
+}
+
+export function TugAfterView({ bracket, rows }: { bracket: Bracket | null; rows: LeaderboardRow[] | null }) {
   return (
     <>
       {bracket && bracket.placements.length > 0 && <Placements placements={bracket.placements} big compact={false} />}
-      <TugResults big results={results} rows={rows} />
+      <PowerRanking rows={rows} big limit={5} />
     </>
   );
 }
