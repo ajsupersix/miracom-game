@@ -5,7 +5,7 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따�
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0005`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0006`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
 
@@ -142,6 +142,25 @@ insert into admin_emails values ('관리자@gmail.com');
 - 팀 점수는 **결과 공개** 때 반영됩니다. 개인전은 팀 배정자 순위로 1위 20점 … 20위 1점, 팀전은 승리 팀 30점입니다.
 - 종료한 게임을 다시 시작하면 그 스테이지의 공개와 점수가 취소됩니다. 사용한 도전 횟수는 유지됩니다.
 - 대시보드는 `/dashboard`를 프로젝터에 띄워 두면 자동으로 바뀝니다.
+
+### 대시보드 사운드
+
+- 소리는 `/dashboard`에서만 납니다. 브라우저 정책상 화면 위쪽의 **🔊 사운드 켜기**를 한 번 눌러야 합니다. (새로고침하면 다시 눌러야 합니다.)
+- `/host`의 **대시보드 사운드**에서 음량, 음소거, BGM 끄기를 조절하면 바로 반영됩니다. (BGM 끄기는 배경음악만 끄고 효과음·북소리는 유지합니다.)
+- 음원은 `public/sounds/`에 아래 이름으로 넣으면 합성음 대신 쓰입니다. 없는 파일은 합성음으로 대체됩니다. 코드는 `src/lib/sound.ts`의 `SOUND_FILES`에 모여 있습니다.
+
+| 파일 | 용도 |
+|---|---|
+| `bgm-lobby.mp3` | 대기·준비·결과 후 연말 BGM (반복) |
+| `bgm-tense.mp3` | 7.77 진행 중 긴장감 BGM (반복) |
+| `tug-beat.mp3` | 줄다리기 응원 북소리 비트 (반복, 마지막 5초는 1.5배속) |
+| `crowd.mp3` | 접전(차이 10% 이내) 함성 (반복) |
+| `drumroll.mp3` | 결과 발표 드럼롤 (반복되므로 이음새가 자연스러운 파일) |
+| `beep.mp3` | 3-2-1 카운트다운 |
+| `whistle.mp3` | 시작·종료 호루라기 |
+| `tick.mp3` | 마지막 5초 째깍 |
+| `fanfare.mp3` | 팡파르 (7.77 적중, 결과 발표, 승리 팀) |
+| `applause.mp3` | 박수 |
 
 ### 팀 줄다리기
 

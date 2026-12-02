@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { TEAM_IDS } from "@/lib/teams";
 import type { EventState, Game, WinMetric } from "@/lib/types";
 import Roster from "./Roster";
+import SoundPanel from "./SoundPanel";
 import TeamSettings from "./TeamSettings";
 
 export type Stage = { id: string; title: string; game_id: string | null };
@@ -169,6 +170,8 @@ export default function HostPanel({ stages, games, initial }: { stages: Stage[];
           </div>
         </section>
       )}
+
+      <SoundPanel />
 
       <TeamSettings busy={busy} run={run} />
 

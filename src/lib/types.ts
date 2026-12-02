@@ -80,6 +80,9 @@ export type TugTotals = {
   b_players: number;
 };
 
+/** sound_settings 행. 대시보드 사운드를 사회자가 조절한다. */
+export type SoundSettings = { volume: number; muted: boolean; bgm_off: boolean };
+
 /** get_teams() 결과 */
 export type TeamInfo = { team: Team; name: string; capacity: number; members: number; updated_at: string };
 

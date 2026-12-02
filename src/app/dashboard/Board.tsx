@@ -5,11 +5,14 @@ import { gameModules } from "@/games/registry";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { MEDALS } from "@/lib/medals";
 import type { Game, LeaderboardRow } from "@/lib/types";
+import { useHitSound } from "./useSounds";
 
 const LIST_SIZE = 10; // 4~13위
 
-export default function Board({ game, heading }: { game: Game; heading: string }) {
+/** hitSound: 진행 중일 때만 정확히 맞힌 사람이 나오면 효과음을 낸다. */
+export default function Board({ game, heading, hitSound = false }: { game: Game; heading: string; hitSound?: boolean }) {
   const { rows, error } = useLeaderboard(game.id);
+  useHitSound(rows, hitSound);
   const format = gameModules[game.id];
   const result = (row: LeaderboardRow) => format?.formatResult(row) ?? String(row.result_value);
   const top = rows?.slice(0, 3) ?? [];

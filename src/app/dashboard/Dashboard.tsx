@@ -9,12 +9,15 @@ import { celebrate } from "@/lib/celebrate";
 import { TEAM_IDS, winnerOf } from "@/lib/teams";
 import type { EventState, Game, TeamScore } from "@/lib/types";
 import Board from "./Board";
+import SoundControl from "./SoundControl";
 import TugBoard from "./TugBoard";
+import { useStageSound } from "./useSounds";
 
 // 크기는 모두 16:9 무대 기준(cqh)이라 프로젝터 해상도와 무관하게 같은 비율로 보인다.
 export default function Dashboard({ games, initial }: { games: Game[]; initial: EventState }) {
   const { state, error } = useEventState(initial);
   const scores = useTeamScores(state.version);
+  useStageSound(state, games.find((g) => g.id === state.game_id));
 
   return (
     <main className="flex h-dvh items-center justify-center overflow-hidden">
@@ -22,11 +25,14 @@ export default function Dashboard({ games, initial }: { games: Game[]; initial: 
         <div className="flex h-full flex-col px-[4cqh] py-[3cqh]">
           <header className="flex items-center justify-between">
             <Logo className="h-[5cqh] w-auto" />
-            {error && (
-              <p role="status" className="text-[2.5cqh] text-red-300">
-                연결 재시도 중…
-              </p>
-            )}
+            <div className="flex items-center gap-[3cqh]">
+              <SoundControl />
+              {error && (
+                <p role="status" className="text-[2.5cqh] text-red-300">
+                  연결 재시도 중…
+                </p>
+              )}
+            </div>
             <h1 className="text-[5.5cqh] font-bold tracking-tight">
               미라콤아이앤씨 People팀 <span className="gold-text">2026 송년회</span>
             </h1>
@@ -82,7 +88,7 @@ function Stage({ state, game, scores }: { state: EventState; game?: Game; scores
     );
   }
 
-  if (state.phase === "live") return <Board key={game.id} game={game} heading={`${state.title} 순위`} />;
+  if (state.phase === "live") return <Board key={game.id} game={game} heading={`${state.title} 순위`} hitSound />;
   if (!state.revealed) return <Message label={state.title} title="집계 중…" />;
   return (
     <>
