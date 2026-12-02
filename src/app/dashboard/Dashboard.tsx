@@ -21,6 +21,7 @@ import type { EventState, Game, Team, TeamBonus, TeamScore } from "@/lib/types";
 import Board from "./Board";
 import BonusOverlay from "./BonusOverlay";
 import SoundControl from "./SoundControl";
+import RelayBoard from "./RelayBoard";
 import TugBoard from "./TugBoard";
 import { useStageSound } from "./useSounds";
 
@@ -122,7 +123,7 @@ function Stage({
   if (state.kind === "lobby" || !game) {
     return <Lobby info={info} next={state.next_title} summary={summary} />;
   }
-  if (state.phase === "ready" && !game.config.engine) {
+  if (state.phase === "ready" && game.config.engine !== "tug") {
     return (
       <Message label="다음 게임" title={state.title}>
         <p className="text-[4cqh] text-white/70">{game.description}</p>
@@ -132,6 +133,9 @@ function Stage({
 
   const winner = state.revealed ? state.winner_team : null;
   if (game.mode === "team") {
+    if (game.config.engine === "relay") {
+      return <RelayBoard key={`${state.stage_id}:${state.reset_no}`} version={state.version} />;
+    }
     if (game.config.engine) {
       return (
         <TugBoard

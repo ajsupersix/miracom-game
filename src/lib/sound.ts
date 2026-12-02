@@ -21,11 +21,25 @@ export const SOUND_FILES = {
   applause: "applause.mp3", // 박수
   bonus: "bonus.mp3", // 응원 점수를 받을 때 짧은 효과음
   penalty: "penalty.mp3", // 응원 점수가 깎일 때 짧은 효과음
+  "draw-tick": "draw-tick.mp3", // 릴레이 그림 퀴즈: 그리는 동안 째깍 BGM (반복)
+  ding: "ding.mp3", // 릴레이 그림 퀴즈: 그리는 차례가 바뀔 때 "띵"
+  correct: "correct.mp3", // 릴레이 그림 퀴즈: 정답
+  wrong: "wrong.mp3", // 릴레이 그림 퀴즈: 오답·반칙
 } as const;
 
 export type SoundKey = keyof typeof SOUND_FILES;
 export type BgmKey = "bgm-lobby" | "bgm-tense";
-export type SfxKey = "beep" | "whistle" | "tick" | "fanfare" | "applause" | "bonus" | "penalty";
+export type SfxKey =
+  | "beep"
+  | "whistle"
+  | "tick"
+  | "fanfare"
+  | "applause"
+  | "bonus"
+  | "penalty"
+  | "ding"
+  | "correct"
+  | "wrong";
 
 const SOUND_DIR = "/sounds/";
 /** 스테이지가 바뀔 때 이전 BGM이 사라지는 시간(초) */
@@ -297,6 +311,7 @@ let beat: Layer | null = null;
 let beatFast = false;
 let crowd: Layer | null = null;
 let roll: Layer | null = null;
+let ticking: Layer | null = null;
 
 function drum(out: AudioNode, at: number, accent: boolean) {
   tone(out, { freq: 150, endFreq: 48, at, dur: 0.24, gain: accent ? 1 : 0.8 });
@@ -327,6 +342,27 @@ export function startBeat() {
 export function stopBeat() {
   if (beat) endLayer(beat, 0.15);
   beat = null;
+}
+
+/** 릴레이 그림 퀴즈: 그리는 동안 째깍거리는 BGM. 이미 켜져 있으면 아무것도 하지 않는다. */
+export function startTicking() {
+  if (!ready || ticking) return;
+  ticking = startLayer({
+    key: "draw-tick",
+    level: 0.5,
+    ramp: 0.1,
+    synth: (out) =>
+      scheduler((at, i) => {
+        // 똑 딱 똑 딱: 강약을 번갈아 준다.
+        tone(out, { freq: i % 2 ? 1500 : 2000, at, dur: 0.04, gain: i % 2 ? 0.2 : 0.3, attack: 0.001 });
+        return 0.5;
+      }),
+  });
+}
+
+export function stopTicking() {
+  if (ticking) endLayer(ticking, 0.2);
+  ticking = null;
 }
 
 /** 비트를 빠르게(막판) 또는 보통 속도로 */
@@ -431,6 +467,20 @@ function whistleBlast(out: AudioNode, at: number, dur: number) {
 }
 
 const SFX_SYNTH: Record<SfxKey, (out: AudioNode, at: number) => void> = {
+  // 맑은 종소리 한 번
+  ding: (out, at) => {
+    bell(out, midi(88), at, 0.3);
+    tone(out, { type: "triangle", freq: midi(76), at, dur: 0.5, gain: 0.08, attack: 0.01 });
+  },
+  // 정답: 올라가는 세 음
+  correct: (out, at) => {
+    [72, 76, 79, 84].forEach((note, i) => bell(out, midi(note + 12), at + i * 0.1, 0.22));
+  },
+  // 오답: 낮게 내려가는 "부-부"
+  wrong: (out, at) => {
+    tone(out, { type: "sawtooth", freq: midi(52), at, dur: 0.25, gain: 0.25, lowpass: 900 });
+    tone(out, { type: "sawtooth", freq: midi(47), at: at + 0.3, dur: 0.45, gain: 0.25, lowpass: 800 });
+  },
   beep: (out, at) => tone(out, { type: "square", freq: 880, at, dur: 0.18, gain: 0.2, attack: 0.003, lowpass: 3000 }),
   tick: (out, at) => {
     tone(out, { freq: 1800, at, dur: 0.05, gain: 0.35, attack: 0.001 });
@@ -502,6 +552,7 @@ export function playSfx(key: SfxKey) {
 export function silenceAll() {
   playBgm(null);
   stopBeat();
+  stopTicking();
   setCrowd(false);
   setRoll(false);
 }

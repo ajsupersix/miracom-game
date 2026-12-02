@@ -5,6 +5,7 @@ import EventInfoCard from "@/components/EventInfoCard";
 import TeamScores from "@/components/TeamScores";
 import { useTeams } from "@/components/TeamsProvider";
 import { gameModules } from "@/games/registry";
+import RelayPlay from "@/games/relay-draw/RelayPlay";
 import TugPlay from "@/games/tug-of-war/TugPlay";
 import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
@@ -77,6 +78,17 @@ function Screen({
 
   if (game.mode === "team") {
     // 앱에서 진행하는 게임은 끝난 뒤에도 같은 화면에서 결과를 보여 준다.
+    if (game.config.engine === "relay") {
+      return (
+        <RelayPlay
+          key={`${state.stage_id}:${state.reset_no}`}
+          userId={userId}
+          team={team}
+          version={state.version}
+          ended={state.phase === "ended"}
+        />
+      );
+    }
     if (game.config.engine) {
       return (
         <TugPlay

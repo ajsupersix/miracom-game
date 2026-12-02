@@ -42,6 +42,8 @@ let round: string;
 beforeEach(async () => {
   t = await createDb();
   ({ db, as } = t);
+  // 시간 계산은 15초 기준이다. 운영 설정(0013에서 20초)과 무관하게 고정한다.
+  await db.query("update games set config = jsonb_set(config, '{duration_s}', '15') where id = 'tug-of-war'");
   await t.addUser(HOST, "사회자");
   await t.addUser(A, "에이", "A");
   await t.addUser(A2, "에이둘", "A");
@@ -247,5 +249,15 @@ describe("토너먼트", () => {
     expect((await bracket()).matches[0]).toMatchObject({ team_a: "D", team_b: "C" });
     await as(HOST, "select host_reset_tug()");
     expect((await bracket()).matches).toEqual([]);
+  });
+});
+
+describe("줄다리기 기본 시간", () => {
+  it("마이그레이션 적용 후 기본 경기 시간은 20초다", async () => {
+    const fresh = await createDb();
+    const { rows } = await fresh.db.query<{ s: number }>(
+      "select (config ->> 'duration_s')::int as s from games where id = 'tug-of-war'",
+    );
+    expect(rows[0].s).toBe(20);
   });
 });

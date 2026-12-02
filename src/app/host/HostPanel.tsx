@@ -15,6 +15,7 @@ import type { EventInfo } from "@/lib/event-info";
 import type { EventState, Game, WinMetric } from "@/lib/types";
 import BonusPanel from "./BonusPanel";
 import EventInfoPanel from "./EventInfoPanel";
+import RelayPanel from "./RelayPanel";
 import Roster from "./Roster";
 import ScoringSettings from "./ScoringSettings";
 import SoundPanel from "./SoundPanel";
@@ -40,6 +41,15 @@ const ERRORS: Record<string, string> = {
   NO_STAGE: "더 이동할 스테이지가 없습니다.",
   NO_WINNER: "승리 팀이 없습니다. 게임을 다시 시작하거나 승리 팀을 선택해 주세요.",
   STILL_SUBMITTING: "제출 중인 기록이 있습니다. 15초 뒤에 다시 눌러 주세요.",
+  STAGE_NOT_LIVE: "릴레이 그림 퀴즈를 먼저 '게임 시작'해 주세요.",
+  ROUND_ACTIVE: "진행 중인 라운드가 있습니다. 판정하거나 건너뛰기를 눌러 주세요.",
+  TEAM_FINISHED: "이 팀은 정해진 라운드를 모두 마쳤습니다.",
+  NOT_ENOUGH_PLAYERS: "접속 중인 팀원이 2명 이상이어야 합니다. (정답자 1명 + 그리는 사람 1명 이상)",
+  NO_WORD: "뽑을 수 있는 단어가 없습니다. 단어를 더 등록해 주세요.",
+  INVALID_ACTION: "지금은 할 수 없는 동작입니다. 화면을 확인해 주세요.",
+  INVALID_WORDS: "단어를 확인해 주세요. (1~20자, 난이도 선택)",
+  WORD_IN_USE: "이미 사용한 단어는 지울 수 없습니다.",
+  INVALID_SETTINGS: "설정 값 범위를 확인해 주세요. (시간 3~60초, 라운드 1~10, 점수 0~1000)",
 };
 
 const PHASE = { ready: "준비", live: "진행 중", ended: "종료" };
@@ -184,17 +194,17 @@ export default function HostPanel({
           disabled={busy || state.kind !== "game" || live}
           onClick={startGame}
         >
-          {game?.config.engine ? "경기 시작" : "게임 시작"}
+          {game?.config.engine === "tug" ? "경기 시작" : "게임 시작"}
         </button>
         <button className={`${button} bg-red-600`} disabled={busy || !live} onClick={() => act("end")}>
-          {game?.config.engine ? "경기 중단" : "게임 종료"}
+          {game?.config.engine === "tug" ? "경기 중단" : "게임 종료"}
         </button>
         <button
           className={`${button} col-span-2 bg-gold text-ink`}
           disabled={busy || !ended || state.revealed}
           onClick={() => act("reveal")}
         >
-          {game?.config.engine ? "결과 공개 (토너먼트 종료 시 자동)" : "결과 공개"}
+          {game?.config.engine === "tug" ? "결과 공개 (토너먼트 종료 시 자동)" : "결과 공개"}
         </button>
         <button className={`${button} bg-white/10`} disabled={busy || live || index <= 0} onClick={() => act("prev")}>
           ◀ 이전 스테이지
@@ -214,7 +224,11 @@ export default function HostPanel({
         </p>
       )}
 
-      {game?.config.engine && (
+      {game?.config.engine === "relay" && (
+        <RelayPanel stageVersion={state.version} live={live} ended={ended} busy={busy} run={run} />
+      )}
+
+      {game?.config.engine === "tug" && (
         <>
           <TugBracketPanel version={state.version} live={live} busy={busy} run={run} />
           <Tug game={game} state={state} busy={busy} run={run} />

@@ -16,7 +16,7 @@ export type Game = {
 export type GameConfig = {
   blind_after_ms?: number;
   /** 팀전을 앱에서 진행하는 방식 */
-  engine?: "tug";
+  engine?: "tug" | "relay";
   win_metric?: WinMetric;
 };
 
@@ -164,3 +164,66 @@ export type TeamUser = {
   /** 호스트·관리자 계정은 참가자 배정 대상이 아니다. */
   is_admin: boolean;
 };
+
+// ── 릴레이 그림 퀴즈 ─────────────────────────────────────────
+
+/** 그림 한 획. 좌표는 캔버스 크기 대비 0~1 비율이라 기기와 무관하게 같은 그림이 된다. */
+export type RelayStroke = { id: string; pts: [number, number][] };
+
+export type RelayRole = "guesser" | "drawer" | "other";
+export type RelayResult = "correct" | "wrong" | "foul" | "skipped";
+
+export type RelayTurn = {
+  seq: number;
+  user_id: string | null;
+  name: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  status: "planned" | "skipped";
+};
+
+/** rr_state() 결과. 제시어(word)는 그리는 팀원에게만(진행 중), 판정 후에는 모두에게 온다. */
+export type RelayState = {
+  round_id: string;
+  version: number;
+  team: Team;
+  round_no: number;
+  rounds_per_team: number;
+  status: "ready" | "running" | "done";
+  role: RelayRole;
+  word: string | null;
+  draw_s: number;
+  answer_s: number;
+  starts_at: string | null;
+  answer_starts_at: string | null;
+  answer_ends_at: string | null;
+  /** 룰렛 연출이 끝나 정답자·순서를 공개하는 시각. 그 전에는 서버가 정답자와 순서를 숨긴다. */
+  announce_at: string | null;
+  /** 룰렛에 돌릴 참가자 이름. 누가 정답자인지는 알 수 없다. */
+  candidates: string[];
+  result: RelayResult | null;
+  points: number;
+  guesser: { id: string; name: string | null } | null;
+  turns: RelayTurn[];
+};
+
+export type RelayTeamSummary = { team: Team; done: number; correct: number; points: number };
+
+export type RelaySummary = {
+  rounds_per_team: number;
+  points: number;
+  teams: RelayTeamSummary[];
+  rounds: {
+    id: string;
+    team: Team;
+    round_no: number;
+    result: RelayResult;
+    points: number;
+    word: string;
+    guesser: string | null;
+    drawers: string[];
+  }[];
+};
+
+/** 차례별로 저장된 선 */
+export type RelayDrawing = { seq: number; user_id: string | null; strokes: RelayStroke[] };

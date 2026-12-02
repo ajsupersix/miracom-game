@@ -4,6 +4,7 @@ import { motion, MotionConfig } from "motion/react";
 import { useState } from "react";
 import GameTabs, { type Tab } from "@/components/GameTabs";
 import TeamBadge from "@/components/TeamBadge";
+import RelayResults from "@/components/RelayResults";
 import TeamSummary from "@/components/TeamSummary";
 import TugResults from "@/components/TugResults";
 import { formatsFor, rankLabel } from "@/games/ranking";
@@ -66,6 +67,7 @@ function GamePanel({ game, status, version, userId }: { game: Game; status: Game
       </section>
     );
   }
+  if (game.config.engine === "relay") return <RelayResults live={status === "live"} version={version} />;
   if (game.config.engine === "tug") return <TugPanel game={game} live={status === "live"} version={version} userId={userId} />;
   if (game.mode === "individual") return <Ranking game={game} userId={userId} live={status === "live"} version={version} />;
   return <p className="py-10 text-center text-white/60">현장에서 진행하는 팀 게임입니다. 점수는 팀 종합에서 확인하세요.</p>;

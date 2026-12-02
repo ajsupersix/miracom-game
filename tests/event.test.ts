@@ -51,8 +51,10 @@ describe("스테이지 진행", () => {
     expect(await state()).toMatchObject({ phase: "ended", revealed: true });
     await act("next");
     await act("next");
+    await act("next");
     expect((await state()).stage_id).toBe("final");
     await expect(act("next")).rejects.toThrow("NO_STAGE");
+    await act("prev");
     await act("prev");
     await act("prev");
     // 돌아간 스테이지는 종료·공개 상태를 유지한다.

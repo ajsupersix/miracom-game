@@ -29,6 +29,8 @@ const score = (uid: string, name: string, cs: number, minute: number) =>
 beforeEach(async () => {
   t = await createDb();
   ({ db, as } = t);
+  // 시간 계산은 15초 기준이다. 운영 설정(0013에서 20초)과 무관하게 고정한다.
+  await db.query("update games set config = jsonb_set(config, '{duration_s}', '15') where id = 'tug-of-war'");
   await t.addUser(HOST, "사회자");
   await t.addUser(A, "에이", "A");
   await t.addUser(A2, "에이둘", "A");
@@ -42,6 +44,7 @@ describe("순위 기준 설정", () => {
     expect(rows).toEqual([
       { id: "stopwatch-777", mode: "individual", rank_by: "closest_to_target" },
       { id: "tug-of-war", mode: "team", rank_by: "most_taps" },
+      { id: "relay-draw", mode: "team", rank_by: "closest_to_target" }, // 라운드 점수제라 순위 기준은 쓰지 않는다
     ]);
     await expect(db.query("update games set rank_by = '엉뚱한 값'")).rejects.toThrow();
   });

@@ -26,7 +26,8 @@ const CLOSE_OFF = 0.13;
 function bgmFor(state: EventState, game?: Game): BgmKey | null {
   if (state.kind === "final") return null;
   if (state.kind === "lobby" || !game || state.phase === "ready") return "bgm-lobby";
-  if (game.config.engine) return null; // 줄다리기는 비트가 대신한다.
+  if (game.config.engine === "tug") return null; // 줄다리기는 비트가 대신한다.
+  if (game.config.engine === "relay") return state.phase === "live" ? null : state.revealed ? "bgm-lobby" : null; // 진행 중에는 RelayBoard가 맡는다.
   if (state.phase === "live") return "bgm-tense";
   return state.revealed ? "bgm-lobby" : null;
 }
@@ -36,7 +37,7 @@ export function useStageSound(state: EventState, game?: Game) {
   const bgm = bgmFor(state, game);
   useEffect(() => playBgm(bgm), [bgm]);
 
-  const tug = Boolean(game?.config.engine);
+  const tug = game?.config.engine === "tug";
   const stage = `${state.stage_id}:${state.reset_no}`;
   const isFinal = state.kind === "final";
 
