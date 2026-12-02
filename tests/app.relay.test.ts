@@ -24,6 +24,8 @@ const round = (patch: Partial<RelayState> = {}): RelayState => ({
   status: "running",
   role: "drawer",
   word: null,
+  hint: null,
+  hint_level: 0,
   draw_s: 10,
   answer_s: 10,
   starts_at: at(0),

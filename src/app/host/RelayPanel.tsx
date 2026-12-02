@@ -87,6 +87,7 @@ export default function RelayPanel({
 
   const active = !!round && round.status !== "done";
   const rounds = overview?.settings.rounds_per_team ?? 0;
+  const points = overview?.settings.points ?? 25;
   const announced = !!round?.announce_at && serverNow >= Date.parse(round.announce_at);
 
   async function prepare(team: string) {
@@ -209,6 +210,25 @@ export default function RelayPanel({
                 {step?.step === "answering" && `정답 답변 ${Math.max(Math.ceil(step.leftMs / 1000), 0)}초`}
                 {step?.step === "judging" && "판정해 주세요"}
               </p>
+              <div className="grid grid-cols-2 gap-2" aria-label="힌트 공개">
+                <button
+                  disabled={busy || round.hint_level >= 1}
+                  className={`${btn} border border-gold/60 text-gold`}
+                  onClick={() => act("host_rr_hint", { p_round_id: round.round_id, p_level: 1 })}
+                >
+                  {round.hint_level >= 1 ? "✓ 1단계 공개됨" : "💡 1단계 · 글자 수"}
+                </button>
+                <button
+                  disabled={busy || round.hint_level !== 1}
+                  className={`${btn} border border-gold/60 text-gold`}
+                  onClick={() => {
+                    if (window.confirm(`첫 글자까지 공개합니다. 맞혀도 정답 점수는 절반(${Math.floor(points / 2)}점)입니다. 계속할까요?`))
+                      void act("host_rr_hint", { p_round_id: round.round_id, p_level: 2 });
+                  }}
+                >
+                  {round.hint_level >= 2 ? "✓ 2단계 공개됨" : `💡 2단계 · 첫 글자 (-${points - Math.floor(points / 2)})`}
+                </button>
+              </div>
               <button
                 disabled={busy || step?.step !== "drawing"}
                 className={`${btn} w-full bg-white/10`}
@@ -218,7 +238,7 @@ export default function RelayPanel({
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button disabled={busy} className={`${btn} bg-emerald-500 text-ink`} onClick={() => judge("correct")}>
-                  정답 (+{overview?.settings.points ?? 25})
+                  정답 (+{round.hint_level >= 2 ? Math.floor(points / 2) : points})
                 </button>
                 <button disabled={busy} className={`${btn} bg-red-600`} onClick={() => judge("wrong")}>
                   오답
@@ -363,11 +383,12 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
 
   async function add(event: React.FormEvent) {
     event.preventDefault();
-    const list = text.split(/\r?\n|,/).map((w) => w.trim()).filter(Boolean);
+    // 한 줄에 하나씩. 속담에는 쉼표가 들어 있을 수 있으므로 줄바꿈으로만 나누고, 띄어쓰기는 그대로 둔다.
+    const list = text.split(/\r?\n/).map((w) => w.trim()).filter(Boolean);
     if (list.length === 0) return;
     const { data, error } = await createClient().rpc("host_rr_add_words", { p_words: list, p_difficulty: difficulty });
     if (error) {
-      setNote("등록하지 못했습니다. 단어는 1~20자, 한 번에 500개까지입니다.");
+      setNote("등록하지 못했습니다. 제시어는 1~40자, 한 번에 500줄까지입니다.");
       return;
     }
     setNote(`${data}개를 등록했습니다.${Number(data) < list.length ? ` (중복·잘못된 ${list.length - Number(data)}개 제외)` : ""}`);
@@ -391,7 +412,7 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={4}
-              placeholder={"한 줄에 하나씩 붙여넣기 (쉼표도 가능)\n예) 사과\n기린"}
+              placeholder={"한 줄에 하나씩 붙여넣기 (띄어쓰기 그대로 저장)\n예) 고래 싸움에 새우 등 터진다\n소 잃고 외양간 고친다"}
               className="w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2 outline-none focus:border-gold"
             />
             <div className="flex gap-2">

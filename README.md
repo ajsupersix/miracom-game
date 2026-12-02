@@ -5,7 +5,7 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따�
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0015`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0016`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
 
@@ -276,3 +276,15 @@ update stages set sort_order = 32 where id = 'stopwatch-777';
 
 ### 팀 색 조정 (`0015_team_colors.sql`)
 어두운 배경에서 더 잘 보이도록 기본 팀 색을 바꿉니다(코랄 `#ff6b6b`, 에메랄드 `#34c98b`, 스카이 `#38bdf8`, 라벤더 `#b794f6`). 3팀 파랑이 브랜드 색과 비슷해 버튼과 헷갈리던 문제를 줄입니다. 기본 색 그대로인 팀만 바꾸므로, 직접 바꾼 색은 유지됩니다.
+
+### 속담 제시어와 단계별 힌트 (`0016_relay_hints.sql`)
+- 제시어 길이 제한을 40자로 늘리고(속담용), 일괄 등록은 **한 줄에 하나씩, 띄어쓰기 그대로** 저장합니다. (쉼표로는 나누지 않습니다.)
+- 호스트가 진행 중인 라운드에서 힌트를 한 단계씩 공개합니다. **1단계**: 띄어쓰기 기준 글자 수(`○○ ○○○ ○○ ○ ○○○`), **2단계**: 각 덩어리의 첫 글자(`고○ 싸○○ 새○ 등 터○○`). 2단계를 쓰고 맞히면 정답 점수는 절반(내림, 25점이면 12점)입니다. 대시보드와 정답자 휴대폰에 나타납니다. 서버는 제시어 전체를 내려주지 않고 글자 수와 첫 글자만 줍니다.
+- 속담 32개 넣기(0016 실행 후, 여러 번 실행해도 안전):
+
+```powershell
+$env:SUPABASE_SERVICE_ROLE_KEY="sb_secret_..."; npm run seed:proverbs
+npm run seed:proverbs -- --check      # 파일만 검사 (키 필요 없음)
+npm run seed:proverbs -- --dry-run    # 무엇이 추가될지만 보기
+```
+서비스 키는 환경 변수로만 받고 파일에 저장하지 않습니다. `data/proverbs.json`의 `difficulty`는 `easy`/`normal`이며 테이블 값과 같습니다.

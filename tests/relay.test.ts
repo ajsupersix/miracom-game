@@ -401,3 +401,103 @@ describe("리더보드 요약", () => {
     expect(rows[0].s.teams[0].correct).toBe(1);
   });
 });
+
+describe("속담 제시어와 단계별 힌트", () => {
+  const PROVERB = "고래 싸움에 새우 등 터진다";
+  type Hint = { level: number; words: { len: number; first: string | null }[] } | null;
+  const hint = async (uid: string) =>
+    (await as<{ h: Hint; l: number }>(uid, "select (rr_state()->'hint') as h, (rr_state()->>'hint_level')::int as l"))[0];
+  const setHint = (round: string, level: number) => as(HOST, "select host_rr_hint($1, $2)", [round, level]);
+
+  /** 쉬움 단어를 속담 하나로 만든다. */
+  async function proverbRound() {
+    await db.exec(`delete from rr_words where difficulty = 'easy'; insert into rr_words (word, difficulty) values ('${PROVERB}', 'easy')`);
+    const round = await prepare();
+    await start(round);
+    return round;
+  }
+
+  it("20자를 넘는 속담도 등록되고, 띄어쓰기는 그대로(연속 공백만 하나로) 저장된다", async () => {
+    const long = "가는  말이 고와야 오는 말이 곱다 한다 하더라";
+    const added = await as<{ n: number }>(HOST, "select host_rr_add_words($1, 'normal') as n", [[long, "x".repeat(41)]]);
+    expect(added[0].n).toBe(1);
+    const rows = await db.query<{ word: string }>("select word from rr_words where word like '가는%'");
+    expect(rows.rows[0].word).toBe("가는 말이 고와야 오는 말이 곱다 한다 하더라");
+    expect(rows.rows[0].word.length).toBeGreaterThan(20);
+  });
+
+  it("호스트가 올리기 전에는 힌트가 없고, 1단계는 덩어리별 글자 수만, 2단계는 첫 글자까지 보인다", async () => {
+    const round = await proverbRound();
+    expect(await hint(HOST)).toEqual({ h: null, l: 0 });
+    await setHint(round, 1);
+    // "고래 싸움에 새우 등 터진다" → 2, 3, 2, 1, 3
+    const shape = PROVERB.split(" ").map((w) => w.length);
+    expect(shape).toEqual([2, 3, 2, 1, 3]);
+    for (const uid of [HOST, B, A, A2]) {
+      const h = await hint(uid);
+      expect(h.l).toBe(1);
+      expect(h.h).toEqual({ level: 1, words: shape.map((len) => ({ len, first: null })) });
+    }
+    await setHint(round, 2);
+    expect((await hint(B)).h).toEqual({
+      level: 2,
+      words: PROVERB.split(" ").map((w) => ({ len: w.length, first: w[0] })),
+    });
+  });
+
+  it("힌트에는 제시어 전체가 들어 있지 않다 (정답자·다른 팀·관리자)", async () => {
+    const round = await proverbRound();
+    await setHint(round, 1);
+    await setHint(round, 2);
+    const s = (await state(HOST))!;
+    const guesser = s.guesser!.id;
+    for (const uid of [guesser, B, HOST]) {
+      const json = JSON.stringify((await as<{ s: unknown }>(uid, "select rr_state() as s"))[0].s);
+      expect(json).not.toContain(PROVERB);
+      expect(json).not.toContain("싸움에");
+    }
+  });
+
+  it("한 단계씩만 올릴 수 있고, 같은 단계를 다시 눌러도 안전하며, 호스트만 쓸 수 있다", async () => {
+    const round = await proverbRound();
+    await expect(setHint(round, 2)).rejects.toThrow("INVALID_ACTION"); // 1단계를 건너뜀
+    await expect(setHint(round, 3)).rejects.toThrow("INVALID_ACTION");
+    await setHint(round, 1);
+    await setHint(round, 1); // 더블 클릭
+    expect((await hint(HOST)).l).toBe(1);
+    await expect(as(A, "select host_rr_hint($1, 1)", [round])).rejects.toThrow("NOT_ADMIN");
+  });
+
+  it("진행 중인 라운드에서만 쓸 수 있고, 판정 후에는 힌트 대신 제시어가 공개된다", async () => {
+    const ready = await prepare();
+    await expect(setHint(ready, 1)).rejects.toThrow("INVALID_ACTION");
+    await start(ready);
+    await setHint(ready, 1);
+    await judge(ready, "wrong");
+    await expect(setHint(ready, 2)).rejects.toThrow("INVALID_ACTION");
+    expect((await hint(B)).h).toBeNull();
+  });
+
+  it("점수: 힌트 없음·1단계는 전부, 2단계는 절반(내림)", async () => {
+    await as(HOST, "select host_rr_set_settings(10, 10, 3, 25, $1)", [["easy", "easy", "easy"]]);
+    const expected = [25, 25, 12];
+    for (const [i, points] of expected.entries()) {
+      const round = await prepare();
+      await start(round);
+      if (i >= 1) await setHint(round, 1);
+      if (i >= 2) await setHint(round, 2);
+      await judge(round, "correct");
+      expect(await state(HOST)).toMatchObject({ result: "correct", points });
+    }
+    expect((await overview()).teams.find((x) => x.team === "A")).toMatchObject({ points: 62 });
+  });
+
+  it("2단계 힌트를 써도 오답은 0점", async () => {
+    const round = await prepare();
+    await start(round);
+    await setHint(round, 1);
+    await setHint(round, 2);
+    await judge(round, "wrong");
+    expect(await state(HOST)).toMatchObject({ result: "wrong", points: 0 });
+  });
+});

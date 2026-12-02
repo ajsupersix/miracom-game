@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import ProverbHint from "@/components/ProverbHint";
 import { useTeams } from "@/components/TeamsProvider";
 import DrawCanvas from "@/games/relay-draw/DrawCanvas";
 import { useRelay, useRelayDrawing } from "@/hooks/useRelay";
@@ -33,6 +34,19 @@ export default function RelayBoard({ version }: { version: number }) {
       <div className="flex min-w-0 flex-1 justify-center">
         <div className="w-[min(100%,84cqh)]">
           <DrawCanvas strokes={strokes} label="릴레이 그림" />
+          {step.step !== "done" && round.hint && (
+            <motion.div
+              key={round.hint.level}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="mt-[1.6cqh]"
+            >
+              <p className="mb-[0.4cqh] text-center text-[2.6cqh] text-white/70">
+                힌트 {round.hint.level === 1 ? "· 글자 수" : "· 첫 글자 (정답 점수 절반)"}
+              </p>
+              <ProverbHint hint={round.hint} big />
+            </motion.div>
+          )}
           <AnimatePresence>
             {step.step === "done" && <Reveal round={round} />}
           </AnimatePresence>

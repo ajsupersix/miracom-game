@@ -183,6 +183,9 @@ export type RelayTurn = {
 };
 
 /** rr_state() 결과. 제시어(word)는 그리는 팀원에게만(진행 중), 판정 후에는 모두에게 온다. */
+/** 속담 힌트. level 1: 덩어리별 글자 수, level 2: 각 덩어리의 첫 글자까지. 제시어 전체는 포함하지 않는다. */
+export type RelayHint = { level: 1 | 2; words: { len: number; first: string | null }[] };
+
 export type RelayState = {
   round_id: string;
   version: number;
@@ -192,6 +195,10 @@ export type RelayState = {
   status: "ready" | "running" | "done";
   role: RelayRole;
   word: string | null;
+  /** 호스트가 공개한 힌트. 아직 없으면 null */
+  hint: RelayHint | null;
+  /** 0=없음, 1=글자 수, 2=첫 글자 (정답 점수 절반) */
+  hint_level: number;
   draw_s: number;
   answer_s: number;
   starts_at: string | null;

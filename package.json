@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "bots": "node --env-file=.env.local scripts/tug-bots.mjs",
-    "relay-bots": "node --env-file=.env.local scripts/relay-bots.mjs"
+    "relay-bots": "node --env-file=.env.local scripts/relay-bots.mjs",
+    "seed:proverbs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/seed-proverbs.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

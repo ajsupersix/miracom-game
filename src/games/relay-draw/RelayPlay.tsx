@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import ProverbHint from "@/components/ProverbHint";
 import { useTeams } from "@/components/TeamsProvider";
 import { useRelay, useRelayDrawing } from "@/hooks/useRelay";
 import { RESULT_LABEL, turnsBefore, type RelayStep } from "@/lib/relay";
@@ -89,6 +90,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
       >
         {head}
         {timer}
+        {round.hint && <ProverbHint hint={round.hint} />}
         <p className="text-white/70">그림을 보고 제시어를 맞혀 보세요. 제시어는 이 화면에 나오지 않아요.</p>
       </Screen>
     );
@@ -117,6 +119,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
         </p>
       )}
       <p className={`text-xl font-bold ${myTurn ? "text-gold" : "text-white"}`}>{status}</p>
+      {round.role !== "drawer" && round.hint && <ProverbHint hint={round.hint} />}
       {timer}
       <DrawCanvas
         strokes={strokes}
