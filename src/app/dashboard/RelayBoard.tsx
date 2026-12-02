@@ -8,9 +8,9 @@ import DrawCanvas from "@/games/relay-draw/DrawCanvas";
 import { useRelay, useRelayDrawing } from "@/hooks/useRelay";
 import { useRelaySummary } from "@/hooks/useRelaySummary";
 import { celebrate } from "@/lib/celebrate";
-import { RESULT_LABEL, type RelayStep } from "@/lib/relay";
+import { CANVAS_RATIO, RESULT_LABEL, type RelayStep } from "@/lib/relay";
 import { playBgm, playSfx, startTicking, stopTicking } from "@/lib/sound";
-import type { RelayState } from "@/lib/types";
+import type { RelayState, RelayStroke } from "@/lib/types";
 
 /**
  * 릴레이 그림 퀴즈 대형 화면.
@@ -28,31 +28,150 @@ export default function RelayBoard({ version }: { version: number }) {
   if (!round) return <Standings summary={summary} />;
   if (step.step === "ready") return <Announce round={round} serverNow={serverNow} />;
   if (step.step === "countdown") return <Countdown round={round} seconds={step.secondsLeft} />;
+  return <RelayStage round={round} step={step} strokes={strokes} />;
+}
+
+/**
+ * 그리는 중 → 답변 → 판정 → 정답 공개 화면. 무대(16:9)를 세 구역으로 나누고 크기를 고정한다.
+ *   위: 팀·그리는 사람 / 가운데: 순서 · 캔버스(4:3) · 타이머 / 아래: 힌트와 정답 자리
+ * 단계가 바뀌어도 구역의 높이와 캔버스 위치·크기는 변하지 않는다. 바뀌는 것은 구역 안의 내용뿐이다.
+ * (정답 영역을 필요할 때 덧붙이면 세로 가운데 정렬 때문에 캔버스가 위로 밀려 올라가 화면이 깨졌다.)
+ */
+export function RelayStage({ round, step, strokes }: { round: RelayState; step: RelayStep; strokes: RelayStroke[] }) {
+  const team = useTeams()[round.team];
+  const drawing = step.step === "drawing" ? step : null;
+  const timed = step.step === "drawing" || step.step === "answering" ? step : null;
+  const seconds = timed ? Math.max(Math.ceil(timed.leftMs / 1000), 0) : null;
+  const ratio = timed ? Math.min(Math.max(timed.leftMs / timed.durationMs, 0), 1) : 0;
+  const done = step.step === "done";
+  const good = done && round.result === "correct";
 
   return (
-    <div className="flex min-h-0 flex-1 items-center gap-[2.5cqh]" aria-live="polite">
-      <div className="flex min-w-0 flex-1 justify-center">
-        <div className="w-[min(100%,84cqh)]">
-          <DrawCanvas strokes={strokes} label="릴레이 그림" />
-          {step.step !== "done" && round.hint && (
-            <motion.div
-              key={round.hint.level}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="mt-[1.6cqh]"
-            >
-              <p className="mb-[0.4cqh] text-center text-[2.6cqh] text-white/70">
-                힌트 {round.hint.level === 1 ? "· 글자 수" : "· 첫 글자 (정답 점수 절반)"}
-              </p>
-              <ProverbHint hint={round.hint} big />
-            </motion.div>
+    <div
+      className="grid min-h-0 flex-1 grid-rows-[10cqh_minmax(0,1fr)_17.5cqh] gap-[1.2cqh] overflow-hidden"
+      aria-live="polite"
+    >
+      {/* 위: 팀, 지금 그리는 사람 */}
+      <header className="flex items-center gap-[2cqh]">
+        <p className={`w-[40cqh] shrink-0 truncate text-[3.8cqh] font-bold ${team.text}`}>
+          {team.name} · {round.round_no}/{round.rounds_per_team}라운드
+        </p>
+        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-[1.6cqh] whitespace-nowrap">
+          {drawing && (
+            <>
+              <span className="text-[3cqh] text-white/70">
+                그리는 중 {drawing.turn.seq}/{drawing.total}
+              </span>
+              <span className="truncate text-[6.5cqh] font-bold leading-tight gold-text">{drawing.turn.name ?? "참가자"}</span>
+            </>
           )}
-          <AnimatePresence>
-            {step.step === "done" && <Reveal round={round} />}
-          </AnimatePresence>
+          {step.step === "answering" && <span className="text-[6cqh] font-bold gold-text">정답을 말해 주세요!</span>}
+          {step.step === "judging" && <span className="text-[5.4cqh] font-bold text-white/80">판정 중…</span>}
+          {done && (
+            <span className={`text-[6.5cqh] font-bold ${good ? "gold-text" : "text-red-300"}`}>
+              {round.result ? RESULT_LABEL[round.result] : ""}
+            </span>
+          )}
+        </div>
+        <div className="w-[40cqh] shrink-0" aria-hidden />
+      </header>
+
+      {/* 가운데: 순서 · 캔버스 · 타이머. 양옆 칸의 너비가 고정이라 캔버스 위치가 변하지 않는다. */}
+      <div className="flex min-h-0 gap-[2cqh]">
+        <ol className="flex w-[27cqh] shrink-0 flex-col justify-center gap-[0.8cqh] text-left">
+          {round.turns.map((t) => {
+            const now = drawing?.turn.seq === t.seq;
+            return (
+              <li
+                key={t.seq}
+                className={`truncate rounded-[1.4cqh] px-[1.6cqh] py-[0.7cqh] text-[3cqh] ${
+                  now ? "bg-gold font-bold text-ink" : t.status === "skipped" ? "bg-white/5 text-white/30 line-through" : "bg-white/10"
+                }`}
+              >
+                <span className="mr-[1cqh] opacity-70">{t.seq}</span>
+                {t.name ?? "참가자"}
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* 이 칸의 크기(cqw·cqh)를 기준으로 4:3 캔버스를 가운데에 맞춘다. */}
+        <div className="@container-size min-w-0 flex-1">
+          <div className="grid size-full place-items-center">
+            <DrawCanvas
+              strokes={strokes}
+              label="릴레이 그림"
+              width={`min(100cqw, ${(100 * CANVAS_RATIO).toFixed(2)}cqh)`}
+              className={good ? "shadow-[0_0_48px_rgba(229,192,123,0.55)]" : ""}
+            />
+          </div>
+        </div>
+
+        <div role="timer" aria-label={seconds === null ? undefined : `남은 시간 ${seconds}초`} className="flex w-[27cqh] shrink-0 flex-col items-center justify-center text-center">
+          {seconds !== null && (
+            <>
+              <p className={`text-[16cqh] font-bold leading-none tabular-nums ${ratio < 0.3 ? "text-red-300" : ""}`}>{seconds}</p>
+              <div className="mt-[1cqh] h-[1.6cqh] w-full overflow-hidden rounded-full bg-white/15">
+                <div className={`h-full rounded-full ${ratio < 0.3 ? "bg-red-400" : "bg-gold"}`} style={{ width: `${ratio * 100}%` }} />
+              </div>
+            </>
+          )}
         </div>
       </div>
-      <Side round={round} step={step} />
+
+      <AnswerBar round={round} step={step} />
+    </div>
+  );
+}
+
+/** 제시어 글자 수에 맞춘 글자 크기. 속담은 길어서 두 줄까지 쓴다. */
+const answerSize = (length: number) =>
+  length <= 6 ? "text-[11cqh]" : length <= 10 ? "text-[8.5cqh]" : length <= 14 ? "text-[6.6cqh]" : "text-[5.4cqh]";
+
+/**
+ * 아래 구역. 높이가 항상 같고, 진행 중에는 "그리는 중…" 또는 힌트, 판정이 나면 정답과 점수가 같은 자리에 나온다.
+ * 왼쪽(이름표)·오른쪽(점수) 칸도 너비가 고정이라 내용이 바뀌어도 가운데 글자가 밀리지 않는다.
+ */
+function AnswerBar({ round, step }: { round: RelayState; step: RelayStep }) {
+  const done = step.step === "done";
+  const good = done && round.result === "correct";
+  const hint = !done ? round.hint : null;
+  const label = done ? "정답" : hint ? (hint.level === 1 ? "힌트 · 글자 수" : "힌트 · 첫 글자") : "그림 퀴즈";
+  const progress =
+    step.step === "answering" ? "정답을 말해 주세요!" : step.step === "judging" ? "판정을 기다리는 중…" : "그리는 중…";
+
+  return (
+    <div className="surface flex items-center gap-[2cqh] overflow-hidden rounded-[2.2cqh] border border-white/15 px-[2.4cqh]">
+      <p className="w-[17cqh] shrink-0 text-[3cqh] text-white/70">{label}</p>
+      <motion.div
+        key={done ? "done" : (hint?.level ?? 0)}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4 }}
+        className="flex min-w-0 flex-1 items-center justify-center text-center"
+      >
+        {done ? (
+          <p
+            className={`line-clamp-2 font-bold leading-tight wrap-anywhere ${answerSize([...(round.word ?? "")].length)} ${
+              good ? "gold-text" : "text-white"
+            }`}
+          >
+            {round.word}
+          </p>
+        ) : hint ? (
+          <ProverbHint hint={hint} big />
+        ) : (
+          <p className="text-[6cqh] font-bold text-white/80">{progress}</p>
+        )}
+      </motion.div>
+      <p className="w-[22cqh] shrink-0 text-right">
+        {done && good && <span className="block text-[6.4cqh] font-bold leading-tight text-gold">+{round.points}점!</span>}
+        {done && round.result === "foul" && <span className="block text-[3.4cqh] text-red-300">반칙 · 0점</span>}
+        {done && !good && round.result !== "foul" && <span className="block text-[4cqh] text-white/65">0점</span>}
+        {round.hint_level >= 2 && (
+          <span className="block text-[2.6cqh] text-white/65">{done ? "힌트 사용 · 절반" : "정답 시 점수 절반"}</span>
+        )}
+      </p>
     </div>
   );
 }
@@ -195,95 +314,6 @@ function Countdown({ round, seconds }: { round: RelayState; seconds: number }) {
         </motion.p>
       </AnimatePresence>
     </div>
-  );
-}
-
-/** 오른쪽 패널: 지금 그리는 사람, 순서, 남은 시간 */
-function Side({ round, step }: { round: RelayState; step: RelayStep }) {
-  const team = useTeams()[round.team];
-  const drawing = step.step === "drawing" ? step : null;
-  const seconds = step.step === "drawing" || step.step === "answering" ? Math.max(Math.ceil(step.leftMs / 1000), 0) : null;
-  const ratio =
-    step.step === "drawing" || step.step === "answering" ? Math.min(Math.max(step.leftMs / step.durationMs, 0), 1) : 0;
-  return (
-    <aside className="flex w-[36cqh] shrink-0 flex-col gap-[2cqh] text-center">
-      <p className={`text-[4cqh] font-bold ${team.text}`}>
-        {team.name} · {round.round_no}/{round.rounds_per_team}라운드
-      </p>
-
-      {drawing && (
-        <div>
-          <p className="text-[3cqh] text-white/70">
-            그리는 중 {drawing.turn.seq}/{drawing.total}
-          </p>
-          <p className="text-[6.5cqh] font-bold leading-tight gold-text wrap-anywhere">{drawing.turn.name ?? "참가자"}</p>
-        </div>
-      )}
-      {step.step === "answering" && (
-        <p className="text-[6cqh] font-bold leading-tight gold-text">
-          정답을 말해
-          <br />
-          주세요!
-        </p>
-      )}
-      {step.step === "judging" && <p className="text-[5cqh] font-bold text-white/80">판정 중…</p>}
-      {step.step === "done" && (
-        <p className={`text-[8cqh] font-bold ${round.result === "correct" ? "text-gold" : "text-red-300"}`}>
-          {round.result ? RESULT_LABEL[round.result] : ""}
-        </p>
-      )}
-
-      {seconds !== null && (
-        <div role="timer" aria-label={`남은 시간 ${seconds}초`}>
-          <p className={`text-[16cqh] font-bold leading-none tabular-nums ${ratio < 0.3 ? "text-red-300" : ""}`}>
-            {seconds}
-          </p>
-          <div className="mt-[1cqh] h-[1.6cqh] overflow-hidden rounded-full bg-white/15">
-            <div
-              className={`h-full rounded-full ${ratio < 0.3 ? "bg-red-400" : "bg-gold"}`}
-              style={{ width: `${ratio * 100}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      <ol className="flex flex-col gap-[0.8cqh] text-left">
-        {round.turns.map((t) => {
-          const now = drawing?.turn.seq === t.seq;
-          return (
-            <li
-              key={t.seq}
-              className={`truncate rounded-[1.4cqh] px-[1.6cqh] py-[0.7cqh] text-[3cqh] ${
-                now ? "bg-gold font-bold text-ink" : t.status === "skipped" ? "bg-white/5 text-white/30 line-through" : "bg-white/10"
-              }`}
-            >
-              <span className="mr-[1cqh] opacity-70">{t.seq}</span>
-              {t.name ?? "참가자"}
-            </li>
-          );
-        })}
-      </ol>
-    </aside>
-  );
-}
-
-/** 판정 후 정답 공개 */
-function Reveal({ round }: { round: RelayState }) {
-  const good = round.result === "correct";
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: "2cqh" }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="mt-[1.6cqh] text-center"
-    >
-      <p className="text-[3.4cqh] text-white/70">정답</p>
-      <p className={`text-[12cqh] font-bold leading-tight wrap-anywhere ${good ? "gold-text" : "text-white"}`}>
-        {round.word}
-      </p>
-      {good && <p className="text-[4.4cqh] font-bold text-gold">+{round.points}점!</p>}
-      {round.result === "foul" && <p className="text-[3.6cqh] text-red-300">반칙 · 이번 라운드는 0점</p>}
-    </motion.div>
   );
 }
 

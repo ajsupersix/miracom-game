@@ -12,6 +12,8 @@ type Props = {
   onPoints?: (strokeId: string, pts: [number, number][]) => void;
   className?: string;
   label?: string;
+  /** CSS 너비. 주면 부모 너비 대신 이 값으로 고정하고 높이는 4:3 비율로 따라간다. (대시보드: 영역 안에 맞추기) */
+  width?: string;
 };
 
 const newStrokeId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -20,7 +22,7 @@ const newStrokeId = () => `${Date.now().toString(36)}${Math.random().toString(36
  * 스케치북 캔버스. 연필 하나(검정, 굵기 고정). 터치와 마우스 모두 pointer events로 받고,
  * touch-action: none으로 그리는 중 스크롤·확대를 막는다. 보기만 할 때도 같은 컴포넌트로 같은 그림을 그린다.
  */
-export default function DrawCanvas({ strokes, enabled = false, onPoints, className = "", label = "그림" }: Props) {
+export default function DrawCanvas({ strokes, enabled = false, onPoints, className = "", label = "그림", width }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const strokesRef = useRef(strokes);
@@ -47,8 +49,9 @@ export default function DrawCanvas({ strokes, enabled = false, onPoints, classNa
       const el = canvas.current;
       if (!el) return;
       const dpr = window.devicePixelRatio || 1;
+      // 화면에 보이는 칸과 같은 크기로 맞춘다. (좌표는 0~1 비율이라 크기가 바뀌어도 같은 그림이 다시 그려진다.)
       el.width = Math.max(Math.round(box.clientWidth * dpr), 1);
-      el.height = Math.max(Math.round((box.clientWidth / CANVAS_RATIO) * dpr), 1);
+      el.height = Math.max(Math.round(box.clientHeight * dpr), 1);
       schedule();
     };
     fit();
@@ -99,10 +102,10 @@ export default function DrawCanvas({ strokes, enabled = false, onPoints, classNa
   return (
     <div
       ref={wrapper}
-      className={`relative w-full select-none overflow-hidden rounded-2xl border-4 bg-white ${
+      className={`relative ${width ? "" : "w-full"} select-none overflow-hidden rounded-2xl border-4 bg-white ${
         enabled ? "border-gold shadow-[0_0_24px_rgba(229,192,123,0.5)]" : "border-white/20"
       } ${className}`}
-      style={{ aspectRatio: String(CANVAS_RATIO) }}
+      style={{ aspectRatio: String(CANVAS_RATIO), width }}
     >
       <canvas
         ref={canvas}
