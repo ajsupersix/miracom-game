@@ -19,11 +19,13 @@ export const SOUND_FILES = {
   tick: "tick.mp3", // 마지막 5초 째깍
   fanfare: "fanfare.mp3", // 팡파르
   applause: "applause.mp3", // 박수
+  bonus: "bonus.mp3", // 응원 점수를 받을 때 짧은 효과음
+  penalty: "penalty.mp3", // 응원 점수가 깎일 때 짧은 효과음
 } as const;
 
 export type SoundKey = keyof typeof SOUND_FILES;
 export type BgmKey = "bgm-lobby" | "bgm-tense";
-export type SfxKey = "beep" | "whistle" | "tick" | "fanfare" | "applause";
+export type SfxKey = "beep" | "whistle" | "tick" | "fanfare" | "applause" | "bonus" | "penalty";
 
 const SOUND_DIR = "/sounds/";
 /** 스테이지가 바뀔 때 이전 BGM이 사라지는 시간(초) */
@@ -437,6 +439,16 @@ const SFX_SYNTH: Record<SfxKey, (out: AudioNode, at: number) => void> = {
   whistle: (out, at) => {
     whistleBlast(out, at, 0.22);
     whistleBlast(out, at + 0.3, 0.6);
+  },
+  // 반짝이며 올라가는 짧은 종소리
+  bonus: (out, at) => {
+    [84, 88, 91, 96].forEach((note, i) => bell(out, midi(note), at + i * 0.09, 0.16));
+    tone(out, { freq: midi(72), at, dur: 0.6, gain: 0.08, attack: 0.05, type: "triangle" });
+  },
+  // 아쉬운 두 음이 내려가는 소리
+  penalty: (out, at) => {
+    tone(out, { type: "triangle", freq: midi(64), at, dur: 0.28, gain: 0.3, lowpass: 1400 });
+    tone(out, { type: "triangle", freq: midi(57), at: at + 0.22, dur: 0.5, gain: 0.3, lowpass: 1000 });
   },
   fanfare: (out, at) => {
     const brass = (freq: number, start: number, dur: number, gain: number) =>

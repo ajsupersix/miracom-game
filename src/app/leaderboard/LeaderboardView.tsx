@@ -10,6 +10,7 @@ import { formatsFor, rankLabel } from "@/games/ranking";
 import { useEventState } from "@/hooks/useEventState";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useTrackPresence } from "@/hooks/usePresence";
+import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamGameScores } from "@/hooks/useTeamGameScores";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTugResults } from "@/hooks/useTugResults";
@@ -25,7 +26,8 @@ type Props = { games: Game[]; stages: StageInfo[]; initial: EventState; userId: 
 /** 팀 종합 + 등록된 게임 순서대로 만든 탭. 모든 탭이 자동으로 갱신된다. */
 export default function LeaderboardView({ games, stages, initial, userId }: Props) {
   const { state } = useEventState(initial);
-  const totals = useTeamScores(state.version);
+  const bonus = useTeamBonus();
+  const totals = useTeamScores(state.version, bonus.revision);
   const gameScores = useTeamGameScores(state.version);
   const [selected, setSelected] = useState(TEAM_TAB);
   useTrackPresence(userId);
@@ -45,7 +47,7 @@ export default function LeaderboardView({ games, stages, initial, userId }: Prop
       <GameTabs tabs={tabs} selected={selected} onSelect={setSelected} />
       <div role="tabpanel" className="mt-4">
         {!game ? (
-          <TeamSummary games={games} statusOf={statusOf} totals={totals} gameScores={gameScores} />
+          <TeamSummary games={games} statusOf={statusOf} totals={totals} gameScores={gameScores} bonus={bonus.items} />
         ) : (
           <GamePanel key={game.id} game={game} status={statusOf(game.id)} version={state.version} userId={userId} />
         )}

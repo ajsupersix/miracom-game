@@ -104,6 +104,16 @@ export type TugResults = { winner_team: Team | null; rounds: TugRoundResult[] };
 /** get_team_game_scores() 결과: 공개한 게임의 팀별 획득 점수 */
 export type TeamGameScore = { game_id: string; team: Team; points: number };
 
+/** team_bonus 행: 사회자가 준 응원(보너스) 점수. 취소하면 cancelled_at이 채워진다. */
+export type TeamBonus = {
+  id: string;
+  team: Team;
+  points: number;
+  reason: string;
+  created_at: string;
+  cancelled_at: string | null;
+};
+
 /** get_teams() 결과 */
 export type TeamInfo = { team: Team; name: string; capacity: number; members: number; updated_at: string };
 

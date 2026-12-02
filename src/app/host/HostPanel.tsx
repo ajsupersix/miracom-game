@@ -6,12 +6,14 @@ import TeamScores from "@/components/TeamScores";
 import { useTeams } from "@/components/TeamsProvider";
 import TugScene from "@/components/TugScene";
 import { useEventState } from "@/hooks/useEventState";
+import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTug } from "@/hooks/useTug";
 import { createClient } from "@/lib/supabase/client";
 import { TEAM_IDS } from "@/lib/teams";
 import type { EventInfo } from "@/lib/event-info";
 import type { EventState, Game, WinMetric } from "@/lib/types";
+import BonusPanel from "./BonusPanel";
 import EventInfoPanel from "./EventInfoPanel";
 import Roster from "./Roster";
 import SoundPanel from "./SoundPanel";
@@ -46,7 +48,8 @@ export default function HostPanel({
   initialInfo: EventInfo;
 }) {
   const { state, error, reload } = useEventState(initial);
-  const scores = useTeamScores(state.version);
+  const bonus = useTeamBonus();
+  const scores = useTeamScores(state.version, bonus.revision);
   const teams = useTeams();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -80,7 +83,7 @@ export default function HostPanel({
   }
 
   async function resetAll() {
-    if (!window.confirm("모든 게임 기록과 결과를 지우고 처음 스테이지로 돌아갑니다. 계속할까요?")) return;
+    if (!window.confirm("모든 게임 기록, 결과, 응원 점수를 지우고 처음 스테이지로 돌아갑니다. 계속할까요?")) return;
     if (!window.confirm("정말 초기화할까요? 되돌릴 수 없습니다. 행사 중에는 누르지 마세요.")) return;
     if (await run("host_reset_all")) setMessage("전체 초기화를 마쳤습니다.");
   }
@@ -183,6 +186,8 @@ export default function HostPanel({
         </section>
       )}
 
+      <BonusPanel items={bonus.items} />
+
       <EventInfoPanel initial={initialInfo} />
 
       <SoundPanel />
@@ -192,7 +197,7 @@ export default function HostPanel({
       <Roster live={live} />
 
       <section>
-        <h2 className="mb-2 font-bold">팀 누적 점수 (공개한 결과)</h2>
+        <h2 className="mb-2 font-bold">팀 누적 점수 (공개한 결과 + 응원 점수)</h2>
         <TeamScores scores={scores} />
       </section>
 

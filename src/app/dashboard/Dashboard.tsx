@@ -1,20 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useState } from "react";
 import Banner from "@/components/Banner";
+import CountUp from "@/components/CountUp";
 import Logo from "@/components/Logo";
 import TeamSummary from "@/components/TeamSummary";
 import { useTeams } from "@/components/TeamsProvider";
 import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
+import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamGameScores } from "@/hooks/useTeamGameScores";
 import { useTeamScores } from "@/hooks/useTeamScores";
+import { signed } from "@/lib/bonus";
 import { celebrate } from "@/lib/celebrate";
 import type { EventInfo } from "@/lib/event-info";
 import { gameStatus, type StageInfo } from "@/lib/leaderboard";
 import { TEAM_IDS, winnerOf } from "@/lib/teams";
-import type { EventState, Game, TeamScore } from "@/lib/types";
+import type { EventState, Game, Team, TeamBonus, TeamScore } from "@/lib/types";
 import Board from "./Board";
+import BonusOverlay from "./BonusOverlay";
 import SoundControl from "./SoundControl";
 import TugBoard from "./TugBoard";
 import { useStageSound } from "./useSounds";
@@ -33,7 +38,12 @@ export default function Dashboard({
 }) {
   const { state, error } = useEventState(initial);
   const info = useEventInfo(initialInfo);
-  const scores = useTeamScores(state.version);
+  // 응원 점수를 주면 화면 위에 크게 보여 주고(queue 순서대로), 점수판 숫자가 올라간다.
+  const [queue, setQueue] = useState<TeamBonus[]>([]);
+  const enqueue = useCallback((bonus: TeamBonus) => setQueue((prev) => [...prev, bonus]), []);
+  const dismiss = useCallback((id: string) => setQueue((prev) => prev.filter((b) => b.id !== id)), []);
+  const bonus = useTeamBonus({ onInsert: enqueue });
+  const scores = useTeamScores(state.version, bonus.revision);
   const gameScores = useTeamGameScores(state.version);
   const summary = (
     <TeamSummary
@@ -42,13 +52,14 @@ export default function Dashboard({
       statusOf={(id) => gameStatus(id, stages, state)}
       totals={scores}
       gameScores={gameScores}
+      bonus={bonus.items}
     />
   );
   useStageSound(state, games.find((g) => g.id === state.game_id));
 
   return (
     <main className="flex h-dvh items-center justify-center overflow-hidden">
-      <div className="@container-size aspect-video w-[min(100vw,177.78dvh)]">
+      <div className="@container-size relative aspect-video w-[min(100vw,177.78dvh)]">
         <div className="flex h-full flex-col px-[4cqh] py-[3cqh]">
           <header className="flex items-center justify-between">
             <Logo className="h-[5cqh] w-auto" />
@@ -68,9 +79,10 @@ export default function Dashboard({
             <section className="flex min-w-0 flex-1 flex-col">
               <Stage state={state} game={games.find((g) => g.id === state.game_id)} scores={scores} info={info} summary={summary} />
             </section>
-            <ScoreSide scores={scores} />
+            <ScoreSide scores={scores} current={queue[0]} />
           </div>
         </div>
+        <BonusOverlay current={queue[0]} onDone={dismiss} />
       </div>
     </main>
   );
@@ -202,7 +214,7 @@ function Message({
   );
 }
 
-function ScoreSide({ scores }: { scores: TeamScore[] | null }) {
+function ScoreSide({ scores, current }: { scores: TeamScore[] | null; current?: TeamBonus }) {
   const teams = useTeams();
   return (
     <aside className="flex w-[24cqh] shrink-0 flex-col justify-center gap-[2cqh]" aria-label="팀 누적 점수">
@@ -210,18 +222,41 @@ function ScoreSide({ scores }: { scores: TeamScore[] | null }) {
       {TEAM_IDS.map((team) => (
         <div
           key={team}
-          className={`rounded-[2.5cqh] border-[0.5cqh] bg-white/5 py-[2cqh] text-center ${teams[team].border}`}
+          className={`relative rounded-[2.5cqh] border-[0.5cqh] bg-white/5 py-[2cqh] text-center transition-transform duration-500 ${teams[team].border} ${
+            current?.team === team ? "scale-105 bg-white/15" : ""
+          }`}
         >
+          <BonusDelta team={team} current={current} />
           <p
             className={`px-[1cqh] font-bold leading-tight wrap-anywhere ${teams[team].name.length > 5 ? "text-[3.4cqh]" : "text-[4.5cqh]"} ${teams[team].text}`}
           >
             {teams[team].name}
           </p>
           <p className="text-[10cqh] font-bold leading-tight tabular-nums">
-            {scores?.find((s) => s.team === team)?.points ?? "–"}
+            <CountUp value={scores?.find((s) => s.team === team)?.points} />
           </p>
         </div>
       ))}
     </aside>
+  );
+}
+
+/** 점수를 받은 팀의 카드 위에 떠오르는 "+10" */
+function BonusDelta({ team, current }: { team: Team; current?: TeamBonus }) {
+  return (
+    <AnimatePresence>
+      {current?.team === team && (
+        <motion.span
+          key={current.id}
+          initial={{ opacity: 0, y: 2, scale: 0.5 }}
+          animate={{ opacity: 1, y: -2, scale: 1 }}
+          exit={{ opacity: 0, y: -8 }}
+          className="absolute -top-[2.4cqh] right-[1cqh] rounded-full bg-gold px-[1.4cqh] py-[0.4cqh] text-[3.6cqh] font-bold text-ink"
+          aria-hidden
+        >
+          {signed(current.points)}
+        </motion.span>
+      )}
+    </AnimatePresence>
   );
 }
