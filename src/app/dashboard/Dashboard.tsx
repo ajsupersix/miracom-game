@@ -73,7 +73,7 @@ export function DashboardShell({
           <Logo className="h-10 w-auto" />
           <div className="flex items-center gap-8">
             {error && (
-              <p role="status" className="text-2xl text-red-300">
+              <p role="status" className="text-2xl text-danger">
                 연결 재시도 중…
               </p>
             )}

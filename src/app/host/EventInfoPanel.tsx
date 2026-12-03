@@ -93,15 +93,15 @@ export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
             onChange={set(key)}
             placeholder="https://"
             aria-invalid={!isHttpsUrl(form[key].trim())}
-            className={`${input} mt-1 aria-[invalid=true]:border-red-400`}
+            className={`${input} mt-1 aria-[invalid=true]:border-danger-line`}
           />
         </label>
       ))}
-      <button disabled={saving} className="w-full rounded-2xl bg-gold py-3 font-bold text-ink transition active:scale-[0.98] disabled:opacity-40">
+      <button disabled={saving} className="w-full rounded-2xl bg-gold py-3 font-bold text-ink transition active:scale-96 disabled:opacity-40">
         {saving ? "저장 중…" : "저장"}
       </button>
       {message && (
-        <p role="status" className={`text-center text-sm ${message.ok ? "text-gold" : "text-red-300"}`}>
+        <p role="status" className={`text-center text-sm ${message.ok ? "text-gold" : "text-danger"}`}>
           {message.text}
         </p>
       )}

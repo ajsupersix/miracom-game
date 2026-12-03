@@ -56,7 +56,7 @@ export default function TugBracketPanel({
   return (
     <section className="space-y-3 rounded-3xl surface p-8">
       <h2 className="text-xl font-bold">토너먼트 대진</h2>
-      {!four && <p className="text-sm text-red-300">토너먼트는 팀이 4개일 때만 진행할 수 있습니다.</p>}
+      {!four && <p className="text-sm text-danger">토너먼트는 팀이 4개일 때만 진행할 수 있습니다.</p>}
       <TugBracket bracket={bracket} compact />
       {next && next.team_a && next.team_b && (
         <p className="text-center text-sm text-gold" role="status">
@@ -71,7 +71,7 @@ export default function TugBracketPanel({
           onClick={draw}
           className="rounded-xl bg-gold py-3 font-bold text-ink disabled:opacity-30"
         >
-          🎲 랜덤 추첨
+          랜덤 추첨
         </button>
         <button
           disabled={locked || !four}
@@ -104,7 +104,7 @@ export default function TugBracketPanel({
             </label>
           ))}
           {form.length === 4 && form.every(Boolean) && !valid && (
-            <p className="text-sm text-red-300">네 자리에 서로 다른 팀을 골라 주세요.</p>
+            <p className="text-sm text-danger">네 자리에 서로 다른 팀을 골라 주세요.</p>
           )}
           <button disabled={locked || !valid} className="w-full rounded-xl bg-brand py-3 font-bold disabled:opacity-40">
             대진 저장
@@ -116,7 +116,7 @@ export default function TugBracketPanel({
         <button
           disabled={busy || live}
           onClick={reset}
-          className="w-full rounded-xl border border-red-500/60 py-2 text-sm text-red-300 disabled:opacity-30"
+          className="w-full rounded-xl border border-danger-line/60 py-2 text-sm text-danger disabled:opacity-30"
         >
           토너먼트 초기화
         </button>

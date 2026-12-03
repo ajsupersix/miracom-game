@@ -62,11 +62,11 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
     await call("host_cancel_bonus", { p_id: item.id }, "지급을 취소했습니다.");
   }
 
-  const button = "min-h-14 rounded-2xl border border-white/20 py-3 text-xl font-bold transition active:scale-95 disabled:opacity-40";
+  const button = "min-h-14 rounded-2xl border border-white/20 py-3 text-xl font-bold transition active:scale-96 disabled:opacity-40";
 
   return (
     <section className="space-y-4 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">👏 응원 점수</h2>
+      <h2 className="text-xl font-bold">응원 점수</h2>
 
       {compact && (
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="text-lg text-white/70 underline">
@@ -110,7 +110,7 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
             <p className={`mb-2 text-center font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</p>
             <div className="grid grid-cols-4 gap-2">
               {QUICK_POINTS.map((points) => (
-                <button key={points} disabled={busy} onClick={() => give(team, points)} className={`${button} ${points < 0 ? "text-red-300" : ""}`}>
+                <button key={points} disabled={busy} onClick={() => give(team, points)} className={`${button} ${points < 0 ? "text-danger" : ""}`}>
                   {signed(points)}
                 </button>
               ))}
@@ -145,7 +145,7 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
       </div>
 
       {message && (
-        <p role="status" className={`text-center text-sm ${message.ok ? "text-gold" : "text-red-300"}`}>
+        <p role="status" className={`text-center text-sm ${message.ok ? "text-gold" : "text-danger"}`}>
           {message.text}
         </p>
       )}
@@ -171,7 +171,7 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
                   <button
                     disabled={busy}
                     onClick={() => cancel(item)}
-                    className="w-12 rounded-lg border border-red-400/60 py-1 text-xs text-red-300 disabled:opacity-40"
+                    className="w-12 rounded-lg border border-danger-line/60 py-1 text-xs text-danger disabled:opacity-40"
                   >
                     취소
                   </button>

@@ -64,7 +64,7 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
                   <td
                     key={team}
                     className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""} ${
-                      revealed ? "" : "text-white/30"
+                      revealed ? "" : "text-white/55"
                     }`}
                   >
                     {revealed ? `+${gameScores?.find((s) => s.game_id === game.id && s.team === team)?.points ?? 0}` : "–"}
@@ -76,13 +76,13 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
           {bonusSum && (
             <tr className="bg-white/5">
               <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>
-                👏 응원 점수
+                응원 점수
               </th>
               {TEAM_IDS.map((team, i) => (
                 <td
                   key={team}
                   className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""} ${
-                    (bonusSum[team] ?? 0) === 0 ? "text-white/30" : ""
+                    (bonusSum[team] ?? 0) === 0 ? "text-white/55" : ""
                   }`}
                 >
                   {(bonusSum[team] ?? 0) === 0 ? "–" : signed(bonusSum[team] ?? 0)}
@@ -117,7 +117,7 @@ function BonusHistory({ items }: { items: TeamBonus[] }) {
 
   return (
     <section className="mt-6" aria-label="응원 점수 내역">
-      <h3 className="mb-2 font-bold text-gold">👏 응원 점수 내역</h3>
+      <h3 className="mb-2 font-bold text-gold">응원 점수 내역</h3>
       <table className="w-full border-separate border-spacing-y-1 text-sm">
         <caption className="sr-only">사유별 응원 점수</caption>
         <thead>
@@ -143,7 +143,7 @@ function BonusHistory({ items }: { items: TeamBonus[] }) {
                 <td
                   key={team}
                   className={`px-3 py-2 text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""} ${
-                    (group.points[team] ?? 0) === 0 ? "text-white/30" : ""
+                    (group.points[team] ?? 0) === 0 ? "text-white/55" : ""
                   }`}
                 >
                   {(group.points[team] ?? 0) === 0 ? "–" : signed(group.points[team])}

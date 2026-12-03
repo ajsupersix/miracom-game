@@ -142,7 +142,7 @@ export default function Roster({ live }: { live: boolean }) {
           })}
         </div>
         {errors[u.user_id] && (
-          <p role="alert" className="text-sm text-red-300">
+          <p role="alert" className="text-sm text-danger">
             {errors[u.user_id]}
           </p>
         )}
@@ -182,12 +182,12 @@ export default function Roster({ live }: { live: boolean }) {
             type="button"
             onClick={assignRest}
             disabled={bulk.busy || named === 0}
-            className="mt-4 w-full rounded-2xl bg-brand py-3 text-lg font-bold transition active:scale-[0.98] disabled:opacity-30"
+            className="mt-4 w-full rounded-2xl bg-brand py-3 text-lg font-bold transition active:scale-96 disabled:opacity-30"
           >
-            {bulk.busy ? "배정 중…" : `🎲 남은 인원 랜덤 배정${named ? ` (${named}명)` : ""}`}
+            {bulk.busy ? "배정 중…" : `남은 인원 랜덤 배정${named ? ` (${named}명)` : ""}`}
           </button>
           {bulk.message && (
-            <p role="status" className={`mt-2 text-sm ${bulk.ok ? "text-gold" : "text-red-300"}`}>
+            <p role="status" className={`mt-2 text-sm ${bulk.ok ? "text-gold" : "text-danger"}`}>
               {bulk.message}
             </p>
           )}
@@ -201,10 +201,10 @@ export default function Roster({ live }: { live: boolean }) {
               return (
                 <li key={id} className={`rounded-xl border-2 px-2 py-2 text-center ${teams[id].border}`}>
                   <span className={`block truncate font-bold ${teams[id].text}`}>{teams[id].name}</span>
-                  <span className={`text-lg font-bold tabular-nums ${over ? "text-red-300" : ""}`}>
+                  <span className={`text-lg font-bold tabular-nums ${over ? "text-danger" : ""}`}>
                     {teams[id].members}/{teams[id].capacity}명
                   </span>
-                  {over && <span className="block text-xs text-red-300">정원 초과</span>}
+                  {over && <span className="block text-xs text-danger">정원 초과</span>}
                 </li>
               );
             })}

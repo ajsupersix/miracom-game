@@ -138,7 +138,7 @@ function Rope({ target, shake }: { target: number; shake: boolean }) {
 
 function TeamTotal({ team, round, side }: { team: Team | null; round: TugState | null; side: "a" | "b" }) {
   const teams = useTeams();
-  if (!team) return <p className="text-[4.5cqw] font-bold text-white/40">미정</p>;
+  if (!team) return <p className="text-[4.5cqw] font-bold text-white/55">미정</p>;
   const taps = (side === "a" ? round?.a_taps : round?.b_taps) ?? 0;
   const players = (side === "a" ? round?.a_players : round?.b_players) ?? 0;
 

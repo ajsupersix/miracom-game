@@ -53,7 +53,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
   if (round.status === "done") {
     const good = round.result === "correct";
     return (
-      <Screen title={round.result ? RESULT_LABEL[round.result] : ""} titleClass={good ? "text-gold" : "text-red-300"}>
+      <Screen title={round.result ? RESULT_LABEL[round.result] : ""} titleClass={good ? "text-gold" : "text-danger"}>
         {head}
         {round.word && (
           <p className="text-2xl">
@@ -191,7 +191,7 @@ function Timer({ step }: { step: RelayStep }) {
       <p className="text-4xl font-bold tabular-nums">{seconds}초</p>
       <div className="mt-1 h-3 overflow-hidden rounded-full bg-white/15">
         <div
-          className={`h-full rounded-full ${ratio < 0.3 ? "bg-red-400" : "bg-gold"}`}
+          className={`h-full rounded-full ${ratio < 0.3 ? "bg-danger-line" : "bg-gold"}`}
           style={{ width: `${ratio * 100}%` }}
         />
       </div>

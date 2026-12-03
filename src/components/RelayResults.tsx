@@ -44,7 +44,7 @@ function Gallery({ rounds }: { rounds: RelaySummary["rounds"] }) {
   }
   return (
     <section aria-label="오늘의 명작">
-      <h2 className="mb-2 font-bold text-gold">🎨 오늘의 명작</h2>
+      <h2 className="mb-2 font-bold text-gold">오늘의 명작</h2>
       <ul className="grid grid-cols-2 gap-3">
         {rounds.map((round) => {
           const expanded = open === round.id;
@@ -62,7 +62,7 @@ function Gallery({ rounds }: { rounds: RelaySummary["rounds"] }) {
                     <TeamName name={teams[round.team].name} size="0.875rem" />
                     <span className="shrink-0">· {round.round_no}차</span>
                   </span>
-                  <span className={round.result === "correct" ? "font-bold text-gold" : "text-red-300"}>
+                  <span className={round.result === "correct" ? "font-bold text-gold" : "text-danger"}>
                     {RESULT_LABEL[round.result]}
                   </span>
                 </p>

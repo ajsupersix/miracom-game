@@ -27,7 +27,7 @@ type Overview = {
 type Word = { id: string; word: string; difficulty: Difficulty; used: boolean };
 
 const card = "space-y-3 rounded-3xl surface p-8";
-const btn = "min-h-16 rounded-2xl py-3 text-xl font-bold transition active:scale-[0.98] disabled:opacity-30";
+const btn = "min-h-16 rounded-2xl py-3 text-xl font-bold transition active:scale-96 disabled:opacity-30";
 
 /** 릴레이 그림 퀴즈 진행: 팀 선택 → 추첨 → 시작 → 판정, 그리고 단어·설정 관리 */
 export default function RelayPanel({
@@ -107,7 +107,7 @@ export default function RelayPanel({
     <section className="space-y-4" aria-label="릴레이 그림 퀴즈">
       <div className={card}>
         <h2 className="text-xl font-bold">릴레이 그림 퀴즈 · 팀 선택</h2>
-        <p className="rounded-xl border border-red-400/60 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+        <p className="rounded-xl border border-danger-line/60 bg-danger-fill/10 px-3 py-2 text-sm text-danger">
           이 화면에는 제시어가 보입니다. 프로젝터에 띄우지 마세요.
         </p>
         {!live && <p className="text-sm text-gold">먼저 위의 “게임 시작”을 눌러 주세요.</p>}
@@ -176,7 +176,7 @@ export default function RelayPanel({
                 className={`${btn} bg-white/10`}
                 onClick={() => act("host_rr_redraw", { p_round_id: round.round_id, p_online: online })}
               >
-                🎲 다시 추첨
+                다시 추첨
               </button>
               <button
                 disabled={busy}
@@ -216,7 +216,7 @@ export default function RelayPanel({
                   className={`${btn} border border-gold/60 text-gold`}
                   onClick={() => act("host_rr_hint", { p_round_id: round.round_id, p_level: 1 })}
                 >
-                  {round.hint_level >= 1 ? "✓ 1단계 공개됨" : "💡 1단계 · 글자 수"}
+                  {round.hint_level >= 1 ? "✓ 1단계 공개됨" : "1단계 · 글자 수"}
                 </button>
                 <button
                   disabled={busy || round.hint_level !== 1}
@@ -226,7 +226,7 @@ export default function RelayPanel({
                       void act("host_rr_hint", { p_round_id: round.round_id, p_level: 2 });
                   }}
                 >
-                  {round.hint_level >= 2 ? "✓ 2단계 공개됨" : `💡 2단계 · 첫 글자 (-${points - Math.floor(points / 2)})`}
+                  {round.hint_level >= 2 ? "✓ 2단계 공개됨" : `2단계 · 첫 글자 (-${points - Math.floor(points / 2)})`}
                 </button>
               </div>
               <button
@@ -234,16 +234,16 @@ export default function RelayPanel({
                 className={`${btn} w-full bg-white/10`}
                 onClick={() => act("host_rr_skip_turn", { p_round_id: round.round_id })}
               >
-                ⏭ 다음 사람으로 넘기기 (접속이 끊겼을 때)
+                다음 사람으로 넘기기 (접속이 끊겼을 때)
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button disabled={busy} className={`${btn} bg-emerald-500 text-ink`} onClick={() => judge("correct")}>
                   정답 (+{round.hint_level >= 2 ? Math.floor(points / 2) : points})
                 </button>
-                <button disabled={busy} className={`${btn} bg-red-600`} onClick={() => judge("wrong")}>
+                <button disabled={busy} className={`${btn} bg-danger-fill`} onClick={() => judge("wrong")}>
                   오답
                 </button>
-                <button disabled={busy} className={`${btn} border border-red-400 text-red-200`} onClick={() => judge("foul")}>
+                <button disabled={busy} className={`${btn} border border-danger-line text-danger`} onClick={() => judge("foul")}>
                   반칙 (0점)
                 </button>
                 <button disabled={busy} className={`${btn} border border-white/30 text-white/80`} onClick={() => judge("skipped")}>
@@ -474,9 +474,9 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
           <ul className="max-h-72 divide-y divide-white/10 overflow-y-auto text-sm">
             {words.map((word) => (
               <li key={word.id} className="flex items-center justify-between gap-2 py-2">
-                <span className={word.used ? "text-white/40 line-through" : ""}>
+                <span className={word.used ? "text-white/55 line-through" : ""}>
                   {word.word} <span className="text-xs text-white/65">{DIFFICULTY[word.difficulty]}</span>
-                  {word.used && <span className="ml-1 text-xs text-white/40">사용함</span>}
+                  {word.used && <span className="ml-1 text-xs text-white/55">사용함</span>}
                 </span>
                 <span className="flex shrink-0 gap-2">
                   <button
@@ -493,7 +493,7 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
                     {word.difficulty === "easy" ? "→ 보통" : "→ 쉬움"}
                   </button>
                   <button
-                    className="rounded-lg border border-red-400/60 px-2 py-1 text-red-300 disabled:opacity-30"
+                    className="rounded-lg border border-danger-line/60 px-2 py-1 text-danger disabled:opacity-30"
                     disabled={busy || word.used}
                     onClick={async () => {
                       const { error } = await createClient().rpc("host_rr_delete_word", { p_id: word.id });

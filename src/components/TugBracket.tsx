@@ -71,7 +71,7 @@ function sideState(match: TugMatch, team: Team | null) {
 
 function Side({ team, state, size }: { team: Team | null; state: "idle" | "win" | "lose"; size: string }) {
   const teams = useTeams();
-  if (!team) return <p className="truncate text-white/35" style={{ fontSize: size }}>미정</p>;
+  if (!team) return <p className="truncate text-white/55" style={{ fontSize: size }}>미정</p>;
   return (
     <p className={`flex items-center gap-1 font-bold ${teams[team].text} ${state === "lose" ? "opacity-40" : ""}`}>
       <TeamName name={teams[team].name} size={size} className="flex-1" />

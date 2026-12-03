@@ -13,7 +13,7 @@ const initial = { message: "", failed: false };
 function Status({ state }: { state: typeof initial }) {
   if (!state.message) return null;
   return (
-    <p role="status" className={`text-sm ${state.failed ? "text-red-300" : "text-gold"}`}>
+    <p role="status" className={`text-sm ${state.failed ? "text-danger" : "text-gold"}`}>
       {state.message}
     </p>
   );

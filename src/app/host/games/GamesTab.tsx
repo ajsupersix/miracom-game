@@ -76,7 +76,7 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
                   </li>
                 ))}
               </ol>
-              <p className="text-sm text-white/65">순서는 데이터베이스(stages)에서 정합니다. 진행 중에는 진행 탭에서 이전/다음으로 이동하세요.</p>
+              <p className="text-sm text-white/65">진행 중에는 진행 탭에서 이전/다음으로 이동하세요.</p>
             </section>
             <section className="space-y-3 rounded-3xl surface p-8">
               <h2 className="text-xl font-bold">응원 점수 빠른 버튼</h2>

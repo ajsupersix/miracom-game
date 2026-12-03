@@ -60,7 +60,7 @@ export default function EventInfoCard({ info }: { info: EventInfo }) {
               <button
                 type="button"
                 onClick={copy}
-                className="mt-2 rounded-full border border-gold/60 px-3 py-1 text-sm text-gold transition active:scale-95"
+                className="mt-2 rounded-full border border-gold/60 px-3 py-1 text-sm text-gold transition active:scale-96"
               >
                 주소 복사
               </button>
@@ -83,7 +83,7 @@ export default function EventInfoCard({ info }: { info: EventInfo }) {
               href={info[link.key]}
               target="_blank"
               rel="noopener noreferrer"
-              className={`rounded-xl py-3 text-center font-bold transition active:scale-[0.98] ${link.className}`}
+              className={`rounded-xl py-3 text-center font-bold transition active:scale-96 ${link.className}`}
             >
               {link.label}
             </a>

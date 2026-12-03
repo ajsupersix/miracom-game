@@ -8,6 +8,9 @@
   --color-gold: #e5c07b;
   --color-silver: #cfd8e3;
   --color-bronze: #d39a6a;
+  --color-danger: oklch(80.8% 0.114 19.571); /* 오류·경고 글자 */
+  --color-danger-line: oklch(70.4% 0.191 22.216); /* 오류 테두리·진행 막대 */
+  --color-danger-fill: oklch(57.7% 0.245 27.325); /* 위험 버튼·배지 배경 */
 }
 
 @theme inline {
@@ -120,7 +123,7 @@ body {
     filter 0.15s,
     opacity 0.15s;
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
   &:disabled {
     opacity: 0.3;
@@ -152,7 +155,7 @@ body {
 }
 
 @utility btn-danger {
-  background-color: #dc2626;
+  background-color: var(--color-danger-fill);
   color: #fff;
 }
 

@@ -66,7 +66,7 @@ export default function HostPanel({
     await run("host_set_entry_open", { p_open: !entryOpen });
   }
 
-  const button = "min-h-16 rounded-2xl py-4 text-xl font-bold transition active:scale-[0.98] disabled:opacity-30";
+  const button = "min-h-16 rounded-2xl py-4 text-xl font-bold transition active:scale-96 disabled:opacity-30";
 
   return (
     <main className="host-ui mx-auto max-w-[1760px] px-4 py-6 xl:px-20 xl:py-8">
@@ -76,14 +76,14 @@ export default function HostPanel({
           {/* 리허설 때 헷갈리지 않도록 현재 입장 상태를 크게 보여 준다. */}
           <section
             className={`flex items-center justify-between gap-4 rounded-3xl p-5 ${
-              entryOpen ? "bg-emerald-500/15 ring-4 ring-emerald-400" : "bg-red-500/10 ring-4 ring-red-400"
+              entryOpen ? "bg-emerald-500/15 ring-4 ring-emerald-400" : "bg-danger-fill/10 ring-4 ring-danger-line"
             }`}
             aria-label="입장 상태"
           >
             <div>
               <p className="text-lg text-white/70">참가자 입장</p>
-              <p className={`text-3xl font-bold ${entryOpen ? "text-emerald-300" : "text-red-300"}`} role="status">
-                {entryOpen ? "🟢 오픈" : "🔴 닫힘"}
+              <p className={`text-3xl font-bold ${entryOpen ? "text-emerald-300" : "text-danger"}`} role="status">
+                {entryOpen ? "오픈" : "닫힘"}
               </p>
             </div>
             <button
@@ -91,8 +91,8 @@ export default function HostPanel({
               aria-checked={entryOpen}
               disabled={busy}
               onClick={toggleEntry}
-              className={`min-h-16 rounded-2xl px-6 text-xl font-bold transition active:scale-[0.98] disabled:opacity-30 ${
-                entryOpen ? "border border-red-400 text-red-200" : "bg-emerald-500 text-ink"
+              className={`min-h-16 rounded-2xl px-6 text-xl font-bold transition active:scale-96 disabled:opacity-30 ${
+                entryOpen ? "border border-danger-line text-danger" : "bg-emerald-500 text-ink"
               }`}
             >
               {entryOpen ? "입장 닫기" : "입장 열기"}
@@ -103,7 +103,7 @@ export default function HostPanel({
             <button className={`${button} bg-brand`} disabled={busy || state.kind !== "game" || live} onClick={startGame}>
               {game?.config.engine === "tug" ? "경기 시작" : "게임 시작"}
             </button>
-            <button className={`${button} bg-red-600`} disabled={busy || !live} onClick={() => act("end")}>
+            <button className={`${button} bg-danger-fill`} disabled={busy || !live} onClick={() => act("end")}>
               {game?.config.engine === "tug" ? "경기 중단" : "게임 종료"}
             </button>
             <button
@@ -138,7 +138,7 @@ export default function HostPanel({
               </li>
             ))}
           </ol>
-          {error && <p className="text-center text-red-300">연결 재시도 중…</p>}
+          {error && <p className="text-center text-danger">연결 재시도 중…</p>}
           {message && (
             <p role="status" className="text-center text-gold">
               {message}

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 type Provider = "kakao" | "google";
 
 const buttonClass =
-  "flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-bold transition active:scale-96 disabled:opacity-60";
 
 export default function LoginButton({ next }: { next: string }) {
   const [busy, setBusy] = useState<Provider | null>(null);
@@ -46,7 +46,7 @@ export default function LoginButton({ next }: { next: string }) {
         </button>
       </div>
       {failed && (
-        <p role="alert" className="mt-2 text-center text-sm text-red-300">
+        <p role="alert" className="mt-2 text-center text-sm text-danger">
           로그인을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.
         </p>
       )}

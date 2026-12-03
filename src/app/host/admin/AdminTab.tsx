@@ -24,8 +24,8 @@ export default function AdminTab({ sections }: { sections: { game: Game; partici
   return (
     <main className="host-ui mx-auto max-w-[900px] px-4 py-6 xl:py-10">
       <h1 className="mb-6 text-[32px] font-bold">관리</h1>
-      <p role="alert" className="mb-10 rounded-3xl bg-red-500/15 p-6 text-2xl font-bold text-red-200 ring-2 ring-red-400">
-        ⚠ 행사 중에는 사용하지 마세요. 초기화한 기록은 되돌릴 수 없습니다.
+      <p role="alert" className="mb-10 rounded-3xl bg-danger-fill/15 p-6 text-2xl font-bold text-danger ring-2 ring-danger-line">
+        행사 중에는 사용하지 마세요. 초기화한 기록은 되돌릴 수 없습니다.
       </p>
 
       <section className="mb-12 space-y-4 rounded-3xl surface p-8">
@@ -42,7 +42,7 @@ export default function AdminTab({ sections }: { sections: { game: Game; partici
         <button
           disabled={busy || typed !== RESET_WORD}
           onClick={resetAll}
-          className="min-h-16 w-full rounded-2xl border border-red-500 text-xl font-bold text-red-300 disabled:opacity-30"
+          className="min-h-16 w-full rounded-2xl border border-danger-line text-xl font-bold text-danger disabled:opacity-30"
         >
           기록 전체 초기화
         </button>

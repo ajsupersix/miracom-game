@@ -67,7 +67,7 @@ export default function TeamSettings({ busy, run }: { busy: boolean; run: Run })
           className={input}
         />
       </label>
-      {draft && !valid && <p className="text-sm text-red-300">팀 이름은 비우거나 서로 같게 할 수 없습니다.</p>}
+      {draft && !valid && <p className="text-sm text-danger">팀 이름은 비우거나 서로 같게 할 수 없습니다.</p>}
       <button disabled={busy || !draft || !valid} className="w-full rounded-xl bg-brand py-3 font-bold disabled:opacity-40">
         저장
       </button>

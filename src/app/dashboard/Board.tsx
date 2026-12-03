@@ -80,7 +80,7 @@ export function BoardView({
                           </p>
                         </motion.div>
                       ) : (
-                        <p key="empty" className="mt-6 text-[40px] text-white/30">
+                        <p key="empty" className="mt-6 text-[40px] text-white/55">
                           도전자 대기
                         </p>
                       )}

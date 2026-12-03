@@ -19,13 +19,13 @@ export default function SoundControl() {
         onClick={() => void unlock().catch(() => undefined)}
         className="rounded-full border-2 border-gold px-6 py-2 text-2xl font-bold text-gold transition hover:bg-gold hover:text-ink"
       >
-        🔊 사운드 켜기
+        사운드 켜기
       </button>
     );
   }
   return (
     <p role="status" className="text-2xl text-white/65">
-      {settings.muted ? "🔇 음소거" : `🔊 ${settings.volume}%${settings.bgm_off ? " · BGM 끔" : ""}`}
+      {settings.muted ? "음소거" : `볼륨 ${settings.volume}%${settings.bgm_off ? " · BGM 끔" : ""}`}
     </p>
   );
 }

@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
       <div className="w-full">
         {error && (
-          <p role="alert" className="mb-3 text-center text-sm text-red-300">
+          <p role="alert" className="mb-3 text-center text-sm text-danger">
             로그인에 실패했습니다. 다시 시도해 주세요.
           </p>
         )}

@@ -19,7 +19,7 @@ export default function ResetPanel({ game, participants }: { game: Game; partici
       count: exhausted,
       className: "bg-brand",
     },
-    { scope: "all", label: `전체 ${participants.length}명 초기화`, count: participants.length, className: "bg-red-600" },
+    { scope: "all", label: `전체 ${participants.length}명 초기화`, count: participants.length, className: "bg-danger-fill" },
   ];
 
   return (
@@ -59,14 +59,14 @@ export default function ResetPanel({ game, participants }: { game: Game; partici
             name="scope"
             value={b.scope}
             disabled={pending || b.count === 0 || !confirmed}
-            className={`w-full rounded-2xl py-4 font-bold transition active:scale-[0.98] disabled:opacity-50 ${b.className}`}
+            className={`w-full rounded-2xl py-4 font-bold transition active:scale-96 disabled:opacity-50 ${b.className}`}
           >
             {b.label}
           </button>
         ))}
       </form>
       {state.message && (
-        <p role="status" className={`text-center text-sm ${state.failed ? "text-red-300" : "text-gold"}`}>
+        <p role="status" className={`text-center text-sm ${state.failed ? "text-danger" : "text-gold"}`}>
           {state.message}
         </p>
       )}

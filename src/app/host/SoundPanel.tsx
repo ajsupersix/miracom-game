@@ -59,7 +59,7 @@ export default function SoundPanel() {
       </label>
       <div className="grid grid-cols-2 gap-3">
         <button aria-pressed={shown.muted} className={toggle(shown.muted)} onClick={() => save({ ...shown, muted: !shown.muted })}>
-          {shown.muted ? "🔇 음소거 중" : "🔊 음소거"}
+          {shown.muted ? "음소거 중" : "음소거"}
         </button>
         <button
           aria-pressed={shown.bgm_off}
@@ -70,7 +70,7 @@ export default function SoundPanel() {
         </button>
       </div>
       {failed && (
-        <p role="status" className="text-sm text-red-300">
+        <p role="status" className="text-sm text-danger">
           저장하지 못했습니다. 0006 마이그레이션 실행 여부와 네트워크를 확인해 주세요.
         </p>
       )}

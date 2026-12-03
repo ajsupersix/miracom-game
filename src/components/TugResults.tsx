@@ -132,7 +132,7 @@ export function PowerRanking({
 
   return (
     <section aria-label="파워 클리커" className="min-h-0">
-      <h3 className={`font-bold text-gold ${big ? "mb-6 text-[40px]" : "mb-2 text-lg"}`}>⚡ 파워 클리커 TOP {limit}</h3>
+      <h3 className={`font-bold text-gold ${big ? "mb-6 text-[40px]" : "mb-2 text-lg"}`}>파워 클리커 TOP {limit}</h3>
       {!rows && <p className={big ? "text-[32px] text-white/70" : "text-white/70"}>불러오는 중…</p>}
       {rows?.length === 0 && <p className={`text-white/70 ${big ? "text-[32px]" : ""}`}>아직 기록이 없습니다.</p>}
       <ol className={big ? "mx-auto max-w-[1000px]" : "space-y-2"}>

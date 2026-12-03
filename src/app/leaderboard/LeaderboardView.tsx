@@ -35,7 +35,7 @@ export default function LeaderboardView({ games, stages, initial, userId }: Prop
 
   const statusOf = (id: string) => gameStatus(id, stages, state);
   const tabs: Tab[] = [
-    { id: TEAM_TAB, label: "🏆 팀 종합" },
+    { id: TEAM_TAB, label: "팀 종합" },
     ...games.map((g) => {
       const status = statusOf(g.id);
       return { id: g.id, label: g.title, badge: status === "live" ? ("live" as const) : status === "upcoming" ? ("soon" as const) : undefined };
@@ -98,7 +98,7 @@ export function Ranking({
     <section>
       <p className="mb-3 text-sm text-white/70">순위 기준: {rankLabel(game)}</p>
       {error && (
-        <p role="alert" className="mb-2 text-sm text-red-300">
+        <p role="alert" className="mb-2 text-sm text-danger">
           순위를 새로 불러오지 못했습니다. 자동으로 다시 시도합니다.
         </p>
       )}

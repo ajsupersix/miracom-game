@@ -200,13 +200,13 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
             </>
           )}
           {phase === "result" && result?.status === "rejected" && (
-            <p className="text-red-300">
+            <p className="text-danger">
               <strong className="block text-xl">기록 무효</strong>
               서버 확인 시간과 차이가 커서 반영되지 않았습니다. 네트워크 문제라면 진행자에게 알려 주세요.
             </p>
           )}
           {message && (
-            <p role="alert" className="text-red-300">
+            <p role="alert" className="text-danger">
               {message}
             </p>
           )}
@@ -257,7 +257,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
           else if (pressedIn === "sendFailed") void send();
           else void start();
         }}
-        className={`h-32 w-full touch-manipulation rounded-3xl text-4xl font-bold shadow-lg transition active:scale-[0.98] disabled:opacity-50 ${
+        className={`h-32 w-full touch-manipulation rounded-3xl text-4xl font-bold shadow-lg transition active:scale-96 disabled:opacity-50 ${
           phase === "running" ? "bg-gold text-ink" : "bg-brand text-white"
         }`}
       >

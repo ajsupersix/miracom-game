@@ -72,7 +72,7 @@ export default function DrawReveal({ bracket }: { bracket: TugBracket | null }) 
           role="status"
           aria-live="polite"
         >
-          <p className="gold-text text-[64px] font-bold">🎲 대진 추첨</p>
+          <p className="gold-text text-[64px] font-bold">대진 추첨</p>
           <div className="grid w-[1400px] grid-cols-2 gap-x-20 gap-y-12">
             {run.order.map((team, i) => {
               const entry = get(team);

@@ -27,7 +27,7 @@ export default function GameTabs({ tabs, selected, onSelect, className = "" }: P
           >
             {tab.label}
             {tab.badge === "live" && (
-              <span className="rounded bg-red-600 px-1.5 py-0.5 text-[0.65rem] font-bold leading-none text-white motion-safe:animate-pulse">
+              <span className="rounded bg-danger-fill px-1.5 py-0.5 text-[0.65rem] font-bold leading-none text-white motion-safe:animate-pulse">
                 LIVE
               </span>
             )}

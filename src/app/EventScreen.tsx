@@ -37,7 +37,7 @@ export default function EventScreen({ initial, initialInfo, games, userId, displ
   return (
     <>
       {error && (
-        <p role="alert" className="bg-red-900/60 px-4 py-2 text-center text-sm">
+        <p role="alert" className="bg-danger-fill/30 px-4 py-2 text-center text-sm">
           연결이 불안정합니다. 자동으로 다시 연결합니다.
         </p>
       )}

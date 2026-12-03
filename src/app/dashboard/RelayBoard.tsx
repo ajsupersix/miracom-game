@@ -69,7 +69,7 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
           {step.step === "answering" && <span className="text-[56px] font-bold gold-text">정답을 말해 주세요!</span>}
           {step.step === "judging" && <span className="text-[56px] font-bold text-white/80">판정 중…</span>}
           {done && (
-            <span className={`text-[64px] font-bold ${good ? "gold-text" : "text-red-300"}`}>
+            <span className={`text-[64px] font-bold ${good ? "gold-text" : "text-danger"}`}>
               {round.result ? RESULT_LABEL[round.result] : ""}
             </span>
           )}
@@ -86,7 +86,7 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
               <li
                 key={t.seq}
                 className={`truncate rounded-2xl px-5 py-2 text-[28px] ${
-                  now ? "bg-gold font-bold text-ink" : t.status === "skipped" ? "text-white/30 line-through" : "text-white/80"
+                  now ? "bg-gold font-bold text-ink" : t.status === "skipped" ? "text-white/55 line-through" : "text-white/80"
                 }`}
               >
                 <span className="mr-3 opacity-70">{t.seq}</span>
@@ -115,9 +115,9 @@ export function RelayStage({ round, step, strokes }: { round: RelayState; step: 
         >
           {seconds !== null && (
             <>
-              <p className={`text-[144px] font-bold leading-none tabular-nums ${ratio < 0.3 ? "text-red-300" : ""}`}>{seconds}</p>
+              <p className={`text-[144px] font-bold leading-none tabular-nums ${ratio < 0.3 ? "text-danger" : ""}`}>{seconds}</p>
               <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-white/15">
-                <div className={`h-full rounded-full ${ratio < 0.3 ? "bg-red-400" : "bg-gold"}`} style={{ width: `${ratio * 100}%` }} />
+                <div className={`h-full rounded-full ${ratio < 0.3 ? "bg-danger-line" : "bg-gold"}`} style={{ width: `${ratio * 100}%` }} />
               </div>
             </>
           )}
@@ -169,7 +169,7 @@ function AnswerBar({ round, step }: { round: RelayState; step: RelayStep }) {
       </motion.div>
       <p className="w-[250px] shrink-0 text-right">
         {done && good && <span className="block text-[64px] font-bold leading-tight text-gold">+{round.points}점!</span>}
-        {done && round.result === "foul" && <span className="block text-[32px] text-red-300">반칙 · 0점</span>}
+        {done && round.result === "foul" && <span className="block text-[32px] text-danger">반칙 · 0점</span>}
         {done && !good && round.result !== "foul" && <span className="block text-[40px] text-white/65">0점</span>}
         {round.hint_level >= 2 && (
           <span className="block text-2xl text-white/65">{done ? "힌트 사용 · 절반" : "정답 시 점수 절반"}</span>
