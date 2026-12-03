@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { loadTeams } from "@/lib/load-teams";
 import { parseEmails } from "@/lib/teams";
+import { describeError } from "@/app/host/errors";
 
 type Result = { message: string; failed: boolean };
 
@@ -12,14 +13,8 @@ async function teamRpc(fn: string, args: Record<string, unknown>, done: string):
   const supabase = await createClient();
   const { error } = await supabase.rpc(fn, args);
   if (error) {
-    return {
-      failed: true,
-      message: error.message.includes("NOT_ADMIN")
-        ? "관리자 권한이 없습니다."
-        : error.message.includes("STAGE_LIVE")
-          ? "게임 진행 중에는 팀을 옮길 수 없습니다."
-          : "저장하지 못했습니다. 입력을 확인하고 다시 시도해 주세요.",
-    };
+    console.error("[admin-action]", fn, error.code, error.message, error.details ?? "");
+    return { failed: true, message: describeError(error, { STAGE_LIVE: "게임 진행 중에는 팀을 옮길 수 없습니다." }) };
   }
   refresh();
   return { failed: false, message: done };
@@ -73,12 +68,8 @@ export async function resetGame(_prev: { message: string; failed: boolean }, for
   });
 
   if (error) {
-    return {
-      failed: true,
-      message: error.message.includes("NOT_ADMIN")
-        ? "관리자 권한이 없습니다."
-        : "초기화하지 못했습니다. 다시 시도해 주세요.",
-    };
+    console.error("[admin-action] admin_reset", error.code, error.message, error.details ?? "");
+    return { failed: true, message: describeError(error) };
   }
   refresh();
   return { failed: false, message: `${data}명을 초기화했습니다.` };

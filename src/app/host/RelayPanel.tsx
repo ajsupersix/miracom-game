@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTeams } from "@/components/TeamsProvider";
 import { useRelay } from "@/hooks/useRelay";
-import { useOnlineUsers } from "@/hooks/usePresence";
 import { RESULT_LABEL } from "@/lib/relay";
 import { createClient } from "@/lib/supabase/client";
 import type { RelayResult, RelayTeamSummary } from "@/lib/types";
+import { ERRORS, reportError } from "./errors";
 import { useHostRun, type Run } from "./run";
 
 type Difficulty = "easy" | "normal";
@@ -35,15 +35,22 @@ export default function RelayPanel({
   live,
   busy,
   run,
+  failed,
+  online,
 }: {
   stageVersion: number;
   live: boolean;
   ended: boolean;
   busy: boolean;
   run: Run;
+  /** 마지막 실패의 원래 오류 문구 (useHostRun) */
+  failed: string;
+  /** 접속 중인 사용자 id. HostPanel이 한 번만 구독해서 넘긴다. */
+  online: string[];
 }) {
   const teams = useTeams();
-  const online = useOnlineUsers();
+  // 접속 인원이 부족해 실패한 추첨. 호스트가 경고를 보고 "팀원 전체로 진행"을 누르면 접속 목록 없이 다시 부른다.
+  const [lastDraw, setLastDraw] = useState<{ fn: string; args: Record<string, unknown> } | null>(null);
   const { round, step, serverNow, reload } = useRelay({ watch: true, version: stageVersion });
   const [overview, setOverview] = useState<Overview | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
@@ -90,8 +97,14 @@ export default function RelayPanel({
   const points = overview?.settings.points ?? 25;
   const announced = !!round?.announce_at && serverNow >= Date.parse(round.announce_at);
 
+  async function draw(fn: string, args: Record<string, unknown>) {
+    setLastDraw({ fn, args });
+    await act(fn, { ...args, p_online: online });
+  }
+  const short = !!lastDraw && failed.includes("NOT_ENOUGH_PLAYERS");
+
   async function prepare(team: string) {
-    await act("host_rr_prepare", { p_team: team, p_online: online });
+    await draw("host_rr_prepare", { p_team: team });
   }
 
   async function judge(result: RelayResult) {
@@ -133,6 +146,20 @@ export default function RelayPanel({
         <p className="text-xs text-white/65">
           팀을 누르면 그 팀의 접속 중인 팀원({online.length}명 접속)으로 정답자와 그리기 순서를 추첨합니다.
         </p>
+        {short && lastDraw && (
+          <div role="alert" className="space-y-2 rounded-xl border border-gold/60 bg-gold/10 p-3">
+            <p className="text-gold">
+              접속이 확인된 팀원이 2명 미만입니다. 휴대폰 화면이 꺼져 있을 수 있습니다. 팀원이 모두 있다면 그대로 진행하세요.
+            </p>
+            <button
+              disabled={busy}
+              className={`${btn} w-full bg-gold text-ink`}
+              onClick={() => act(lastDraw.fn, { ...lastDraw.args, p_online: null })}
+            >
+              접속 확인 없이 팀원 전체로 진행
+            </button>
+          </div>
+        )}
       </div>
 
       {round && (
@@ -174,7 +201,7 @@ export default function RelayPanel({
               <button
                 disabled={busy}
                 className={`${btn} bg-white/10`}
-                onClick={() => act("host_rr_redraw", { p_round_id: round.round_id, p_online: online })}
+                onClick={() => draw("host_rr_redraw", { p_round_id: round.round_id })}
               >
                 다시 추첨
               </button>
@@ -325,9 +352,12 @@ function RelaySettings({
   };
   const input = "mt-1 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-3 font-bold outline-none focus:border-gold";
   const set = (patch: Partial<typeof v>) => setDraft({ ...v, ...patch });
-  const valid =
-    Number(v.draw) >= 3 && Number(v.draw) <= 60 && Number(v.answer) >= 3 && Number(v.answer) <= 60 &&
-    Number.isInteger(rounds) && rounds >= 1 && rounds <= 10 && Number(v.points) >= 0 && Number(v.points) <= 1000;
+  // 서버 함수는 정수만 받는다. 7.5 같은 값은 여기서 막는다.
+  const between = (value: string | number, min: number, max: number) => {
+    const n = Number(value);
+    return Number.isInteger(n) && n >= min && n <= max;
+  };
+  const valid = between(v.draw, 3, 60) && between(v.answer, 3, 60) && between(rounds, 1, 10) && between(v.points, 0, 1000);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -390,6 +420,11 @@ function RelaySettings({
       <button disabled={busy || locked || !valid || !draft} className={`${btn} w-full bg-brand`}>
         설정 저장
       </button>
+      {draft && !valid && (
+        <p role="status" className="text-sm text-danger">
+          {ERRORS.INVALID_SETTINGS} 소수점 없이 입력해 주세요.
+        </p>
+      )}
       {locked && <p className="text-xs text-white/65">라운드가 진행 중일 때는 판정 후에 저장하세요.</p>}
     </form>
   );
@@ -421,7 +456,7 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
     if (list.length === 0) return;
     const { data, error } = await createClient().rpc("host_rr_add_words", { p_words: list, p_difficulty: difficulty });
     if (error) {
-      setNote("등록하지 못했습니다. 제시어는 1~40자, 한 번에 500줄까지입니다.");
+      setNote(reportError("host_rr_add_words", error, { INVALID_WORDS: "등록하지 못했습니다. 제시어는 1~40자, 한 번에 500줄까지입니다." }));
       return;
     }
     setNote(`${data}개를 등록했습니다.${Number(data) < list.length ? ` (중복·잘못된 ${list.length - Number(data)}개 제외)` : ""}`);
@@ -483,10 +518,11 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
                     className="rounded-lg border border-white/20 px-2 py-1"
                     disabled={busy}
                     onClick={async () => {
-                      await createClient().rpc("host_rr_set_difficulty", {
+                      const { error } = await createClient().rpc("host_rr_set_difficulty", {
                         p_id: word.id,
                         p_difficulty: word.difficulty === "easy" ? "normal" : "easy",
                       });
+                      if (error) setNote(reportError("host_rr_set_difficulty", error));
                       await Promise.all([load(), refresh()]);
                     }}
                   >
@@ -497,7 +533,7 @@ function RelayWords({ overview, busy, refresh }: { overview: Overview | null; bu
                     disabled={busy || word.used}
                     onClick={async () => {
                       const { error } = await createClient().rpc("host_rr_delete_word", { p_id: word.id });
-                      setNote(error ? "이미 사용한 단어는 지울 수 없습니다." : `“${word.word}”을(를) 지웠습니다.`);
+                      setNote(error ? reportError("host_rr_delete_word", error) : `“${word.word}”을(를) 지웠습니다.`);
                       await Promise.all([load(), refresh()]);
                     }}
                   >

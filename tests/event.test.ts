@@ -135,6 +135,13 @@ describe("팀 배정", () => {
     const users = await as(HOST, "select display_name from admin_users() where team is null order by 1");
     expect(users).toEqual([{ display_name: "사회자" }, { display_name: "새사람" }]);
     await expect(as(NEW, "select * from admin_users()")).rejects.toThrow("NOT_ADMIN");
+    // 마지막 접속 시각: 본인 것만 갱신되고 관리자 목록에 보인다.
+    const seen = async () =>
+      (await as<{ last_seen_at: string | null }>(HOST, "select last_seen_at from admin_users() where user_id = $1", [NEW]))[0]
+        .last_seen_at;
+    expect(await seen()).toBeNull();
+    await as(NEW, "select touch_seen()");
+    expect(await seen()).not.toBeNull();
     await expect(as(NEW, "insert into team_members values (auth.uid(), 'A')")).rejects.toThrow(/permission denied/);
   });
 });

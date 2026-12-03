@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useSoundSettings } from "@/hooks/useSoundSettings";
 import { createClient } from "@/lib/supabase/client";
 import type { SoundSettings } from "@/lib/types";
+import { reportError } from "./errors";
 
 const SAVE_DELAY_MS = 250;
 
@@ -11,7 +12,7 @@ const SAVE_DELAY_MS = 250;
 export default function SoundPanel() {
   const { settings: remote, reload } = useSoundSettings();
   const [draft, setDraft] = useState<SoundSettings | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef(0);
   const shown = draft ?? remote;
@@ -26,9 +27,9 @@ export default function SoundPanel() {
         p_muted: next.muted,
         p_bgm_off: next.bgm_off,
       });
-      if (error) setFailed(true);
+      if (error) setFailed(reportError("host_set_sound", error));
       else {
-        setFailed(false);
+        setFailed("");
         await reload();
       }
       // 그 사이 다시 조작했다면 최신 조작을 그대로 보여 준다.
@@ -71,7 +72,7 @@ export default function SoundPanel() {
       </div>
       {failed && (
         <p role="status" className="text-sm text-danger">
-          저장하지 못했습니다. 0006 마이그레이션 실행 여부와 네트워크를 확인해 주세요.
+          {failed}
         </p>
       )}
       <p className="text-xs text-white/65">

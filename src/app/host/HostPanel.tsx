@@ -4,6 +4,7 @@ import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TugScene from "@/components/TugScene";
 import { useEventInfo } from "@/hooks/useEventInfo";
 import { useEventState } from "@/hooks/useEventState";
+import { useOnlineUsers } from "@/hooks/usePresence";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTug } from "@/hooks/useTug";
 import type { EventInfo } from "@/lib/event-info";
@@ -37,7 +38,9 @@ export default function HostPanel({
   const bonus = useTeamBonus();
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
-  const { run, busy, message } = useHostRun(reload);
+  const { run, busy, message, failed } = useHostRun(reload);
+  // 접속 현황 채널은 한 화면에서 한 번만 연다. (두 번 열면 먼저 연 쪽이 멈춘다.)
+  const presence = useOnlineUsers();
 
   const index = stages.findIndex((s) => s.id === state.stage_id);
   const game = games.find((g) => g.id === state.game_id);
@@ -145,13 +148,13 @@ export default function HostPanel({
             </p>
           )}
 
-          <OnlineSummary />
+          <OnlineSummary presence={presence} />
         </div>
 
         {/* 현재 스테이지 게임의 진행 버튼만 보인다. */}
         <div className="space-y-6">
           {game?.config.engine === "relay" && (
-            <RelayPanel stageVersion={state.version} live={live} ended={ended} busy={busy} run={run} />
+            <RelayPanel stageVersion={state.version} live={live} ended={ended} busy={busy} run={run} failed={failed} online={presence.online} />
           )}
 
           {game?.config.engine === "tug" && (

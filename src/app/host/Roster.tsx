@@ -5,14 +5,25 @@ import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { useOnlineUsers } from "@/hooks/usePresence";
 import { createClient } from "@/lib/supabase/client";
 import type { Team, TeamUser } from "@/lib/types";
+import { deleteParticipant } from "./admin/actions";
 
 const METHOD = { email: "사전배정", self: "직접선택(이전)", admin: "관리자배정" };
+
+/** 마지막 접속 시각을 "3분 전"처럼 읽기 쉽게 바꾼다. */
+function ago(iso: string | null | undefined) {
+  if (!iso) return "접속 기록 없음";
+  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return "방금 전";
+  if (minutes < 60) return `${minutes}분 전`;
+  return `${Math.floor(minutes / 60)}시간 전`;
+}
 
 /** 접속 현황과 참가자 팀 배정. 팀은 호스트만 정한다. */
 export default function Roster({ live }: { live: boolean }) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
-  const online = useOnlineUsers();
+  const { online, connected: presenceOk } = useOnlineUsers();
+  const [removing, setRemoving] = useState<string | null>(null);
   const [users, setUsers] = useState<TeamUser[]>([]);
   // 저장 중인 변경. 서버 응답 전에도 누른 팀이 선택된 것으로 보인다.
   const [saving, setSaving] = useState<Record<string, Team | null>>({});
@@ -42,9 +53,8 @@ export default function Roster({ live }: { live: boolean }) {
   const assigned = players
     .filter((u) => u.team !== null)
     .sort((a, b) => TEAM_IDS.indexOf(a.team!) - TEAM_IDS.indexOf(b.team!));
-  const teamOf = new Map(users.map((u) => [u.user_id, u.team]));
-  const connected = (team: Team | null) =>
-    online.filter((id) => !users.find((u) => u.user_id === id)?.is_admin && (teamOf.get(id) ?? null) === team).length;
+  const onlinePlayers = players.filter((u) => online.includes(u.user_id));
+  const connected = (team: Team | null) => onlinePlayers.filter((u) => u.team === team).length;
   const named = unassigned.filter((u) => u.display_name).length;
 
   async function move(user: TeamUser, team: Team | null) {
@@ -93,18 +103,36 @@ export default function Roster({ live }: { live: boolean }) {
     );
   }
 
+  async function remove(user: TeamUser) {
+    const name = user.display_name ?? user.email ?? "이 참가자";
+    if (!window.confirm(`${name}님의 계정과 기록을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`)) return;
+    setRemoving(user.user_id);
+    const result = await deleteParticipant(user.user_id);
+    setRemoving(null);
+    if (result.failed) setErrors((prev) => ({ ...prev, [user.user_id]: result.message }));
+    await load();
+  }
+
   const row = (u: TeamUser) => {
     const pending = Object.hasOwn(saving, u.user_id);
     const selected = pending ? saving[u.user_id] : u.team;
     const locked = live && u.team !== null;
     const name = u.display_name ?? "(이름 미확인)";
+    const isOnline = online.includes(u.user_id);
     return (
       <li key={u.user_id} className="space-y-2 py-3">
         <p className="flex items-center justify-between gap-2">
           <span className="min-w-0">
-            <span className="block truncate font-bold">
-              {name}
-              {online.includes(u.user_id) && <span className="ml-2 text-xs font-normal text-gold">접속 중</span>}
+            <span className="flex items-center gap-2">
+              {/* 접속 상태는 색 점과 글자로 함께 보인다. (색만으로 구분하지 않는다) */}
+              <span
+                aria-hidden
+                className={`size-2.5 shrink-0 rounded-full ${isOnline ? "bg-emerald-400" : "border-2 border-white/55"}`}
+              />
+              <span className="truncate font-bold">{name}</span>
+              <span className={`shrink-0 text-xs ${isOnline ? "text-emerald-300" : "text-white/65"}`}>
+                {isOnline ? "접속" : `끊김 · ${ago(u.last_seen_at)}`}
+              </span>
             </span>
             <span className="block truncate text-xs text-white/65">{u.email ?? "이메일 없음"}</span>
           </span>
@@ -118,28 +146,39 @@ export default function Roster({ live }: { live: boolean }) {
           </span>
         </p>
         {/* 선택된 칸만 색으로 채운다. */}
-        <div role="radiogroup" aria-label={`${name} 팀`} className="grid grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1 sm:grid-cols-5">
-          {[...TEAM_IDS, null].map((id) => {
-            const on = selected === id;
-            return (
-              <button
-                key={id ?? "none"}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                disabled={pending || locked}
-                onClick={() => !on && move(u, id)}
-                className={`truncate rounded-xl border-2 px-2 py-2 text-sm font-bold transition disabled:cursor-not-allowed ${
-                  on
-                    ? `border-white text-white ${id ? teams[id].bg : "bg-neutral-500"}`
-                    : `border-transparent text-white/70 ${locked ? "opacity-30" : "hover:bg-white/10"}`
-                }`}
-              >
-                {on && "✓ "}
-                {id ? teams[id].name : "미배정"}
-              </button>
-            );
-          })}
+        <div className="flex gap-2">
+          <div role="radiogroup" aria-label={`${name} 팀`} className="grid flex-1 grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1 sm:grid-cols-5">
+            {[...TEAM_IDS, null].map((id) => {
+              const on = selected === id;
+              return (
+                <button
+                  key={id ?? "none"}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  disabled={pending || locked}
+                  onClick={() => !on && move(u, id)}
+                  className={`truncate rounded-xl border-2 px-2 py-2 text-sm font-bold transition disabled:cursor-not-allowed ${
+                    on
+                      ? `border-white text-white ${id ? teams[id].bg : "bg-neutral-500"}`
+                      : `border-transparent text-white/70 ${locked ? "opacity-30" : "hover:bg-white/10"}`
+                  }`}
+                >
+                  {on && "✓ "}
+                  {id ? teams[id].name : "미배정"}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => remove(u)}
+            disabled={removing !== null || live}
+            title={live ? "게임 진행 중에는 삭제할 수 없습니다." : undefined}
+            className="shrink-0 rounded-xl border border-danger-line/60 px-3 text-sm font-bold text-danger transition active:scale-96 disabled:opacity-30"
+          >
+            {removing === u.user_id ? "삭제 중…" : "삭제"}
+          </button>
         </div>
         {errors[u.user_id] && (
           <p role="alert" className="text-sm text-danger">
@@ -154,7 +193,8 @@ export default function Roster({ live }: { live: boolean }) {
     <>
       <section>
         <h2 className="mb-2 text-xl font-bold">
-          접속 중 <span className="text-gold">{online.length}명</span>
+          접속 중 <span className="text-gold">{onlinePlayers.length}명</span>
+          <span className="ml-2 text-base font-normal text-white/70">/ 가입 {players.length}명</span>
         </h2>
         <p className="flex flex-wrap gap-4 tabular-nums">
           {TEAM_IDS.map((id) => (
@@ -164,7 +204,14 @@ export default function Roster({ live }: { live: boolean }) {
           ))}
           <span className="text-white/70">미배정 {connected(null)}명</span>
         </p>
-        <p className="mt-1 text-xs text-white/65">참가자 화면이나 리더보드를 열어 둔 사람입니다.</p>
+        <p className="mt-1 text-xs text-white/65">
+          참가자 화면·대기 화면·리더보드를 열어 둔 참가자입니다. (호스트·관리자 제외) 휴대폰 화면이 꺼지면 끊김으로 보일 수 있습니다.
+        </p>
+        {!presenceOk && (
+          <p role="alert" className="mt-1 text-sm text-danger">
+            접속 현황 연결이 끊겼습니다. 다시 연결하는 중입니다.
+          </p>
+        )}
       </section>
 
       <section aria-label="팀 배정" className="space-y-4">

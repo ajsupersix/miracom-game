@@ -1,8 +1,8 @@
 import { requireHost } from "@/lib/host-auth";
-import type { Game, Participant } from "@/lib/types";
+import type { Game, Participant, TeamUser } from "@/lib/types";
 import AdminTab from "./AdminTab";
 
-/** 관리: 기록 초기화. 행사 중에는 쓰지 않는다. */
+/** 관리: 기록 초기화, 가입자 삭제. 행사 중에는 쓰지 않는다. */
 export default async function HostAdminPage() {
   const { supabase } = await requireHost("/host/admin");
   const games = await supabase.from("games").select("*").eq("mode", "individual").order("sort_order").returns<Game[]>();
@@ -14,5 +14,8 @@ export default async function HostAdminPage() {
       return { game, participants: data as Participant[] };
     }),
   );
-  return <AdminTab sections={sections} />;
+  const users = await supabase.rpc("admin_users");
+  if (users.error) throw new Error(users.error.message);
+  const participantCount = (users.data as TeamUser[]).filter((u) => !u.is_admin).length;
+  return <AdminTab sections={sections} participantCount={participantCount} />;
 }

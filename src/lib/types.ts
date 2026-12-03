@@ -163,6 +163,8 @@ export type TeamUser = {
   method: "email" | "self" | "admin" | null;
   /** 호스트·관리자 계정은 참가자 배정 대상이 아니다. */
   is_admin: boolean;
+  /** 참가자 화면이 마지막으로 접속을 알린 시각. 0017 이전 DB에서는 없다. */
+  last_seen_at?: string | null;
 };
 
 // ── 릴레이 그림 퀴즈 ─────────────────────────────────────────

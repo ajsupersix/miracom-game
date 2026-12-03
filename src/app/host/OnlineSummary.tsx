@@ -2,21 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
-import { useOnlineUsers } from "@/hooks/usePresence";
+import type { Presence } from "@/hooks/usePresence";
 import { createClient } from "@/lib/supabase/client";
 import type { Team, TeamUser } from "@/lib/types";
 import Link from "next/link";
 
-/** 진행 화면용 접속 현황: 팀별 접속자 수와 팀 미배정 인원. 미배정이 있으면 팀 배정 탭으로 안내한다. */
-export default function OnlineSummary() {
+/**
+ * 진행 화면용 접속 현황: 가입자 / 현재 접속 / 팀 배정을 나눠 보이고, 팀별로 "접속 / 배정" 인원을 보인다.
+ * 숫자는 모두 호스트·관리자 계정을 뺀 참가자 기준이다. 미배정이 있으면 팀 배정 탭으로 안내한다.
+ */
+export default function OnlineSummary({ presence }: { presence: Presence }) {
   const teams = useTeams();
   const { ids } = useTeamBook();
-  const online = useOnlineUsers();
   const [users, setUsers] = useState<TeamUser[]>([]);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
-    const { data } = await createClient().rpc("admin_users");
+    const { data, error } = await createClient().rpc("admin_users");
     if (data) setUsers(data as TeamUser[]);
+    setLoadError(error ? `참가자 목록을 불러오지 못했습니다. (코드 ${error.code || "없음"})` : "");
   }, []);
   useEffect(() => {
     const first = setTimeout(load, 0);
@@ -28,19 +32,35 @@ export default function OnlineSummary() {
   }, [load, teams.revision]);
 
   const players = users.filter((u) => !u.is_admin);
-  const unassigned = players.filter((u) => u.team === null).length;
-  const teamOf = new Map(users.map((u) => [u.user_id, u]));
-  const connected = (team: Team) => online.filter((id) => teamOf.get(id)?.is_admin === false && teamOf.get(id)?.team === team).length;
+  const onlineIds = new Set(presence.online);
+  const onlinePlayers = players.filter((u) => onlineIds.has(u.user_id));
+  const assigned = players.filter((u) => u.team !== null).length;
+  const unassigned = players.length - assigned;
+  const count = (list: TeamUser[], team: Team) => list.filter((u) => u.team === team).length;
 
   return (
-    <section className="space-y-3 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">
-        접속 중 <span className="text-gold">{online.length}명</span>
-      </h2>
+    <section className="space-y-3 rounded-3xl surface p-8" aria-label="접속 현황">
+      <dl className="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <dt className="text-white/70">가입자</dt>
+          <dd className="text-3xl font-bold tabular-nums">{players.length}명</dd>
+        </div>
+        <div>
+          <dt className="text-white/70">현재 접속</dt>
+          <dd className="text-3xl font-bold text-gold tabular-nums">{onlinePlayers.length}명</dd>
+        </div>
+        <div>
+          <dt className="text-white/70">팀 배정됨</dt>
+          <dd className="text-3xl font-bold tabular-nums">{assigned}명</dd>
+        </div>
+      </dl>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-1 tabular-nums">
         {ids.map((id) => (
-          <li key={id} className={`truncate ${teams[id].text}`}>
-            {teams[id].name} {connected(id)}명
+          <li key={id} className="flex justify-between gap-2">
+            <span className={`truncate ${teams[id].text}`}>{teams[id].name}</span>
+            <span className="shrink-0">
+              접속 {count(onlinePlayers, id)} / 배정 {count(players, id)}
+            </span>
           </li>
         ))}
       </ul>
@@ -52,6 +72,16 @@ export default function OnlineSummary() {
           </Link>
         )}
       </p>
+      {!presence.connected && (
+        <p role="alert" className="text-danger">
+          접속 현황 연결이 끊겼습니다. 다시 연결하는 중입니다. 게임 진행은 계속할 수 있습니다.
+        </p>
+      )}
+      {loadError && (
+        <p role="alert" className="text-danger">
+          {loadError}
+        </p>
+      )}
     </section>
   );
 }

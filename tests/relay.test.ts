@@ -88,6 +88,12 @@ describe("라운드 준비", () => {
     await expect(as(A, "select host_rr_prepare('A', $1)", [TEAM_A])).rejects.toThrow("NOT_ADMIN");
   });
 
+  it("접속 목록 없이(null) 준비하면 접속 확인 없이 팀원 전체에서 뽑는다", async () => {
+    await as(HOST, "select host_rr_prepare('A', null)");
+    const s = (await state(HOST))!;
+    expect(new Set([s.guesser!.id, ...s.turns.map((x) => x.user_id)])).toEqual(new Set(TEAM_A));
+  });
+
   it("정답자 다시 추첨은 시작 전에만 되고, 순서와 정답자는 접속자 안에서 바뀐다", async () => {
     const round = await prepare();
     await as(HOST, "select host_rr_redraw($1, $2)", [round, [A, A2]]);
@@ -376,6 +382,12 @@ describe("단어 관리", () => {
     await prepare();
     const used = (await as<{ id: string; used: boolean }>(HOST, "select id, used from host_rr_words()")).find((w) => w.used)!;
     await expect(as(HOST, "select host_rr_delete_word($1)", [used.id])).rejects.toThrow("WORD_IN_USE");
+  });
+
+  it("설정을 저장하면 값이 바뀐다", async () => {
+    await as(HOST, "select host_rr_set_settings(20, 15, 3, 40, $1)", [["normal"]]);
+    const [s] = (await db.query("select draw_seconds, answer_seconds, rounds_per_team, points from rr_settings")).rows;
+    expect(s).toEqual({ draw_seconds: 20, answer_seconds: 15, rounds_per_team: 3, points: 40 });
   });
 
   it("설정 값 범위를 검사한다", async () => {

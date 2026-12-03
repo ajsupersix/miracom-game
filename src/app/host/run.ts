@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { ERRORS } from "./errors";
+import { reportError } from "./errors";
 
 export type Run = (fn: string, args?: Record<string, unknown>) => Promise<boolean>;
 
@@ -10,15 +10,18 @@ export type Run = (fn: string, args?: Record<string, unknown>) => Promise<boolea
 export function useHostRun(after?: () => Promise<unknown> | unknown) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  // 마지막 실패의 원래 오류 문구. 특정 오류(예: NOT_ENOUGH_PLAYERS)에 따라 다른 버튼을 보여 줄 때 쓴다.
+  const [failed, setFailed] = useState("");
 
   const run: Run = useCallback(
     async (fn, args) => {
       setBusy(true);
       setMessage("");
+      setFailed("");
       const { error } = await createClient().rpc(fn, args);
       if (error) {
-        const code = Object.keys(ERRORS).find((c) => error.message.includes(c));
-        setMessage(code ? ERRORS[code] : "처리하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
+        setMessage(reportError(fn, error));
+        setFailed(error.message);
       }
       await after?.();
       setBusy(false);
@@ -27,5 +30,5 @@ export function useHostRun(after?: () => Promise<unknown> | unknown) {
     [after],
   );
 
-  return { run, busy, message, setMessage };
+  return { run, busy, message, setMessage, failed };
 }

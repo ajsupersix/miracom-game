@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { isHttpsUrl, pickEventText, type EventInfo, type EventText } from "@/lib/event-info";
 import { createClient } from "@/lib/supabase/client";
+import { reportError } from "./errors";
 
 const ERRORS: Record<string, string> = {
   NOT_ADMIN: "관리자 권한이 없습니다.",
@@ -46,11 +47,7 @@ export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
     });
     setSaving(false);
     if (error) {
-      const code = Object.keys(ERRORS).find((c) => error.message.includes(c));
-      return setMessage({
-        text: code ? ERRORS[code] : "저장하지 못했습니다. 0007 마이그레이션 실행 여부와 네트워크를 확인해 주세요.",
-        ok: false,
-      });
+      return setMessage({ text: reportError("host_set_event_info", error, ERRORS), ok: false });
     }
     setForm((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [k, v.trim()])) as EventText);
     setMessage({ text: "저장했습니다. 화면에 바로 반영됩니다.", ok: true });

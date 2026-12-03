@@ -5,9 +5,10 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따�
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0016`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0017`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
-4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다. secret(service role) 키는 앱에 필요 없으니 넣지 마세요. (7의 리허설 스크립트를 실행할 때만 환경 변수로 잠깐 사용합니다.)
+4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다.
+5. 관리 탭의 **가입자 삭제**를 쓰려면 secret 키를 **Vercel 환경 변수** `SUPABASE_SECRET_KEY`(Production, 이름에 `NEXT_PUBLIC_`을 붙이지 않음)에 등록합니다. 이 키는 Server Action에서만 쓰이고 브라우저로 보내지지 않습니다. 없으면 삭제 기능만 동작하지 않습니다.
 
 ## 2. 로그인 설정 (Google, 카카오)
 
@@ -288,3 +289,8 @@ npm run seed:proverbs -- --check      # 파일만 검사 (키 필요 없음)
 npm run seed:proverbs -- --dry-run    # 무엇이 추가될지만 보기
 ```
 서비스 키는 환경 변수로만 받고 파일에 저장하지 않습니다. `data/proverbs.json`의 `difficulty`는 `easy`/`normal`이며 테이블 값과 같습니다.
+
+### 1203 수정 (`0017_fix_1203.sql`)
+- 릴레이 설정 저장 오류 수정: `host_rr_set_settings`의 UPDATE에 WHERE가 없어 Supabase API가 막았습니다(코드 21000). 테스트 DB에는 이 검사가 없어서 `tests/migrations.test.ts`가 WHERE 누락을 대신 잡습니다.
+- 릴레이 추첨: 접속이 확인된 팀원이 2명 미만이면 호스트 화면에 경고와 "접속 확인 없이 팀원 전체로 진행" 버튼이 나옵니다.
+- 참가자별 마지막 접속 시각(`profiles.last_seen_at`)을 남겨 팀 배정 탭에 "끊김 · 3분 전"처럼 보입니다.

@@ -6,6 +6,7 @@ import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import { QUICK_POINTS, QUICK_REASONS, signed } from "@/lib/bonus";
 import { createClient } from "@/lib/supabase/client";
 import type { Team, TeamBonus } from "@/lib/types";
+import { reportError } from "./errors";
 
 const ERRORS: Record<string, string> = {
   NOT_ADMIN: "관리자 권한이 없습니다.",
@@ -34,11 +35,7 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
     const { error } = await createClient().rpc(fn, args);
     setBusy(false);
     if (error) {
-      const code = Object.keys(ERRORS).find((c) => error.message.includes(c));
-      setMessage({
-        text: code ? ERRORS[code] : "처리하지 못했습니다. 0009 마이그레이션 실행 여부와 네트워크를 확인해 주세요.",
-        ok: false,
-      });
+      setMessage({ text: reportError(fn, error, ERRORS), ok: false });
       return false;
     }
     setMessage({ text: done, ok: true });
