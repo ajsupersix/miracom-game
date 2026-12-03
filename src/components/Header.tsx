@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LeaderboardLink from "./LeaderboardLink";
 import Logo from "./Logo";
 
 export default function Header({ displayName }: { displayName: string }) {
@@ -12,9 +13,7 @@ export default function Header({ displayName }: { displayName: string }) {
           <Link href="/" className="inline-flex min-h-12 items-center px-3">
             게임
           </Link>
-          <Link href="/leaderboard" className="inline-flex min-h-12 items-center px-3">
-            리더보드
-          </Link>
+          <LeaderboardLink />
           <form action="/auth/signout" method="post">
             <button className="inline-flex min-h-12 items-center px-3 text-white/65" title={`${displayName} 님`}>
               로그아웃

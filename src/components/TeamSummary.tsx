@@ -5,12 +5,11 @@ import TeamName from "@/components/TeamName";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TeamBadge from "@/components/TeamBadge";
 import { bonusByReason, bonusTotals, signed } from "@/lib/bonus";
-import type { GameStatus } from "@/lib/leaderboard";
 import type { Game, Team, TeamBonus, TeamGameScore, TeamScore } from "@/lib/types";
 
 type Props = {
+  /** 결과를 공개한 게임만 넘긴다. */
   games: Game[];
-  statusOf: (gameId: string) => GameStatus;
   totals: TeamScore[] | null;
   gameScores: TeamGameScore[] | null;
   /** 응원 점수 내역(취소 포함). 없으면 응원 점수 항목을 보여 주지 않는다. */
@@ -18,7 +17,7 @@ type Props = {
 };
 
 /** 팀 종합: 팀별 누적 점수와 게임별 획득 점수 */
-export default function TeamSummary({ games, statusOf, totals, gameScores, bonus }: Props) {
+export default function TeamSummary({ games, totals, gameScores, bonus }: Props) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
   const cell = "px-3 py-2";
@@ -44,32 +43,21 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
           </tr>
         </thead>
         <tbody>
-          {games.map((game) => {
-            const revealed = gameScores?.some((s) => s.game_id === game.id) ?? false;
-            const status = statusOf(game.id);
-            return (
-              <tr key={game.id} className="bg-white/5">
-                <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>
-                  {game.title}
-                  {!revealed && (
-                    <span className="ml-2 text-xs font-normal text-white/65">
-                      {status === "live" ? "진행 중" : status === "upcoming" ? "곧 시작" : "집계 전"}
-                    </span>
-                  )}
-                </th>
-                {TEAM_IDS.map((team, i) => (
-                  <td
-                    key={team}
-                    className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""} ${
-                      revealed ? "" : "text-white/55"
-                    }`}
-                  >
-                    {revealed ? `+${gameScores?.find((s) => s.game_id === game.id && s.team === team)?.points ?? 0}` : "–"}
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
+          {games.map((game) => (
+            <tr key={game.id} className="bg-white/5">
+              <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>
+                {game.title}
+              </th>
+              {TEAM_IDS.map((team, i) => (
+                <td
+                  key={team}
+                  className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""}`}
+                >
+                  +{gameScores?.find((s) => s.game_id === game.id && s.team === team)?.points ?? 0}
+                </td>
+              ))}
+            </tr>
+          ))}
           {bonusSum && (
             <tr className="bg-white/5">
               <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>

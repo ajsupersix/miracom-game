@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { createClient } from "@/lib/supabase/client";
@@ -234,9 +233,6 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
             })}
           </ol>
         )}
-        <Link href="/leaderboard" className="mt-2 inline-flex min-h-12 items-center px-4 text-sm text-white/70 underline underline-offset-4">
-          리더보드 보기
-        </Link>
       </section>
 
       <button

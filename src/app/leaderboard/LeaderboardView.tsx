@@ -15,7 +15,7 @@ import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamGameScores } from "@/hooks/useTeamGameScores";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { useTugResults } from "@/hooks/useTugResults";
-import { gameStatus, type GameStatus, type StageInfo } from "@/lib/leaderboard";
+import { gameStatus, type StageInfo } from "@/lib/leaderboard";
 import { MEDALS } from "@/lib/medals";
 import type { EventState, Game } from "@/lib/types";
 
@@ -33,24 +33,26 @@ export default function LeaderboardView({ games, stages, initial, userId }: Prop
   const [selected, setSelected] = useState(TEAM_TAB);
   useTrackPresence();
 
-  const statusOf = (id: string) => gameStatus(id, stages, state);
-  const tabs: Tab[] = [
-    { id: TEAM_TAB, label: "팀 종합" },
-    ...games.map((g) => {
-      const status = statusOf(g.id);
-      return { id: g.id, label: g.title, badge: status === "live" ? ("live" as const) : status === "upcoming" ? ("soon" as const) : undefined };
-    }),
-  ];
-  const game = games.find((g) => g.id === selected);
+  // 사회자가 결과를 공개한 게임만 진행 순서대로 보여 준다.
+  const revealed = new Set(gameScores?.map((s) => s.game_id));
+  const shown = games.filter((g) => revealed.has(g.id));
+  const tabs: Tab[] = [{ id: TEAM_TAB, label: "팀 종합" }, ...shown.map((g) => ({ id: g.id, label: g.title }))];
+  const game = shown.find((g) => g.id === selected);
 
   return (
     <>
       <GameTabs tabs={tabs} selected={selected} onSelect={setSelected} />
       <div role="tabpanel" className="mt-4">
         {!game ? (
-          <TeamSummary games={games} statusOf={statusOf} totals={totals} gameScores={gameScores} bonus={bonus.items} />
+          <TeamSummary games={shown} totals={totals} gameScores={gameScores} bonus={bonus.items} />
         ) : (
-          <GamePanel key={game.id} game={game} status={statusOf(game.id)} version={state.version} userId={userId} />
+          <GamePanel
+            key={game.id}
+            game={game}
+            live={gameStatus(game.id, stages, state) === "live"}
+            version={state.version}
+            userId={userId}
+          />
         )}
       </div>
     </>
@@ -58,18 +60,10 @@ export default function LeaderboardView({ games, stages, initial, userId }: Prop
 }
 
 /** 게임 유형(개인전/팀전)과 순위 기준 설정에 따라 알맞은 화면을 고른다. */
-function GamePanel({ game, status, version, userId }: { game: Game; status: GameStatus; version: number; userId: string }) {
-  if (status === "upcoming") {
-    return (
-      <section className="rounded-3xl border border-white/10 bg-white/5 px-6 py-12 text-center">
-        <p className="text-2xl font-bold text-gold">곧 시작</p>
-        <p className="mt-3 text-white/70">{game.description}</p>
-      </section>
-    );
-  }
-  if (game.config.engine === "relay") return <RelayResults live={status === "live"} version={version} />;
-  if (game.config.engine === "tug") return <TugPanel game={game} live={status === "live"} version={version} userId={userId} />;
-  if (game.mode === "individual") return <Ranking game={game} userId={userId} live={status === "live"} version={version} />;
+function GamePanel({ game, live, version, userId }: { game: Game; live: boolean; version: number; userId: string }) {
+  if (game.config.engine === "relay") return <RelayResults live={live} version={version} />;
+  if (game.config.engine === "tug") return <TugPanel game={game} live={live} version={version} userId={userId} />;
+  if (game.mode === "individual") return <Ranking game={game} userId={userId} live={live} version={version} />;
   return <p className="py-10 text-center text-white/70">현장에서 진행하는 팀 게임입니다. 점수는 팀 종합에서 확인하세요.</p>;
 }
 
