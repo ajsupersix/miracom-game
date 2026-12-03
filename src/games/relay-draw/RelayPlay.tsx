@@ -60,7 +60,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
             제시어 <strong className="text-gold">{round.word}</strong>
           </p>
         )}
-        {good && <p className="text-xl text-gold">+{round.points}점 🎉</p>}
+        {good && <p className="text-xl text-gold">+{round.points}점</p>}
         {round.result === "foul" && <p className="text-white/70">글자나 숫자를 써서 이번 라운드는 0점입니다.</p>}
         <DrawCanvas strokes={strokes} label="완성된 그림" />
       </Screen>
@@ -85,7 +85,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
   if (round.role === "guesser") {
     return (
       <Screen
-        title={step.step === "answering" ? "정답을 말해 주세요!" : "앞의 화면을 보세요! 👀"}
+        title={step.step === "answering" ? "정답을 말해 주세요!" : "앞의 화면을 보세요!"}
         titleClass="text-gold"
       >
         {head}
@@ -103,10 +103,10 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
       : step.step === "judging"
         ? "사회자가 판정 중이에요…"
         : myTurn
-          ? "내 차례! 그려 주세요 ✏️"
+          ? "내 차례! 그려 주세요"
           : round.role === "drawer"
             ? wait === null
-              ? "내 차례는 끝났어요 👏"
+              ? "내 차례는 끝났어요"
               : `다음 차례까지 ${wait}명`
             : `${owner.name} 그림 퀴즈 진행 중`;
 
@@ -143,7 +143,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
 function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: React.ReactNode }) {
   if (round.role === "guesser") {
     return (
-      <Screen title="당신은 정답자! 🎯" titleClass="text-gold">
+      <Screen title="당신은 정답자!" titleClass="text-gold">
         {head}
         <p className="text-lg">팀원들의 그림을 보고 제시어를 맞혀 주세요.</p>
         <p className="text-white/70">제시어는 보이지 않아요. 시작하면 앞의 화면을 봐 주세요.</p>
@@ -152,7 +152,7 @@ function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: 
   }
   if (round.role === "drawer") {
     return (
-      <Screen title="그리는 순서가 정해졌어요 ✏️" titleClass="text-gold">
+      <Screen title="그리는 순서가 정해졌어요" titleClass="text-gold">
         {head}
         <p className="text-lg">
           정답자 <strong className="text-gold">{round.guesser?.name ?? "-"}</strong>
@@ -175,7 +175,7 @@ function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: 
     <Screen title={mine ? "우리 팀 차례예요!" : "다른 팀이 곧 시작해요"}>
       {head}
       <p className="text-white/70">
-        {mine ? "정답자와 그리기 순서를 추첨하고 있어요. 🎲" : "프로젝터 화면에서 그림 퀴즈를 구경해 주세요."}
+        {mine ? "정답자와 그리기 순서를 추첨하고 있어요." : "프로젝터 화면에서 그림 퀴즈를 구경해 주세요."}
       </p>
     </Screen>
   );

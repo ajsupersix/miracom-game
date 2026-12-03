@@ -83,7 +83,7 @@ function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult
       <p className={`font-bold tabular-nums text-gold ${big ? "mt-[0.6cqh] text-[3.4cqh]" : "mt-2 text-xl"}`}>
         1인당 {average.toFixed(1)}회
       </p>
-      <p className={`text-white/65 ${big ? "text-[2.2cqh]" : "text-xs"}`}>참여 {players}명</p>
+      <p className={`text-white/65 ${big ? "text-[2.4cqh]" : "text-xs"}`}>참여 {players}명</p>
     </div>
   );
 }

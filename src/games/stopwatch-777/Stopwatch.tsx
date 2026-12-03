@@ -174,7 +174,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
           </p>
         </div>
         <p className="shrink-0 text-right" aria-live="polite">
-          <span className="block text-xs text-white/70">남은 도전</span>
+          <span className="block text-sm text-white/70">남은 도전</span>
           <span className="text-3xl font-bold text-gold tabular-nums">{left}</span>
           <span className="text-white/70"> / {game.max_attempts}</span>
         </p>
@@ -185,7 +185,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
           목표 <span className="font-bold text-gold">{target}초</span>
         </p>
         <p
-          className={`my-2 text-[26vw] font-bold leading-none tabular-nums sm:text-9xl ${exact ? "gold-text" : ""}`}
+          className={`my-2 text-[26vw] font-bold leading-none tabular-nums sm:text-9xl ${exact ? "gold-text gold-shimmer" : ""}`}
           data-testid="stopwatch-display"
         >
           {display}
@@ -234,7 +234,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
             })}
           </ol>
         )}
-        <Link href="/leaderboard" className="mt-4 text-sm text-white/70 underline underline-offset-4">
+        <Link href="/leaderboard" className="mt-2 inline-flex min-h-12 items-center px-4 text-sm text-white/70 underline underline-offset-4">
           리더보드 보기
         </Link>
       </section>

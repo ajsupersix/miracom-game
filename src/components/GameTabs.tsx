@@ -21,7 +21,7 @@ export default function GameTabs({ tabs, selected, onSelect, className = "" }: P
               onSelect(tab.id);
               event.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
             }}
-            className={`flex min-h-11 shrink-0 snap-center items-center gap-2 rounded-full border px-4 py-2 font-bold transition-colors ${
+            className={`flex min-h-12 shrink-0 snap-center items-center gap-2 rounded-full border px-4 py-2 font-bold transition-colors ${
               active ? "border-gold bg-gold text-ink shadow-[0_0_18px_-4px_rgba(229,192,123,0.7)]" : "border-white/25 bg-white/5 text-white/75"
             } ${tab.badge === "soon" && !active ? "opacity-70" : ""}`}
           >

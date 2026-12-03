@@ -94,7 +94,7 @@ export default function EventInfoPanel({ initial }: { initial: EventInfo }) {
           />
         </label>
       ))}
-      <button disabled={saving} className="w-full rounded-2xl bg-gold py-3 font-bold text-ink transition active:scale-96 disabled:opacity-40">
+      <button disabled={saving} className="btn btn-primary w-full">
         {saving ? "저장 중…" : "저장"}
       </button>
       {message && (

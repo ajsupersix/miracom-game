@@ -156,7 +156,7 @@ function AnswerBar({ round, step }: { round: RelayState; step: RelayStep }) {
       >
         {done ? (
           <p
-            className={`line-clamp-2 font-bold leading-tight wrap-anywhere ${good ? "gold-text" : "text-white"}`}
+            className={`line-clamp-2 font-bold leading-tight wrap-anywhere ${good ? "gold-text gold-shimmer" : "text-white"}`}
             style={{ fontSize: answerSize([...(round.word ?? "")].length) }}
           >
             {round.word}

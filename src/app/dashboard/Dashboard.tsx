@@ -158,7 +158,7 @@ export function FinalBoard({ scores }: { scores: TeamScore[] | null }) {
           ) : winner ? (
             <>
               <span aria-hidden>🏆 </span>
-              <span className={teams[winner].text}>{teams[winner].name}</span> <span className="gold-text">우승!</span>
+              <span className={teams[winner].text}>{teams[winner].name}</span> <span className="gold-text gold-shimmer">우승!</span>
             </>
           ) : (
             "무승부!"

@@ -29,7 +29,7 @@ export default function NameForm({ defaultName, next }: { defaultName: string; n
       )}
       <button
         disabled={pending || name.trim().length < 2}
-        className="w-full rounded-2xl bg-brand py-4 text-lg font-bold transition active:scale-96 disabled:opacity-50"
+        className="btn btn-primary w-full py-4 text-lg disabled:opacity-50"
       >
         {pending ? "저장 중…" : "이 이름으로 확정"}
       </button>

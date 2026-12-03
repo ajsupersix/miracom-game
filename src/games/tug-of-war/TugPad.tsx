@@ -41,11 +41,11 @@ export default function TugPad({ team, taps, view, onTap, children }: Props) {
       <div className="grid w-full grid-cols-3 items-end text-center">
         <p className={`text-2xl font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</p>
         <p>
-          <span className="block text-xs text-white/70">남은 시간</span>
+          <span className="block text-sm text-white/70">남은 시간</span>
           <span className="text-4xl font-bold tabular-nums">{view.mode === "running" ? view.left : done ? 0 : "–"}</span>
         </p>
         <p>
-          <span className="block text-xs text-white/70">내 탭</span>
+          <span className="block text-sm text-white/70">내 탭</span>
           <span className="text-4xl font-bold tabular-nums">{taps}</span>
         </p>
       </div>
@@ -70,8 +70,8 @@ export default function TugPad({ team, taps, view, onTap, children }: Props) {
           onKeyDown={(e) => {
             if (!e.repeat && (e.key === " " || e.key === "Enter")) press(e.currentTarget);
           }}
-          className={`flex w-[min(90vw,32rem)] shrink-0 touch-manipulation flex-col items-center justify-center rounded-[50%] border-8 font-bold text-white [-webkit-tap-highlight-color:transparent] ${
-            done ? "h-[45dvh]" : "h-[62dvh]"
+          className={`flex aspect-square shrink-0 touch-manipulation flex-col items-center justify-center rounded-[50%] border-8 font-bold text-white [-webkit-tap-highlight-color:transparent] ${
+            done ? "h-[min(90vw,32rem,45dvh)]" : "h-[min(90vw,32rem,62dvh)]"
           } ${running ? `${teams[team].bg} border-white/70 shadow-2xl` : "border-white/10 bg-neutral-600 text-white/80"}`}
         >
           {view.mode === "countdown" && (

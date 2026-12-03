@@ -31,7 +31,7 @@ export default async function WaitingPage() {
         </nav>
       )}
       <form action="/auth/signout" method="post">
-        <button className="text-sm text-white/65 underline">로그아웃</button>
+        <button className="inline-flex min-h-12 items-center px-4 text-sm text-white/65 underline">로그아웃</button>
       </form>
     </main>
   );

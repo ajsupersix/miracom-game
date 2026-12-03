@@ -36,6 +36,10 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* 반짝임은 우승·정답 같은 순간에만 붙인다. 평소 금색 글자는 멈춰 있다. */
+.gold-shimmer {
   animation: shimmer 7s linear infinite;
 }
 
@@ -79,7 +83,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gold-text,
+  .gold-shimmer,
   .sparkle,
   .soft-glow {
     animation: none;
@@ -106,6 +110,11 @@ body {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     0 0 36px -8px color-mix(in srgb, var(--color-gold) 50%, transparent);
+}
+
+/* 기다림 안내(웰컴 닫힘, 팀 배정 대기, 로비 다음 게임)는 모두 이 모양을 쓴다. soft-glow와 함께 붙인다. */
+@utility wait-note {
+  @apply surface w-full rounded-2xl border border-gold/30 px-5 py-5 text-center text-lg leading-relaxed text-white/90;
 }
 
 /* 버튼: 높이 48px 이상(터치 영역), 눌림·비활성·키보드 포커스 표시를 통일한다. */

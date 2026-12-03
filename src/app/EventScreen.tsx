@@ -199,11 +199,15 @@ function Lobby({ info, next, children }: { info: EventInfo; next: string | null;
     <main className="pb-10" aria-live="polite">
       <Banner preload />
       <div className="mx-auto flex max-w-xl flex-col items-center gap-5 px-5 pt-6 text-center">
-        <h1 className="text-2xl font-bold">다음 게임을 기다리는 중</h1>
+        <h1 className="text-3xl font-bold">다음 게임을 기다리는 중</h1>
         {info.welcome_message && (
           <p className="whitespace-pre-line text-lg leading-relaxed text-white/90 wrap-anywhere">{info.welcome_message}</p>
         )}
-        {next && <p className="text-xl text-gold">다음 게임: {next}</p>}
+        {next && (
+          <p className="wait-note soft-glow">
+            다음 게임 <strong className="ml-1 text-2xl text-gold">{next}</strong>
+          </p>
+        )}
         {children}
         <EventInfoCard info={info} />
       </div>

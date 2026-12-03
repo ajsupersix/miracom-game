@@ -38,13 +38,8 @@ export default function WaitingForTeam({ userId, displayName }: { userId: string
   return (
     <div className="space-y-4" aria-live="polite">
       <p className="text-white/70">{displayName} 님</p>
-      <h1 className="text-2xl font-bold leading-snug">
-        팀 배정을 기다리고 있어요.
-        <br />
-        <span className="soft-glow mt-3 inline-block rounded-2xl border border-gold/30 px-4 py-2 text-lg font-normal text-white/90">
-          곧 호스트가 팀을 정해 드릴게요 <span className="sparkle inline-block">🙌</span>
-        </span>
-      </h1>
+      <h1 className="text-3xl font-bold leading-snug">팀 배정을 기다리고 있어요.</h1>
+      <p className="wait-note soft-glow">곧 호스트가 팀을 정해 드릴게요.</p>
       <p className="text-sm text-white/65">이 화면을 열어 두면 팀이 정해지는 대로 자동으로 넘어갑니다.</p>
     </div>
   );

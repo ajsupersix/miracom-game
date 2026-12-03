@@ -60,7 +60,7 @@ export default function EventInfoCard({ info }: { info: EventInfo }) {
               <button
                 type="button"
                 onClick={copy}
-                className="mt-2 rounded-full border border-gold/60 px-3 py-1 text-sm text-gold transition active:scale-96"
+                className="mt-2 inline-flex min-h-12 items-center rounded-full border border-gold/60 px-5 text-sm text-gold transition active:scale-96"
               >
                 주소 복사
               </button>

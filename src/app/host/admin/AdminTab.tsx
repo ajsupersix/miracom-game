@@ -66,7 +66,7 @@ export default function AdminTab({
         <button
           disabled={busy || typed !== RESET_WORD}
           onClick={resetAll}
-          className="min-h-16 w-full rounded-2xl border border-danger-line text-xl font-bold text-danger disabled:opacity-30"
+          className="btn btn-danger min-h-16 w-full text-xl"
         >
           기록 전체 초기화
         </button>
@@ -97,7 +97,7 @@ export default function AdminTab({
         <button
           disabled={deleting || participantCount === 0 || deleteTyped !== DELETE_ALL_WORD}
           onClick={deleteAll}
-          className="min-h-16 w-full rounded-2xl bg-danger-fill text-xl font-bold text-white transition active:scale-96 disabled:opacity-30"
+          className="btn btn-danger min-h-16 w-full text-xl"
         >
           {deleting ? "삭제하는 중…" : "가입자 전체 삭제"}
         </button>

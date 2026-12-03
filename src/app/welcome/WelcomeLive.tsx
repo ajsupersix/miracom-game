@@ -50,11 +50,11 @@ function EntryArea({ open }: { open: boolean }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.4 }}
-            className="soft-glow surface rounded-2xl border border-gold/30 px-5 py-5 text-center text-lg leading-relaxed text-white/90"
+            className="wait-note soft-glow"
           >
             미니게임은 곧 시작됩니다.
             <br />
-            잠시만 기다려 주세요 <span className="sparkle inline-block text-gold">✨</span>
+            잠시만 기다려 주세요.
           </motion.p>
         )}
       </AnimatePresence>

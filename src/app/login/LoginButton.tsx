@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 type Provider = "kakao" | "google";
 
 const buttonClass =
-  "flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-bold transition active:scale-96 disabled:opacity-60";
+  "btn w-full py-4 text-lg disabled:opacity-60";
 
 export default function LoginButton({ next }: { next: string }) {
   const [busy, setBusy] = useState<Provider | null>(null);

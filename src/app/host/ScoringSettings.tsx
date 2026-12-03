@@ -98,7 +98,7 @@ export default function ScoringSettings({
         />
       </label>
       )}
-      <button disabled={busy || !draft || !valid} className="w-full rounded-xl bg-brand py-3 font-bold disabled:opacity-40">
+      <button disabled={busy || !draft || !valid} className="btn btn-primary w-full">
         저장
       </button>
     </form>
