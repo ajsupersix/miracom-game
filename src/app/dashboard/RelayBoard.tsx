@@ -183,9 +183,9 @@ function AnswerBar({ round, step }: { round: RelayState; step: RelayStep }) {
 function Standings({ summary }: { summary: ReturnType<typeof useRelaySummary> }) {
   const teams = useTeams();
   return (
-    <div className="m-auto w-full max-w-[120cqh] text-center">
-      <p className="text-[5cqh] text-white/70">릴레이 그림 퀴즈</p>
-      <p className="my-[2cqh] text-[8cqh] font-bold gold-text">다음 팀을 기다리는 중</p>
+    <div className="m-auto w-full max-w-[1296px] text-center">
+      <p className="text-[56px] text-white/70">릴레이 그림 퀴즈</p>
+      <p className="my-6 text-[88px] font-bold gold-text">다음 팀을 기다리는 중</p>
       {summary && (
         <ul className="mx-auto grid grid-cols-2 gap-x-20 gap-y-14">
           {summary.teams.map((t) => (
@@ -194,10 +194,10 @@ function Standings({ summary }: { summary: ReturnType<typeof useRelaySummary> })
               className={`border-l-[6px] pl-8 text-left ${teams[t.team].border}`}
             >
               <TeamName name={teams[t.team].name} size="40px" className={teams[t.team].text} />
-              <p className="text-[3.4cqh] tabular-nums text-white/80">
+              <p className="text-[36px] tabular-nums text-white/80">
                 {t.done}/{summary.rounds_per_team}라운드 · 정답 {t.correct}
               </p>
-              <p className="text-[5cqh] font-bold tabular-nums">{t.points}점</p>
+              <p className="text-[56px] font-bold tabular-nums">{t.points}점</p>
             </li>
           ))}
         </ul>
@@ -213,26 +213,26 @@ function Announce({ round, serverNow }: { round: RelayState; serverNow: number }
   const announced = !!round.announce_at && serverNow >= Date.parse(round.announce_at);
   const guesser = announced ? (round.guesser?.name ?? null) : null;
   return (
-    <div className="m-auto w-full max-w-[130cqh] text-center" aria-live="polite">
-      <TeamName name={team.name} size="5cqh" className={`text-center ${team.text}`} />
-      <p className="text-[3cqh] text-white/70">
+    <div className="m-auto w-full max-w-[1400px] text-center" aria-live="polite">
+      <TeamName name={team.name} size="56px" className={`text-center ${team.text}`} />
+      <p className="text-[32px] text-white/70">
         {round.round_no}/{round.rounds_per_team}라운드
       </p>
-      <p className="mt-[1cqh] text-[4cqh] text-white/70">정답자 추첨</p>
+      <p className="mt-3 text-[44px] text-white/70">정답자 추첨</p>
       <Roulette key={`${round.round_id}:${round.announce_at}`} names={round.candidates} landOn={guesser} />
       <AnimatePresence>
         {guesser && (
           <motion.div
-            initial={{ opacity: 0, y: "3cqh" }}
+            initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className="mt-[3cqh]"
+            className="mt-8"
           >
-            <p className="text-[3.6cqh] text-white/70">그리는 순서</p>
-            <ol className="mt-[1cqh] flex flex-wrap justify-center gap-[1.4cqh]">
+            <p className="text-[40px] text-white/70">그리는 순서</p>
+            <ol className="mt-3 flex flex-wrap justify-center gap-4">
               {round.turns.map((t) => (
-                <li key={t.seq} className="rounded-full bg-white/10 px-[2.4cqh] py-[1cqh] text-[3.6cqh] font-bold">
-                  <span className="mr-[1cqh] text-gold">{t.seq}</span>
+                <li key={t.seq} className="rounded-full bg-white/10 px-6 py-3 text-[40px] font-bold">
+                  <span className="mr-3 text-gold">{t.seq}</span>
                   {t.name ?? "참가자"}
                 </li>
               ))}
@@ -291,7 +291,7 @@ function Roulette({ names, landOn }: { names: string[]; landOn: string | null })
     <motion.p
       animate={landed ? { scale: [1, 1.18, 1] } : { scale: 1 }}
       transition={{ duration: 0.6 }}
-      className={`mt-[2cqh] min-h-[16cqh] text-[13cqh] font-bold leading-tight wrap-anywhere ${
+      className={`mt-5 min-h-[176px] text-[140px] font-bold leading-tight wrap-anywhere ${
         landed ? "gold-text" : "text-white/80"
       }`}
     >
@@ -304,7 +304,7 @@ function Countdown({ round, seconds }: { round: RelayState; seconds: number }) {
   const team = useTeams()[round.team];
   return (
     <div className="m-auto text-center" aria-live="assertive">
-      <TeamName name={team.name} size="5cqh" className={`text-center ${team.text}`} />
+      <TeamName name={team.name} size="56px" className={`text-center ${team.text}`} />
       <AnimatePresence mode="popLayout">
         <motion.p
           key={seconds}
@@ -312,7 +312,7 @@ function Countdown({ round, seconds }: { round: RelayState; seconds: number }) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.6 }}
           transition={{ duration: 0.35 }}
-          className="text-[40cqh] font-bold leading-none gold-text"
+          className="text-[432px] font-bold leading-none gold-text"
         >
           {seconds}
         </motion.p>

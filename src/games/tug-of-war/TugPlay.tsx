@@ -96,17 +96,25 @@ export default function TugPlay({ team, version, ended, winner }: Props) {
 
   if (round?.status === "running" && !inMatch) {
     return (
-      <main className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center justify-center gap-4 px-3 py-4">
-        <p className="text-center text-sm text-white/70">{round.match_slot ? MATCH_LABEL[round.match_slot] : ""}</p>
-        <h1 className="text-center text-3xl font-bold wrap-anywhere">
-          응원 중!{" "}
-          <span className={teams[round.team_a].text}>{teams[round.team_a].name}</span> vs{" "}
-          <span className={teams[round.team_b].text}>{teams[round.team_b].name}</span>
+      // 연타 화면(TugPad)과 같은 틀: 위 3칸(우리 팀 · 경기 · 역할), 가운데 큰 장면
+      <main className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        <h1 className="sr-only">
+          응원 중: {teams[round.team_a].name} 대 {teams[round.team_b].name}
         </h1>
-        <TugScene round={round} step={step} loaded={loaded} winner={null} />
-        <p className="text-white/70">
-          우리 팀 <strong className={teams[team].text}>{teams[team].name}</strong>
-        </p>
+        <div className="grid w-full grid-cols-3 items-end text-center">
+          <p className={`text-2xl font-bold wrap-anywhere ${teams[team].text}`}>{teams[team].name}</p>
+          <p>
+            <span className="block text-sm text-white/70">경기</span>
+            <span className="text-2xl font-bold">{round.match_slot ? MATCH_LABEL[round.match_slot] : "–"}</span>
+          </p>
+          <p>
+            <span className="block text-sm text-white/70">우리 팀은</span>
+            <span className="text-2xl font-bold text-gold">응원</span>
+          </p>
+        </div>
+        <div className="flex w-full flex-1 items-center">
+          <TugScene round={round} step={step} loaded={loaded} winner={null} />
+        </div>
         <TugBracket bracket={bracket} compact />
       </main>
     );

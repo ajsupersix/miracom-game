@@ -10,7 +10,7 @@ const scaleFor = (length: number) => (length <= 4 ? 1 : length <= 6 ? 0.88 : len
 
 type Props = {
   name: string;
-  /** 기준 글자 크기. CSS 길이를 그대로 쓴다. 예) "3.8cqh", "4.5cqw", "1rem" */
+  /** 기준 글자 크기. CSS 길이를 그대로 쓴다. 예) "40px", "4.5cqw", "1rem" */
   size: string;
   className?: string;
   /**

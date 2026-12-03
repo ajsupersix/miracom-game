@@ -15,24 +15,21 @@ type Props = {
   gameScores: TeamGameScore[] | null;
   /** 응원 점수 내역(취소 포함). 없으면 응원 점수 항목을 보여 주지 않는다. */
   bonus?: TeamBonus[];
-  /** 프로젝터용: 글자를 크게 하고 누적 점수 카드는 생략한다. (대시보드 오른쪽에 이미 있다.) */
-  big?: boolean;
 };
 
 /** 팀 종합: 팀별 누적 점수와 게임별 획득 점수 */
-export default function TeamSummary({ games, statusOf, totals, gameScores, bonus, big = false }: Props) {
+export default function TeamSummary({ games, statusOf, totals, gameScores, bonus }: Props) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
-  const cell = big ? "px-[2cqh] py-[0.6cqh]" : "px-3 py-2";
-  const text = big ? "text-[2.9cqh]" : "text-base";
+  const cell = "px-3 py-2";
   const points = (team: Team) => totals?.find((s) => s.team === team)?.points;
   const bonusSum = bonus ? bonusTotals(bonus) : null;
   const active = bonus?.filter((b) => !b.cancelled_at) ?? [];
 
   return (
-    <div className={big ? "w-full" : ""}>
-      {!big && <TeamScores scores={totals} />}
-      <table className={`w-full border-separate border-spacing-y-1 ${text}`}>
+    <div>
+      <TeamScores scores={totals} />
+      <table className="w-full border-separate border-spacing-y-1 text-base">
         <caption className="sr-only">게임별 획득 점수</caption>
         <thead>
           <tr className="text-white/70">
@@ -41,7 +38,7 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
             </th>
             {TEAM_IDS.map((team) => (
               <th key={team} scope="col" className={`${cell} ${teams[team].text}`}>
-                <TeamName name={teams[team].name} size={big ? "2.9cqh" : "1rem"} measure={false} className="text-right" />
+                <TeamName name={teams[team].name} size="1rem" measure={false} className="text-right" />
               </th>
             ))}
           </tr>
@@ -55,7 +52,7 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
                 <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>
                   {game.title}
                   {!revealed && (
-                    <span className={`ml-2 font-normal text-white/65 ${big ? "text-[2.4cqh]" : "text-xs"}`}>
+                    <span className="ml-2 text-xs font-normal text-white/65">
                       {status === "live" ? "진행 중" : status === "upcoming" ? "곧 시작" : "집계 전"}
                     </span>
                   )}
@@ -102,7 +99,7 @@ export default function TeamSummary({ games, statusOf, totals, gameScores, bonus
           </tr>
         </tbody>
       </table>
-      {!big && active.length > 0 && <BonusHistory items={active} />}
+      {active.length > 0 && <BonusHistory items={active} />}
     </div>
   );
 }

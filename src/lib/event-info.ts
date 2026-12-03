@@ -57,9 +57,9 @@ export const EMPTY_EVENT_INFO: EventInfo = {
 /** 비어 있거나 https:// 로 시작하는 공백 없는 주소만 허용한다. (DB 제약과 같은 규칙) */
 export const isHttpsUrl = (value: string) => value === "" || (/^https:\/\/\S+$/.test(value) && value.length <= 500);
 
-/** 지도 앱 느낌의 색을 쓰되 공식 로고는 쓰지 않고 글자만 보여 준다. */
+/** 길찾기 버튼은 모두 같은 모양으로 두고, 지도 앱 색은 앞의 작은 점으로만 보여 준다. (공식 로고는 쓰지 않는다) */
 export const MAP_LINKS = [
-  { key: "naver_url", label: "네이버지도", className: "bg-[#03c75a] text-white" },
-  { key: "kakao_url", label: "카카오맵", className: "bg-[#fee500] text-[#191919]" },
-  { key: "tmap_url", label: "티맵", className: "bg-[#3d5afe] text-white" },
+  { key: "naver_url", label: "네이버지도", dot: "#03c75a" },
+  { key: "kakao_url", label: "카카오맵", dot: "#fee500" },
+  { key: "tmap_url", label: "티맵", dot: "#3d5afe" },
 ] as const;

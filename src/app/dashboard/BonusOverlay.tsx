@@ -41,15 +41,15 @@ export default function BonusOverlay({ current, onDone }: { current?: TeamBonus;
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: -30 }}
             transition={{ type: "spring", stiffness: 180, damping: 14 }}
-            className={`max-w-[100cqh] rounded-[4cqh] border-[0.8cqh] bg-navy/95 px-[6cqh] py-[4cqh] text-center shadow-[0_0_8cqh_rgba(0,0,0,0.6)] ${teams[current.team].border}`}
+            className={`max-w-[1080px] rounded-[44px] border-8 bg-navy/95 px-16 py-11 text-center shadow-[0_0_88px_rgba(0,0,0,0.6)] ${teams[current.team].border}`}
           >
             <div>
-              <TeamName name={teams[current.team].name} size="8cqh" className={`text-center ${teams[current.team].text}`} />
+              <TeamName name={teams[current.team].name} size="88px" className={`text-center ${teams[current.team].text}`} />
             </div>
-            <p className={`text-[14cqh] font-bold leading-tight tabular-nums ${positive ? "gold-text gold-shimmer" : "text-white"}`}>
+            <p className={`text-[152px] font-bold leading-tight tabular-nums ${positive ? "gold-text gold-shimmer" : "text-white"}`}>
               {signed(current.points)}점!
             </p>
-            {current.reason && <p className="mt-[1cqh] text-[6cqh] font-bold text-white wrap-anywhere">{current.reason}</p>}
+            {current.reason && <p className="mt-3 text-[64px] font-bold text-white wrap-anywhere">{current.reason}</p>}
           </motion.div>
         )}
       </AnimatePresence>

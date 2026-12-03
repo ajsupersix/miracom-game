@@ -189,7 +189,7 @@ export default function HostPanel({
           )}
 
           {state.kind === "game" && game?.mode === "individual" && (
-            <p className="rounded-3xl surface p-8 text-center text-xl text-white/70">
+            <p className="py-8 text-center text-xl text-white/70">
               기록은 참가자 화면에서 자동으로 쌓입니다. 게임 시작·종료·결과 공개만 누르면 됩니다.
             </p>
           )}
@@ -209,7 +209,7 @@ function TugLive({ state }: { state: EventState }) {
   const { round, step, loaded } = useTug({ version: state.version, watch: true });
   if (state.phase === "ready") return null;
   return (
-    <section className="rounded-3xl surface p-8">
+    <section aria-label="줄다리기 미리보기">
       <TugScene round={round} step={step} loaded={loaded} winner={state.revealed ? state.winner_team : null} />
     </section>
   );

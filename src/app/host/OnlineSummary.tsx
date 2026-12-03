@@ -39,7 +39,7 @@ export default function OnlineSummary({ presence }: { presence: Presence }) {
   const count = (list: TeamUser[], team: Team) => list.filter((u) => u.team === team).length;
 
   return (
-    <section className="space-y-3 rounded-3xl surface p-8" aria-label="접속 현황">
+    <section className="space-y-3 border-t border-white/10 pt-6" aria-label="접속 현황">
       <dl className="grid grid-cols-3 gap-4 text-center">
         <div>
           <dt className="text-white/70">가입자</dt>

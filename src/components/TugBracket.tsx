@@ -9,7 +9,7 @@ type Props = {
   bracket: Bracket | null;
   /** 휴대폰·사회자용 작은 표 */
   compact?: boolean;
-  /** 프로젝터용: 크기를 화면 높이(cqh) 기준으로 */
+  /** 프로젝터용(1920×1080 무대, px) */
   big?: boolean;
 };
 
@@ -22,7 +22,7 @@ const COLUMNS: Array<[Bracket["matches"][number]["slot"], Bracket["matches"][num
 /** 줄다리기 토너먼트 대진표. 다음에 열릴 경기를 강조하고, 끝난 경기는 승자를 표시한다. */
 export default function TugBracket({ bracket, compact = false, big = false }: Props) {
   if (!bracket || bracket.matches.length === 0) {
-    return <p className={`text-center text-white/70 ${big ? "text-[3cqh]" : "text-sm"}`}>대진표가 아직 없습니다.</p>;
+    return <p className={`text-center text-white/70 ${big ? "text-[32px]" : "text-sm"}`}>대진표가 아직 없습니다.</p>;
   }
   const bySlot = new Map(bracket.matches.map((m) => [m.slot, m]));
   const next = bracket.matches.find((m) => m.status === "pending")?.slot ?? null;
@@ -49,7 +49,7 @@ function MatchCard({ match, next, big, compact }: { match: TugMatch; next: boole
       className={
         big
           ? `border-l-[6px] pl-6 ${next ? "border-gold" : "border-white/15"}`
-          : `rounded-xl border-2 bg-white/5 p-2 ${next ? "border-gold shadow-[0_0_1.5cqh_rgba(229,192,123,0.5)]" : "border-white/10"}`
+          : `rounded-xl border-2 bg-white/5 p-2 ${next ? "border-gold shadow-[0_0_16px_rgba(229,192,123,0.5)]" : "border-white/10"}`
       }
       aria-current={next ? "step" : undefined}
     >

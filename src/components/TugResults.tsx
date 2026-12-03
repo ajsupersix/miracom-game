@@ -11,14 +11,12 @@ type Props = {
   results: Results | null;
   rows: LeaderboardRow[] | null;
   userId?: string;
-  /** 프로젝터용 레이아웃(cqh 단위) */
-  big?: boolean;
 };
 
 const TOP = 10;
 
 /** 줄다리기 결과: 승리 팀과 팀별 탭 수·1인당 평균, 판별 결과, 개인 탭 수 순위(파워 클리커) */
-export default function TugResults({ results, rows, userId, big = false }: Props) {
+export default function TugResults({ results, rows, userId }: Props) {
   const teams = useTeams();
   const rounds = results?.rounds ?? [];
   const latest = rounds.at(-1);
@@ -34,30 +32,28 @@ export default function TugResults({ results, rows, userId, big = false }: Props
         : "아직 경기 전입니다";
 
   return (
-    <div className={big ? "grid min-h-0 flex-1 grid-cols-[1fr_1.15fr] gap-[2.5cqh]" : "space-y-6"}>
-      <div className={big ? "flex min-h-0 flex-col gap-[1.2cqh]" : "space-y-4"}>
-        {!big && (
-          <p
-            className={`text-center text-2xl font-bold wrap-anywhere ${winner ? teams[winner].text : "text-gold"}`}
-            role="status"
-          >
-            {headline}
-          </p>
-        )}
-        <div className={`grid grid-cols-2 ${big ? "gap-[1.2cqh]" : "gap-3"}`}>
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <p
+          className={`text-center text-2xl font-bold wrap-anywhere ${winner ? teams[winner].text : "text-gold"}`}
+          role="status"
+        >
+          {headline}
+        </p>
+        <div className="grid grid-cols-2 gap-3">
           {latest &&
             [latest.team_a, latest.team_b].map((team) => (
-              <TeamCard key={team} team={team} round={latest} win={latest.winner_team === team} big={big} />
+              <TeamCard key={team} team={team} round={latest} win={latest.winner_team === team} />
             ))}
         </div>
-        {rounds.length > 0 && <Rounds rounds={rounds} big={big} />}
+        {rounds.length > 0 && <Rounds rounds={rounds} />}
       </div>
-      <PowerRanking rows={rows} userId={userId} big={big} />
+      <PowerRanking rows={rows} userId={userId} />
     </div>
   );
 }
 
-function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult; win: boolean; big: boolean }) {
+function TeamCard({ team, round, win }: { team: Team; round: TugRoundResult; win: boolean }) {
   const teams = useTeams();
   const left = team === round.team_a;
   const taps = left ? round.a_taps : round.b_taps;
@@ -66,7 +62,7 @@ function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult
 
   return (
     <div
-      className={`rounded-2xl border-2 bg-white/5 text-center ${big ? "rounded-[2cqh] px-[1cqh] py-[1.4cqh]" : "px-2 py-4"} ${teams[team].border} ${
+      className={`rounded-2xl border-2 bg-white/5 text-center px-2 py-4 ${teams[team].border} ${
         win ? "ring-4 ring-gold/70" : ""
       }`}
     >
@@ -76,19 +72,19 @@ function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult
             🏆
           </span>
         )}
-        <TeamName name={teams[team].name} size={big ? "3.2cqh" : "1.125rem"} className="text-center" />
+        <TeamName name={teams[team].name} size="1.125rem" className="text-center" />
       </div>
-      <p className={`font-bold tabular-nums leading-tight ${big ? "text-[7cqh]" : "text-5xl"}`}>{taps}</p>
-      <p className={`text-white/70 ${big ? "text-[2.4cqh]" : "text-sm"}`}>총 탭 수</p>
-      <p className={`font-bold tabular-nums text-gold ${big ? "mt-[0.6cqh] text-[3.4cqh]" : "mt-2 text-xl"}`}>
+      <p className="text-5xl font-bold tabular-nums leading-tight">{taps}</p>
+      <p className="text-sm text-white/70">총 탭 수</p>
+      <p className="mt-2 text-xl font-bold tabular-nums text-gold">
         1인당 {average.toFixed(1)}회
       </p>
-      <p className={`text-white/65 ${big ? "text-[2.4cqh]" : "text-xs"}`}>참여 {players}명</p>
+      <p className="text-xs text-white/65">참여 {players}명</p>
     </div>
   );
 }
 
-function Rounds({ rounds, big }: { rounds: TugRoundResult[]; big: boolean }) {
+function Rounds({ rounds }: { rounds: TugRoundResult[] }) {
   const teams = useTeams();
   const outcome = (round: TugRoundResult) =>
     round.status === "running" ? "진행 중" : round.winner_team ? `${teams[round.winner_team].name} 승리` : "무승부";
@@ -100,8 +96,8 @@ function Rounds({ rounds, big }: { rounds: TugRoundResult[]; big: boolean }) {
 
   return (
     <section aria-label="판별 결과">
-      <h3 className={`font-bold text-white/70 ${big ? "text-[2.4cqh]" : "text-sm"}`}>판별 결과</h3>
-      <ol className={`mt-1 space-y-1 ${big ? "text-[2.4cqh]" : "text-sm"}`}>
+      <h3 className="text-sm font-bold text-white/70">판별 결과</h3>
+      <ol className="mt-1 space-y-1 text-sm">
         {rounds.map((round) => (
           <li key={round.no} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-1">
             <span className="text-white/70">{round.match_slot ? MATCH_LABEL[round.match_slot] : `${round.no}판`}</span>
@@ -120,12 +116,12 @@ function Rounds({ rounds, big }: { rounds: TugRoundResult[]; big: boolean }) {
 export function PowerRanking({
   rows,
   userId,
-  big,
+  big = false,
   limit = TOP,
 }: {
   rows: LeaderboardRow[] | null;
   userId?: string;
-  big: boolean;
+  big?: boolean;
   limit?: number;
 }) {
   const top = rows?.slice(0, limit) ?? [];

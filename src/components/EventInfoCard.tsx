@@ -83,8 +83,9 @@ export default function EventInfoCard({ info }: { info: EventInfo }) {
               href={info[link.key]}
               target="_blank"
               rel="noopener noreferrer"
-              className={`rounded-xl py-3 text-center font-bold transition active:scale-96 ${link.className}`}
+              className="surface inline-flex min-h-12 items-center justify-center gap-2 rounded-xl font-bold transition active:scale-96"
             >
+              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: link.dot }} />
               {link.label}
             </a>
           ))}
