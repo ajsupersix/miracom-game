@@ -212,6 +212,10 @@ function Announce({ round, serverNow }: { round: RelayState; serverNow: number }
   const team = teams[round.team];
   const announced = !!round.announce_at && serverNow >= Date.parse(round.announce_at);
   const guesser = announced ? (round.guesser?.name ?? null) : null;
+  // 그리기 순서는 룰렛이 정답자에게 멈추는 순간 함께 보여 준다.
+  const rouletteKey = `${round.round_id}:${round.announce_at}`;
+  const [landedKey, setLandedKey] = useState<string | null>(null);
+  const landed = landedKey === rouletteKey;
   return (
     <div className="m-auto w-full max-w-[1400px] text-center" aria-live="polite">
       <TeamName name={team.name} size="56px" className={`text-center ${team.text}`} />
@@ -219,13 +223,18 @@ function Announce({ round, serverNow }: { round: RelayState; serverNow: number }
         {round.round_no}/{round.rounds_per_team}라운드
       </p>
       <p className="mt-3 text-[44px] text-white/70">정답자 추첨</p>
-      <Roulette key={`${round.round_id}:${round.announce_at}`} names={round.candidates} landOn={guesser} />
+      <Roulette
+        key={rouletteKey}
+        names={round.candidates}
+        landOn={guesser}
+        onLanded={() => setLandedKey(rouletteKey)}
+      />
       <AnimatePresence>
-        {guesser && (
+        {guesser && landed && (
           <motion.div
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
+            transition={{ duration: 0.5 }}
             className="mt-8"
           >
             <p className="text-[40px] text-white/70">그리는 순서</p>
@@ -245,9 +254,21 @@ function Announce({ round, serverNow }: { round: RelayState; serverNow: number }
 }
 
 /** 이름이 빠르게 바뀌다 서서히 느려지며 정답자에게 멈춘다. */
-function Roulette({ names, landOn }: { names: string[]; landOn: string | null }) {
+function Roulette({
+  names,
+  landOn,
+  onLanded,
+}: {
+  names: string[];
+  landOn: string | null;
+  onLanded?: () => void;
+}) {
   const [shown, setShown] = useState(names[0] ?? "…");
   const [landed, setLanded] = useState(false);
+  const onLandedRef = useRef(onLanded);
+  useEffect(() => {
+    onLandedRef.current = onLanded;
+  });
 
   useEffect(() => {
     if (!names.length) return;
@@ -284,6 +305,7 @@ function Roulette({ names, landOn }: { names: string[]; landOn: string | null })
     if (landed) {
       playSfx("fanfare");
       celebrate();
+      onLandedRef.current?.();
     }
   }, [landed]);
 

@@ -41,11 +41,21 @@ export default function Dashboard({
   const dismiss = useCallback((id: string) => setQueue((prev) => prev.filter((b) => b.id !== id)), []);
   const bonus = useTeamBonus({ onInsert: enqueue });
   const scores = useTeamScores(state.version, bonus.revision);
-  useStageSound(state, games.find((g) => g.id === state.game_id));
+  const game = games.find((g) => g.id === state.game_id);
+  useStageSound(state, game);
+  // 아무 게임도 진행하지 않는 대기 화면에서는 누적 점수판을 숨기고 현수막만 보여 준다.
+  const idle = state.kind === "lobby" || !game;
 
   return (
-    <DashboardShell error={error} final={state.kind === "final"} scores={scores} current={queue[0]} onBonusDone={dismiss}>
-      <Stage state={state} game={games.find((g) => g.id === state.game_id)} scores={scores} />
+    <DashboardShell
+      error={error}
+      final={state.kind === "final"}
+      hideScores={idle && state.kind !== "final"}
+      scores={scores}
+      current={queue[0]}
+      onBonusDone={dismiss}
+    >
+      <Stage state={state} game={game} scores={scores} />
     </DashboardShell>
   );
 }
@@ -54,6 +64,7 @@ export default function Dashboard({
 export function DashboardShell({
   error,
   final,
+  hideScores = false,
   scores,
   current,
   onBonusDone,
@@ -61,6 +72,7 @@ export function DashboardShell({
 }: {
   error: boolean;
   final: boolean;
+  hideScores?: boolean;
   scores: TeamScore[] | null;
   current?: TeamBonus;
   onBonusDone: (id: string) => void;
@@ -82,8 +94,8 @@ export function DashboardShell({
         </header>
         <div className="mt-10 flex min-h-0 flex-1 gap-10">
           <section className="flex min-w-0 flex-1 flex-col">{children}</section>
-          {/* 최종 결과에서는 점수판이 본 화면이다. */}
-          {!final && <ScoreSide scores={scores} current={current} />}
+          {/* 최종 결과에서는 점수판이 본 화면이다. 대기 화면에서는 점수판을 숨긴다. */}
+          {!final && !hideScores && <ScoreSide scores={scores} current={current} />}
         </div>
       </div>
       <BonusOverlay current={current} onDone={onBonusDone} />
@@ -94,7 +106,7 @@ export function DashboardShell({
 export function Stage({ state, game, scores }: { state: EventState; game?: Game; scores: TeamScore[] | null }) {
   const teams = useTeams();
   if (state.kind === "final") return <FinalBoard scores={scores} />;
-  if (state.kind === "lobby" || !game) return <Lobby next={state.next_title} />;
+  if (state.kind === "lobby" || !game) return <Lobby />;
   if (state.phase === "ready" && game.config.engine !== "tug") {
     return (
       <Message label="다음 게임" title={state.title}>
@@ -188,20 +200,11 @@ export function FinalBoard({ scores }: { scores: TeamScore[] | null }) {
   );
 }
 
-/** 대기 화면: 현수막과 다음 게임 안내. (팀 점수판은 오른쪽에 고정되어 있다.) */
-export function Lobby({ next }: { next: string | null }) {
+/** 대기 화면: 현수막만 크게 보여 준다. (누적 점수판과 다음 게임 안내는 표시하지 않는다.) */
+export function Lobby() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-16 text-center" aria-live="polite">
-      <Banner className="w-[1160px] rounded-3xl" preload />
-      <p className="text-[40px] text-white/70">
-        {next ? (
-          <>
-            다음 게임 <strong className="ml-4 text-[64px] text-gold">{next}</strong>
-          </>
-        ) : (
-          "잠시만 기다려 주세요"
-        )}
-      </p>
+    <div className="flex h-full items-center justify-center">
+      <Banner className="w-full max-w-[1600px] rounded-3xl" preload />
     </div>
   );
 }
