@@ -5,7 +5,8 @@ import TeamName from "@/components/TeamName";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import TeamBadge from "@/components/TeamBadge";
 import { bonusByReason, bonusTotals, signed } from "@/lib/bonus";
-import type { Game, Team, TeamBonus, TeamGameScore, TeamScore } from "@/lib/types";
+import { HIDDEN } from "@/lib/offline";
+import type { Game, OfflineGame, OfflineScore, Team, TeamBonus, TeamGameScore, TeamScore } from "@/lib/types";
 
 type Props = {
   /** 결과를 공개한 게임만 넘긴다. */
@@ -14,14 +15,24 @@ type Props = {
   gameScores: TeamGameScore[] | null;
   /** 응원 점수 내역(취소 포함). 없으면 응원 점수 항목을 보여 주지 않는다. */
   bonus?: TeamBonus[];
+  /** 오프라인 게임(진행 순서)과 확정 점수. 점수를 확정한 게임만 행으로 보인다. */
+  offline?: { games: OfflineGame[]; scores: OfflineScore[] } | null;
 };
 
 /** 팀 종합: 팀별 누적 점수와 게임별 획득 점수 */
-export default function TeamSummary({ games, totals, gameScores, bonus }: Props) {
+export default function TeamSummary({ games, totals, gameScores, bonus, offline }: Props) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
   const cell = "px-3 py-2";
-  const points = (team: Team) => totals?.find((s) => s.team === team)?.points;
+  const points = (team: Team) => {
+    const row = totals?.find((s) => s.team === team);
+    return row && row.points === null ? HIDDEN : row?.points;
+  };
+  const offlineGames = offline?.games.filter((g) => offline.scores.some((s) => s.offline_game_id === g.id)) ?? [];
+  const offlineCell = (gameId: string, team: Team) => {
+    const row = offline?.scores.find((s) => s.offline_game_id === gameId && s.team === team);
+    return !row ? "–" : row.points === null ? HIDDEN : signed(row.points);
+  };
   const bonusSum = bonus ? bonusTotals(bonus) : null;
   const active = bonus?.filter((b) => !b.cancelled_at) ?? [];
 
@@ -54,6 +65,22 @@ export default function TeamSummary({ games, totals, gameScores, bonus }: Props)
                   className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""}`}
                 >
                   +{gameScores?.find((s) => s.game_id === game.id && s.team === team)?.points ?? 0}
+                </td>
+              ))}
+            </tr>
+          ))}
+          {offlineGames.map((game) => (
+            <tr key={game.id} className="bg-white/5">
+              <th scope="row" className={`${cell} rounded-l-xl text-left font-bold`}>
+                <span className="mr-1.5 rounded border border-white/30 px-1 py-0.5 text-xs font-normal text-white/70">오프라인</span>
+                {game.title}
+              </th>
+              {TEAM_IDS.map((team, i) => (
+                <td
+                  key={team}
+                  className={`${cell} text-right font-bold tabular-nums ${i === TEAM_IDS.length - 1 ? "rounded-r-xl" : ""}`}
+                >
+                  {offlineCell(game.id, team)}
                 </td>
               ))}
             </tr>

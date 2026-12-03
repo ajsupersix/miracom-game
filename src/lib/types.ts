@@ -52,7 +52,7 @@ export type Phase = "ready" | "live" | "ended";
 /** get_event_state() 결과 */
 export type EventState = {
   stage_id: string;
-  kind: "lobby" | "game" | "final";
+  kind: "lobby" | "game" | "offline" | "final";
   game_id: string | null;
   title: string;
   phase: Phase;
@@ -61,9 +61,12 @@ export type EventState = {
   next_title: string | null;
   version: number;
   reset_no: number;
+  /** 점수 가리기. 켜져 있으면 사회자가 아닌 사용자는 팀 순위만 받는다. (0020 이전 DB에는 없다) */
+  scores_hidden?: boolean;
 };
 
-export type TeamScore = { team: Team; points: number };
+/** points는 점수 가리기 중이면 null이다. place는 서버가 매긴 순위(동점은 같은 순위, 0020 이전 DB에는 없다). */
+export type TeamScore = { team: Team; points: number | null; place?: number };
 
 export type MatchSlot = "sf1" | "sf2" | "third" | "final";
 
@@ -156,6 +159,24 @@ export type TeamInfo = {
 
 /** event_settings 행: 배점 설정 */
 export type ScoringSettings = { tug_placement_points: number[]; individual_top_points: number | null };
+
+// ── 오프라인 게임 ────────────────────────────────────────────
+
+export type OfflineGame = { id: string; title: string; description: string };
+
+/** get_offline_scores()의 한 행. 점수 가리기 중이면 place와 points가 null이다. */
+export type OfflineScore = { offline_game_id: string; team: Team; place: number | null; points: number | null };
+
+export type OfflineEntry = { team: Team; place: number | null; points: number };
+
+/** host_offline_log()의 한 행 */
+export type OfflineLog = {
+  id: string;
+  action: "confirm" | "edit" | "cancel";
+  method: "rank" | "direct" | null;
+  entries: OfflineEntry[];
+  created_at: string;
+};
 
 /** admin_users() 결과. method: 사전 배정 / 관리자 배정 (self는 직접 선택 기능이 있던 때의 기록) */
 export type TeamUser = {

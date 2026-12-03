@@ -40,6 +40,22 @@ describe("이메일 목록", () => {
       ["A", 4],
     ]);
   });
+
+  it("점수를 가린 동안에는 서버 순위(place)로 정렬하고 우승 팀을 정하지 않는다", () => {
+    const hidden = [
+      { team: "A", points: null, place: 3 },
+      { team: "B", points: null, place: 1 },
+      { team: "C", points: null, place: 1 },
+      { team: "D", points: null, place: 4 },
+    ];
+    expect(rankTeams(hidden, ["A", "B", "C", "D"]).map((r) => [r.team, r.rank, r.points])).toEqual([
+      ["B", 1, null],
+      ["C", 1, null],
+      ["A", 3, null],
+      ["D", 4, null],
+    ]);
+    expect(winnerOf(hidden)).toBeNull();
+  });
 });
 
 describe("팀명 조사", () => {
@@ -89,5 +105,17 @@ describe("줄다리기 계산", () => {
     expect(ropePosition(totals, "average")).toBeGreaterThan(0);
     expect(ropePosition({ ...totals, a_taps: 0, b_taps: 0 }, "total")).toBe(0);
     expect(ropePosition({ ...totals, b_taps: 0 }, "total")).toBe(-1);
+  });
+});
+
+describe("점수 가리기 (화면)", () => {
+  it("가리면 숫자를 지우고 팀 순위는 남긴다. 오프라인 게임별 순위는 지운다", async () => {
+    const { maskScores } = await import("@/lib/offline");
+    expect(maskScores([{ team: "A", points: 80, place: 1 }], true)).toEqual([{ team: "A", points: null, place: 1 }]);
+    expect(maskScores([{ offline_game_id: "g", team: "A", points: 80, place: 1 }], true)).toEqual([
+      { offline_game_id: "g", team: "A", points: null, place: null },
+    ]);
+    const rows = [{ team: "A", points: 80, place: 1 }];
+    expect(maskScores(rows, false)).toBe(rows);
   });
 });

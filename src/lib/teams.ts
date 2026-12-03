@@ -10,21 +10,25 @@ export function withRo(word: string) {
   return `${word}${final === 0 || final === 8 ? "로" : "으로"}`;
 }
 
-/** 점수가 가장 높은 팀. 공동 1위이거나 아직 점수가 없으면 null. */
+/** 점수가 가장 높은 팀. 공동 1위이거나 아직 점수가 없거나 가려져 있으면 null. */
 export function winnerOf(scores: TeamScore[] | null): Team | null {
-  if (!scores?.length) return null;
-  const top = Math.max(...scores.map((s) => s.points));
+  if (!scores?.length || scores.some((s) => s.points === null)) return null;
+  const top = Math.max(...scores.map((s) => s.points ?? 0));
   const leaders = scores.filter((s) => s.points === top);
   return top > 0 && leaders.length === 1 ? leaders[0].team : null;
 }
 
-/** 점수 높은 순으로 순위를 매긴다. 동점은 같은 순위이고 표시 순서(order)를 유지한다. */
+/**
+ * 점수 높은 순으로 순위를 매긴다. 동점은 같은 순위이고 표시 순서(order)를 유지한다.
+ * 서버가 매긴 순위(place)가 있으면 그대로 따른다. 점수를 가린 동안에는 순위만 오고 points는 null이다.
+ */
 export function rankTeams(scores: TeamScore[] | null, order: Team[]) {
-  const points = (team: Team) => scores?.find((s) => s.team === team)?.points ?? 0;
-  const sorted = [...order].sort((a, b) => points(b) - points(a) || order.indexOf(a) - order.indexOf(b));
+  const row = (team: Team) => scores?.find((s) => s.team === team);
+  const key = (team: Team) => row(team)?.place ?? -(row(team)?.points ?? 0);
+  const sorted = [...order].sort((a, b) => key(a) - key(b) || order.indexOf(a) - order.indexOf(b));
   return sorted.map((team, i) => {
-    const first = sorted.findIndex((t) => points(t) === points(team));
-    return { team, points: points(team), rank: first + 1, index: i };
+    const first = sorted.findIndex((t) => key(t) === key(team));
+    return { team, points: row(team) ? row(team)!.points : 0, rank: first + 1, index: i };
   });
 }
 

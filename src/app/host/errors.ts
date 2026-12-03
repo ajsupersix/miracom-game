@@ -34,6 +34,11 @@ export const ERRORS: Record<string, string> = {
   INVALID_ACTION: "지금은 할 수 없는 동작입니다. 화면을 확인해 주세요.",
   INVALID_WORDS: "단어를 확인해 주세요. (1~40자, 난이도 선택)",
   WORD_IN_USE: "이미 사용한 단어는 지울 수 없습니다.",
+  INVALID_OFFLINE_GAME: "게임 이름은 1~20자, 설명은 60자 이내로 입력해 주세요.",
+  NO_OFFLINE_GAME: "오프라인 게임을 찾을 수 없습니다. 화면을 새로고침해 주세요.",
+  OFFLINE_CURRENT: "지금 진행 중인 스테이지의 게임은 지울 수 없습니다. 다른 스테이지로 옮긴 뒤 지워 주세요.",
+  OFFLINE_HAS_SCORES: "확정한 점수가 있는 게임은 지울 수 없습니다. 진행 탭에서 점수를 먼저 취소해 주세요.",
+  NO_SCORES: "취소할 점수가 없습니다.",
   INVALID_SETTINGS: "설정 값 범위를 확인해 주세요. (시간 3~60초, 라운드 1~10, 점수 0~1000)",
 };
 

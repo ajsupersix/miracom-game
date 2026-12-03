@@ -10,6 +10,8 @@ import TugResults from "@/components/TugResults";
 import { formatsFor, rankLabel } from "@/games/ranking";
 import { useEventState } from "@/hooks/useEventState";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
+import { useOfflineScores } from "@/hooks/useOfflineScores";
+import { maskScores } from "@/lib/offline";
 import { useTrackPresence } from "@/hooks/usePresence";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamGameScores } from "@/hooks/useTeamGameScores";
@@ -28,8 +30,10 @@ type Props = { games: Game[]; stages: StageInfo[]; initial: EventState; userId: 
 export default function LeaderboardView({ games, stages, initial, userId }: Props) {
   const { state } = useEventState(initial);
   const bonus = useTeamBonus();
-  const totals = useTeamScores(state.version, bonus.revision);
+  const totals = maskScores(useTeamScores(state.version, bonus.revision), state.scores_hidden);
   const gameScores = useTeamGameScores(state.version);
+  const offlineRaw = useOfflineScores(state.version);
+  const offline = offlineRaw && { ...offlineRaw, scores: maskScores(offlineRaw.scores, state.scores_hidden)! };
   const [selected, setSelected] = useState(TEAM_TAB);
   useTrackPresence();
 
@@ -44,7 +48,7 @@ export default function LeaderboardView({ games, stages, initial, userId }: Prop
       <GameTabs tabs={tabs} selected={selected} onSelect={setSelected} />
       <div role="tabpanel" className="mt-4">
         {!game ? (
-          <TeamSummary games={shown} totals={totals} gameScores={gameScores} bonus={bonus.items} />
+          <TeamSummary games={shown} totals={totals} gameScores={gameScores} bonus={bonus.items} offline={offline} />
         ) : (
           <GamePanel
             key={game.id}

@@ -8,8 +8,10 @@ import { useOnlineUsers } from "@/hooks/usePresence";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTug } from "@/hooks/useTug";
 import type { EventInfo } from "@/lib/event-info";
+import { offlineGameId } from "@/lib/offline";
 import type { EventState, Game } from "@/lib/types";
 import BonusPanel from "./BonusPanel";
+import OfflineScorePanel from "./OfflineScorePanel";
 import OnlineSummary from "./OnlineSummary";
 import RelayPanel from "./RelayPanel";
 import { useHostRun } from "./run";
@@ -46,6 +48,9 @@ export default function HostPanel({
   const game = games.find((g) => g.id === state.game_id);
   const live = state.phase === "live";
   const ended = state.phase === "ended";
+  const final = state.kind === "final";
+  const offlineId = offlineGameId(state);
+  const hidden = state.scores_hidden ?? false;
 
   const act = (action: string) => run("host_action", { p_action: action, p_version: state.version });
 
@@ -69,6 +74,15 @@ export default function HostPanel({
     )
       return;
     await run("host_set_entry_open", { p_open: !entryOpen });
+  }
+
+  function reveal() {
+    if (
+      final &&
+      !window.confirm("최종 결과를 발표합니다.\n대시보드와 참가자 화면에 우승 팀과 최종 점수가 공개되고, 점수 가리기도 꺼집니다. 발표할까요?")
+    )
+      return;
+    void act("reveal");
   }
 
   const button = "min-h-16 rounded-2xl py-4 text-xl font-bold transition active:scale-96 disabled:opacity-30";
@@ -106,6 +120,27 @@ export default function HostPanel({
             </button>
           </section>
 
+          {/* 최종 발표 전 긴장감을 위해 대시보드·참가자 화면·리더보드에서 점수 숫자를 가린다. 최종 결과 발표 때 자동으로 꺼진다. */}
+          <section className="flex items-center justify-between gap-4 rounded-3xl surface p-5" aria-label="점수 가리기">
+            <div>
+              <p className="text-lg text-white/70">점수 가리기</p>
+              <p className={`text-2xl font-bold ${hidden ? "text-gold" : "text-white/80"}`} role="status">
+                {hidden ? "숫자 숨김 · 순위만 표시" : "점수 공개 중"}
+              </p>
+            </div>
+            <button
+              role="switch"
+              aria-checked={hidden}
+              disabled={busy}
+              onClick={() => run("host_set_scores_hidden", { p_hidden: !hidden })}
+              className={`min-h-16 rounded-2xl px-6 text-xl font-bold transition active:scale-96 disabled:opacity-30 ${
+                hidden ? "border border-white/30 text-white" : "bg-white/10 text-white"
+              }`}
+            >
+              {hidden ? "점수 보이기" : "점수 가리기"}
+            </button>
+          </section>
+
           <section className="grid grid-cols-2 gap-4" aria-label="스테이지 제어">
             <button className={`${button} bg-brand`} disabled={busy || state.kind !== "game" || live} onClick={startGame}>
               {game?.config.engine === "tug" ? "경기 시작" : "게임 시작"}
@@ -115,10 +150,10 @@ export default function HostPanel({
             </button>
             <button
               className={`${button} col-span-2 bg-gold text-ink`}
-              disabled={busy || !ended || state.revealed}
-              onClick={() => act("reveal")}
+              disabled={busy || state.revealed || (!final && !ended)}
+              onClick={reveal}
             >
-              {game?.config.engine === "tug" ? "결과 공개 (토너먼트 종료 시 자동)" : "결과 공개"}
+              {final ? "최종 결과 발표" : game?.config.engine === "tug" ? "결과 공개 (토너먼트 종료 시 자동)" : "결과 공개"}
             </button>
             <button className={`${button} bg-white/10`} disabled={busy || live || index <= 0} onClick={() => act("prev")}>
               ◀ 이전 스테이지
@@ -157,6 +192,10 @@ export default function HostPanel({
 
         {/* 현재 스테이지 게임의 진행 버튼만 보인다. */}
         <div className="space-y-6">
+          {offlineId && (
+            <OfflineScorePanel key={offlineId} gameId={offlineId} title={state.title} version={state.version} busy={busy} run={run} />
+          )}
+
           {game?.config.engine === "relay" && (
             <RelayPanel stageVersion={state.version} live={live} ended={ended} busy={busy} run={run} failed={failed} online={presence.online} />
           )}

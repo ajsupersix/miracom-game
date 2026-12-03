@@ -14,8 +14,6 @@ import {
 import { teamValue, type TugStep } from "@/lib/tug";
 import type { EventState, Game, LeaderboardRow, Team, TugState } from "@/lib/types";
 
-/** 최종 결과 화면에서 드럼롤을 들려주는 시간 */
-const FINAL_ROLL_MS = 3500;
 /** TugScene이 승리 배너를 띄우는 지연과 맞춘다. */
 const WINNER_BANNER_MS = 900;
 const FAST_BEAT_MS = 5000;
@@ -39,10 +37,11 @@ export function useStageSound(state: EventState, game?: Game) {
 
   const tug = game?.config.engine === "tug";
   const stage = `${state.stage_id}:${state.reset_no}`;
-  const isFinal = state.kind === "final";
 
   // 종료 후 결과를 공개하기 전까지 드럼롤. 공개되는 순간 팡파르. (줄다리기는 TugBoard가 맡는다.)
-  const waiting = state.kind === "game" && !tug && state.phase === "ended" && !state.revealed;
+  // 최종 결과도 같다: 사회자가 「최종 결과 발표」를 누를 때까지 드럼롤.
+  const waiting =
+    (state.kind === "game" && !tug && state.phase === "ended" && !state.revealed) || (state.kind === "final" && !state.revealed);
   useEffect(() => {
     setRoll(waiting);
     return () => setRoll(false);
@@ -57,20 +56,6 @@ export function useStageSound(state: EventState, game?: Game) {
       playSfx("applause");
     }
   }, [stage, state.revealed, tug]);
-
-  useEffect(() => {
-    if (!isFinal) return;
-    setRoll(true);
-    const timer = setTimeout(() => {
-      setRoll(false);
-      playSfx("fanfare");
-      playSfx("applause");
-    }, FINAL_ROLL_MS);
-    return () => {
-      clearTimeout(timer);
-      setRoll(false);
-    };
-  }, [isFinal]);
 }
 
 /** 7.77을 정확히 맞힌 사람이 새로 나오면 팡파르. 처음 불러온 순위는 울리지 않는다. */

@@ -62,7 +62,19 @@ function Screen({
     </p>
   );
 
-  if (state.kind === "final") return <Final version={state.version} />;
+  if (state.kind === "final") {
+    // 사회자가 「최종 결과 발표」를 누르기 전에는 결과를 보여 주지 않는다.
+    if (!state.revealed) return <Notice title="최종 결과 발표를 기다리는 중" detail="곧 무대에서 발표합니다." />;
+    return <Final version={state.version} />;
+  }
+  if (state.kind === "offline") {
+    return (
+      <Notice title={`오프라인 게임 진행 중: ${state.title}`}>
+        <MyRank version={state.version} team={team} />
+        {who}
+      </Notice>
+    );
+  }
 
   const game = games.find((g) => g.id === state.game_id);
   if (state.kind === "lobby" || !game) {
@@ -138,6 +150,22 @@ function Screen({
 
 function Scores({ version }: { version: number }) {
   return <TeamScores scores={useTeamScores(version)} />;
+}
+
+/** 우리 팀의 중간 순위. 점수를 가린 동안에는 순위도 보여 주지 않는다. */
+function MyRank({ version, team }: { version: number; team: Team }) {
+  const scores = useTeamScores(version);
+  const { ids } = useTeamBook();
+  if (!scores) return null;
+  if (scores.some((s) => s.points === null)) return <p className="text-xl text-white/70">점수는 최종 결과 발표 때 공개됩니다.</p>;
+  const mine = rankTeams(scores, ids).find((r) => r.team === team);
+  if (!mine) return null;
+  return (
+    <p className="text-xl">
+      우리 팀 <strong className="text-3xl text-gold">{mine.rank}위</strong>
+      <span className="ml-2 text-white/70">· {mine.points}점 · 중간 집계</span>
+    </p>
+  );
 }
 
 const PLACE_ICON = ["🥇", "🥈", "🥉"];

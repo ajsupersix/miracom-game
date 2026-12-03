@@ -7,10 +7,12 @@ import type { EventState, Game } from "@/lib/types";
 import type { Stage } from "../HostPanel";
 import { RelaySetup } from "../RelayPanel";
 import { useHostRun } from "../run";
+import OfflineGamesSettings from "../OfflineGamesSettings";
 import ScoringSettings from "../ScoringSettings";
 import TugSettings from "../TugSettings";
 
 const COMMON = "common";
+const OFFLINE = "offline";
 
 /** 게임별 설정 탭. 탭을 옮겨도 진행 중인 게임에는 영향이 없다. */
 export default function GamesTab({ games, stages, initial }: { games: Game[]; stages: Stage[]; initial: EventState }) {
@@ -24,7 +26,7 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
     <main className="host-ui mx-auto max-w-[1760px] px-4 py-6 xl:px-20 xl:py-10 [&>*]:max-w-[1100px]">
       <h1 className="mb-8 text-[40px] font-bold">게임 설정</h1>
       <div role="tablist" aria-label="게임" className="mb-8 flex flex-wrap gap-2">
-        {[...games.map((g) => ({ id: g.id, title: g.title })), { id: COMMON, title: "공통" }].map((t) => (
+        {[...games.map((g) => ({ id: g.id, title: g.title })), { id: OFFLINE, title: "오프라인 게임" }, { id: COMMON, title: "공통" }].map((t) => (
           <button
             key={t.id}
             role="tab"
@@ -63,6 +65,8 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
             <p className="text-sm text-white/65">이 게임은 화면에서 바꿀 수 있는 설정이 없습니다. (배점은 공통 탭)</p>
           </section>
         )}
+
+        {tab === OFFLINE && <OfflineGamesSettings />}
 
         {tab === COMMON && (
           <>

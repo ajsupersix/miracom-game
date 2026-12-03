@@ -12,11 +12,13 @@ import { useEventState } from "@/hooks/useEventState";
 import { useTeamBonus } from "@/hooks/useTeamBonus";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import { signed } from "@/lib/bonus";
+import { HIDDEN, maskScores } from "@/lib/offline";
 import { celebrate } from "@/lib/celebrate";
 import { rankTeams, winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team, TeamBonus, TeamScore } from "@/lib/types";
 import Board from "./Board";
 import BonusOverlay from "./BonusOverlay";
+import OfflineBoard from "./OfflineBoard";
 import SoundControl from "./SoundControl";
 import RelayBoard from "./RelayBoard";
 import TugBoard from "./TugBoard";
@@ -40,10 +42,11 @@ export default function Dashboard({
   const enqueue = useCallback((bonus: TeamBonus) => setQueue((prev) => [...prev, bonus]), []);
   const dismiss = useCallback((id: string) => setQueue((prev) => prev.filter((b) => b.id !== id)), []);
   const bonus = useTeamBonus({ onInsert: enqueue });
-  const scores = useTeamScores(state.version, bonus.revision);
+  const scores = maskScores(useTeamScores(state.version, bonus.revision), state.scores_hidden);
   const game = games.find((g) => g.id === state.game_id);
   useStageSound(state, game);
   // 아무 게임도 진행하지 않는 대기 화면에서는 누적 점수판을 숨기고 현수막만 보여 준다.
+  // 오프라인 게임 화면은 본 화면이 점수판이라 오른쪽 점수판을 두지 않는다. (game이 없어 idle에 포함된다)
   const idle = state.kind === "lobby" || !game;
 
   return (
@@ -105,7 +108,11 @@ export function DashboardShell({
 
 export function Stage({ state, game, scores }: { state: EventState; game?: Game; scores: TeamScore[] | null }) {
   const teams = useTeams();
-  if (state.kind === "final") return <FinalBoard scores={scores} />;
+  if (state.kind === "final") {
+    // 사회자가 「최종 결과 발표」를 누르기 전에는 결과를 보여 주지 않는다.
+    return state.revealed ? <FinalBoard scores={scores} /> : <Message label="최종 결과" title="곧 발표합니다" />;
+  }
+  if (state.kind === "offline") return <OfflineBoard key={state.stage_id} title={state.title} scores={scores} />;
   if (state.kind === "lobby" || !game) return <Lobby />;
   if (state.phase === "ready" && game.config.engine !== "tug") {
     return (
@@ -145,7 +152,7 @@ export function Stage({ state, game, scores }: { state: EventState; game?: Game;
 const PLACE_ICON = ["🥇", "🥈", "🥉"];
 
 /** 우승·승리 발표 글자 크기(px). 팀 이름이 길수록 줄여서 한 줄에 들어가게 한다. */
-function headlineSize(name: string, base: number) {
+export function headlineSize(name: string, base: number) {
   const length = [...name].length;
   const scale = length <= 5 ? 1 : length <= 7 ? 0.83 : 0.67;
   return Math.round(base * scale);
@@ -271,7 +278,7 @@ function ScoreSide({ scores, current }: { scores: TeamScore[] | null; current?: 
               <TeamName name={teams[team].name} size="32px" className={`flex-1 ${teams[team].text}`} />
             </div>
             <p className="mt-2 text-[72px] font-bold leading-none tabular-nums">
-              <CountUp value={scores?.find((s) => s.team === team)?.points} />
+              {scores?.some((s) => s.points === null) ? HIDDEN : <CountUp value={scores?.find((s) => s.team === team)?.points} />}
             </p>
           </motion.div>
         ))}
