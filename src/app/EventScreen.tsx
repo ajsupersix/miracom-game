@@ -66,7 +66,7 @@ function Screen({
 
   const game = games.find((g) => g.id === state.game_id);
   if (state.kind === "lobby" || !game) {
-    return <Lobby info={info} next={state.next_title}>{who}</Lobby>;
+    return <Lobby info={info} />;
   }
   if (state.phase === "ready") {
     return (
@@ -195,21 +195,16 @@ function Final({ version }: { version: number }) {
 }
 
 /** 대기 중: 환영 메시지와 행사 정보를 함께 보여 준다. */
-function Lobby({ info, next, children }: { info: EventInfo; next: string | null; children: React.ReactNode }) {
+/** 게임 시작 전 대기 화면: 현수막과 행사 안내만 보여 준다. */
+function Lobby({ info }: { info: EventInfo }) {
   return (
     <main className="pb-10" aria-live="polite">
+      <h1 className="sr-only">행사 안내</h1>
       <Banner preload />
       <div className="mx-auto flex max-w-xl flex-col items-center gap-5 px-5 pt-6 text-center">
-        <h1 className="text-3xl font-bold">다음 게임을 기다리는 중</h1>
         {info.welcome_message && (
           <p className="whitespace-pre-line text-lg leading-relaxed text-white/90 wrap-anywhere">{info.welcome_message}</p>
         )}
-        {next && (
-          <p className="wait-note soft-glow">
-            다음 게임 <strong className="ml-1 text-2xl text-gold">{next}</strong>
-          </p>
-        )}
-        {children}
         <EventInfoCard info={info} />
       </div>
     </main>
