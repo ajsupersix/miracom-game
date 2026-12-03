@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
-import { useOnlineUsers } from "@/hooks/usePresence";
 import { createClient } from "@/lib/supabase/client";
 import type { Team, TeamUser } from "@/lib/types";
 import { deleteParticipant } from "./admin/actions";
 
 const METHOD = { email: "사전배정", self: "직접선택(이전)", admin: "관리자배정" };
 
-/** 마지막 접속 시각을 "3분 전"처럼 읽기 쉽게 바꾼다. */
-function ago(iso: string | null | undefined) {
+/** 마지막 접속 시각을 "12초 전", "3분 전"처럼 읽기 쉽게 바꾼다. */
+export function ago(iso: string | null | undefined) {
   if (!iso) return "접속 기록 없음";
-  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
-  if (minutes < 1) return "방금 전";
+  const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+  if (seconds < 60) return `${seconds}초 전`;
+  const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}분 전`;
   return `${Math.floor(minutes / 60)}시간 전`;
 }
@@ -22,9 +22,9 @@ function ago(iso: string | null | undefined) {
 export default function Roster({ live }: { live: boolean }) {
   const teams = useTeams();
   const { ids: TEAM_IDS } = useTeamBook();
-  const { online, connected: presenceOk } = useOnlineUsers();
   const [removing, setRemoving] = useState<string | null>(null);
   const [users, setUsers] = useState<TeamUser[]>([]);
+  const [presenceOk, setPresenceOk] = useState(true);
   // 저장 중인 변경. 서버 응답 전에도 누른 팀이 선택된 것으로 보인다.
   const [saving, setSaving] = useState<Record<string, Team | null>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,9 +33,10 @@ export default function Roster({ live }: { live: boolean }) {
 
   const load = useCallback(async () => {
     const request = ++latest.current;
-    const { data } = await createClient().rpc("admin_users");
+    const { data, error } = await createClient().rpc("admin_users");
     // 늦게 도착한 이전 목록이 방금 바꾼 팀을 되돌리지 않게 한다.
     if (data && request === latest.current) setUsers(data as TeamUser[]);
+    setPresenceOk(!error);
   }, []);
 
   useEffect(() => {
@@ -53,7 +54,8 @@ export default function Roster({ live }: { live: boolean }) {
   const assigned = players
     .filter((u) => u.team !== null)
     .sort((a, b) => TEAM_IDS.indexOf(a.team!) - TEAM_IDS.indexOf(b.team!));
-  const onlinePlayers = players.filter((u) => online.includes(u.user_id));
+  // 접속 중 = 마지막 하트비트가 30초 안 (서버가 판정)
+  const onlinePlayers = players.filter((u) => u.online);
   const connected = (team: Team | null) => onlinePlayers.filter((u) => u.team === team).length;
   const named = unassigned.filter((u) => u.display_name).length;
 
@@ -118,7 +120,7 @@ export default function Roster({ live }: { live: boolean }) {
     const selected = pending ? saving[u.user_id] : u.team;
     const locked = live && u.team !== null;
     const name = u.display_name ?? "(이름 미확인)";
-    const isOnline = online.includes(u.user_id);
+    const isOnline = !!u.online;
     return (
       <li key={u.user_id} className="space-y-2 py-3">
         <p className="flex items-center justify-between gap-2">
@@ -205,11 +207,11 @@ export default function Roster({ live }: { live: boolean }) {
           <span className="text-white/70">미배정 {connected(null)}명</span>
         </p>
         <p className="mt-1 text-xs text-white/65">
-          참가자 화면·대기 화면·리더보드를 열어 둔 참가자입니다. (호스트·관리자 제외) 휴대폰 화면이 꺼지면 끊김으로 보일 수 있습니다.
+          참가자 화면·대기 화면·리더보드를 열어 두고 30초 안에 신호를 보낸 참가자입니다. (호스트·관리자 제외) 휴대폰 화면이 꺼지면 30초 뒤 끊김으로 바뀝니다.
         </p>
         {!presenceOk && (
           <p role="alert" className="mt-1 text-sm text-danger">
-            접속 현황 연결이 끊겼습니다. 다시 연결하는 중입니다.
+            참가자 목록을 불러오지 못했습니다. 5초 뒤 다시 시도합니다.
           </p>
         )}
       </section>

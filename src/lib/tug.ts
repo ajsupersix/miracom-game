@@ -42,6 +42,15 @@ export function mergeBuckets(local: number[], saved: number[] | null) {
   return local.map((value, i) => Math.max(value, saved?.[i] ?? 0));
 }
 
+/** 지금 경기(준비·진행 중). 없으면 다음에 할 경기(두 팀이 정해진 첫 대기 경기). */
+export function currentMatch<M extends { status: string; team_a: unknown; team_b: unknown }>(matches: M[]) {
+  return (
+    matches.find((m) => m.status === "ready" || m.status === "running") ??
+    matches.find((m) => m.status === "pending" && m.team_a && m.team_b) ??
+    null
+  );
+}
+
 export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 export function teamValue(taps: number, players: number, metric: WinMetric) {
@@ -84,7 +93,7 @@ export function tugResult(
     : !round
       ? "경기가 중단됐습니다"
       : round.status === "done"
-        ? "무승부! 다시 겨룹니다"
+        ? "무승부! 재경기 필요"
         : "집계 중…";
   if (!round) return { title };
   const score = (taps: number, players: number) =>

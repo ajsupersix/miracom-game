@@ -35,6 +35,8 @@ const elapse = (seconds: number) =>
     [seconds],
   );
 const finalize = (round: string) => as(A, "select tug_finalize($1)", [round]);
+/** [다음 경기 준비] */
+const prepare = () => as(HOST, "select host_tug_prepare()");
 const full = (n: number) => Array<number>(15).fill(n);
 
 let round: string;
@@ -53,6 +55,7 @@ beforeEach(async () => {
   await db.query("insert into admins values ($1)", [HOST]);
   await t.setStage("tug-of-war", "ready");
   await as(HOST, "select host_set_bracket('A', 'B', 'C', 'D')"); // 준결승1 A:B, 준결승2 C:D
+  await prepare();
   await act("start");
   round = (await tug()).round_id;
 });
@@ -209,12 +212,15 @@ describe("토너먼트", () => {
       ["third", "B", null],
       ["final", "A", null],
     ]);
+    await prepare();
     await act("start");
     await playMatch(C1, D1); // 준결승2: C 승
+    await prepare();
     await act("start");
     await playMatch(B, D1); // 3·4위전 (B vs D): B 승
     expect((await bracket()).placements).toEqual([]); // 결승 전에는 순위가 없다.
     expect(await scores()).toEqual([["A", 0], ["B", 0], ["C", 0], ["D", 0]]);
+    await prepare();
     await act("start");
     await playMatch(C1, A); // 결승 (A vs C): C 승
 
@@ -229,6 +235,7 @@ describe("토너먼트", () => {
     ]);
     expect(await scores()).toEqual([["A", 60], ["B", 45], ["C", 80], ["D", 25]]);
     await expect(act("start")).rejects.toThrow("TOURNAMENT_DONE");
+    await expect(prepare()).rejects.toThrow("TOURNAMENT_DONE");
 
     // 배점은 설정으로 바꾼다.
     await as(HOST, "select host_set_scoring('{10,5,3,1}', null)");
@@ -242,6 +249,8 @@ describe("토너먼트", () => {
     expect(b.matches.slice(0, 2).flatMap((m) => [m.team_a, m.team_b]).sort()).toEqual(["A", "B", "C", "D"]);
     await expect(as(A, "select host_draw_bracket()")).rejects.toThrow("NOT_ADMIN");
     await expect(as(HOST, "select host_set_bracket('A', 'A', 'C', 'D')")).rejects.toThrow("INVALID_TEAM");
+    await expect(act("start")).rejects.toThrow("MATCH_NOT_READY"); // [다음 경기 준비]를 먼저 눌러야 한다.
+    await prepare();
     await act("start");
     await expect(as(HOST, "select host_draw_bracket()")).rejects.toThrow("STAGE_LIVE");
     await act("end");

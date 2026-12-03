@@ -50,8 +50,10 @@ export default function HostPanel({
   const act = (action: string) => run("host_action", { p_action: action, p_version: state.version });
 
   function startGame() {
+    // 줄다리기는 준비된 경기만 시작하므로 지난 경기 결과가 취소되지 않는다.
     if (
       ended &&
+      game?.config.engine !== "tug" &&
       !window.confirm("종료한 게임을 다시 시작합니다.\n이 스테이지의 결과 공개와 팀 점수가 취소됩니다. 계속할까요?")
     )
       return;

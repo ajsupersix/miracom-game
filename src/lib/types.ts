@@ -73,9 +73,12 @@ export type TugMatch = {
   ord: number;
   team_a: Team | null;
   team_b: Team | null;
-  status: "pending" | "done";
+  /** 대기 → 준비 → 진행 중 → 종료. 준비·진행 중인 경기는 한 번에 하나다. */
+  status: "pending" | "ready" | "running" | "done";
   winner_team: Team | null;
   loser_team: Team | null;
+  /** 동점이라 다시 해야 한다 (0018 이전 DB에는 없다) */
+  rematch?: boolean;
 };
 
 /** get_tug_bracket() 결과. draw_no는 대진을 정할 때마다 늘고, via_draw면 무작위 추첨이다. */
@@ -165,6 +168,8 @@ export type TeamUser = {
   is_admin: boolean;
   /** 참가자 화면이 마지막으로 접속을 알린 시각. 0017 이전 DB에서는 없다. */
   last_seen_at?: string | null;
+  /** 마지막 접속이 30초 안인지 (서버 시각 기준, 0018) */
+  online?: boolean;
 };
 
 // ── 릴레이 그림 퀴즈 ─────────────────────────────────────────

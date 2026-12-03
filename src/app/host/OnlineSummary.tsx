@@ -1,42 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useTeamBook, useTeams } from "@/components/TeamsProvider";
 import type { Presence } from "@/hooks/usePresence";
-import { createClient } from "@/lib/supabase/client";
 import type { Team, TeamUser } from "@/lib/types";
-import Link from "next/link";
+import { ago } from "./Roster";
 
 /**
- * 진행 화면용 접속 현황: 가입자 / 현재 접속 / 팀 배정을 나눠 보이고, 팀별로 "접속 / 배정" 인원을 보인다.
- * 숫자는 모두 호스트·관리자 계정을 뺀 참가자 기준이다. 미배정이 있으면 팀 배정 탭으로 안내한다.
+ * 진행 화면용 접속 현황: 가입자 / 접속 중 / 팀 배정됨, 팀별 "접속 / 배정", 참가자별 상태와 마지막 접속 시각.
+ * 접속 중 = 마지막 하트비트가 30초 안 (서버 판정). 숫자는 모두 호스트·관리자 계정을 뺀 참가자 기준이다.
  */
 export default function OnlineSummary({ presence }: { presence: Presence }) {
   const teams = useTeams();
   const { ids } = useTeamBook();
-  const [users, setUsers] = useState<TeamUser[]>([]);
-  const [loadError, setLoadError] = useState("");
-
-  const load = useCallback(async () => {
-    const { data, error } = await createClient().rpc("admin_users");
-    if (data) setUsers(data as TeamUser[]);
-    setLoadError(error ? `참가자 목록을 불러오지 못했습니다. (코드 ${error.code || "없음"})` : "");
-  }, []);
-  useEffect(() => {
-    const first = setTimeout(load, 0);
-    const timer = setInterval(load, 5000);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-    };
-  }, [load, teams.revision]);
+  const { users, error } = presence;
 
   const players = users.filter((u) => !u.is_admin);
-  const onlineIds = new Set(presence.online);
-  const onlinePlayers = players.filter((u) => onlineIds.has(u.user_id));
+  const hostsOnline = users.filter((u) => u.is_admin && u.online).length;
+  const onlinePlayers = players.filter((u) => u.online);
   const assigned = players.filter((u) => u.team !== null).length;
   const unassigned = players.length - assigned;
   const count = (list: TeamUser[], team: Team) => list.filter((u) => u.team === team).length;
+  // 접속 중인 사람을 먼저, 그다음 최근에 접속한 순서
+  const sorted = [...players].sort(
+    (a, b) => Number(!!b.online) - Number(!!a.online) || (b.last_seen_at ?? "").localeCompare(a.last_seen_at ?? ""),
+  );
 
   return (
     <section className="space-y-3 border-t border-white/10 pt-6" aria-label="접속 현황">
@@ -46,7 +34,7 @@ export default function OnlineSummary({ presence }: { presence: Presence }) {
           <dd className="text-3xl font-bold tabular-nums">{players.length}명</dd>
         </div>
         <div>
-          <dt className="text-white/70">현재 접속</dt>
+          <dt className="text-white/70">접속 중</dt>
           <dd className="text-3xl font-bold text-gold tabular-nums">{onlinePlayers.length}명</dd>
         </div>
         <div>
@@ -54,6 +42,9 @@ export default function OnlineSummary({ presence }: { presence: Presence }) {
           <dd className="text-3xl font-bold tabular-nums">{assigned}명</dd>
         </div>
       </dl>
+      <p className="text-center text-white/70">
+        호스트 제외 · 호스트·관리자 접속 {hostsOnline}명 · 30초 안에 신호가 온 사람을 접속 중으로 셉니다
+      </p>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-1 tabular-nums">
         {ids.map((id) => (
           <li key={id} className="flex justify-between gap-2">
@@ -72,14 +63,32 @@ export default function OnlineSummary({ presence }: { presence: Presence }) {
           </Link>
         )}
       </p>
-      {!presence.connected && (
-        <p role="alert" className="text-danger">
-          접속 현황 연결이 끊겼습니다. 다시 연결하는 중입니다. 게임 진행은 계속할 수 있습니다.
-        </p>
+
+      {players.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-white/70">참가자별 접속 상태 ({players.length}명)</summary>
+          <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto">
+            {sorted.map((u) => (
+              <li key={u.user_id} className="flex items-center gap-3">
+                {/* 상태는 색 점과 글자로 함께 보인다. (색만으로 구분하지 않는다) */}
+                <span
+                  aria-hidden
+                  className={`size-3 shrink-0 rounded-full ${u.online ? "bg-success-line" : "border-2 border-white/55"}`}
+                />
+                <span className="min-w-0 flex-1 truncate">{u.display_name ?? "(이름 미확인)"}</span>
+                {u.team && <span className={`shrink-0 ${teams[u.team].text}`}>{teams[u.team].name}</span>}
+                <span className={`w-36 shrink-0 text-right ${u.online ? "text-success" : "text-white/65"}`}>
+                  {u.online ? "접속 중" : "끊김"} · {ago(u.last_seen_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
-      {loadError && (
+
+      {error && (
         <p role="alert" className="text-danger">
-          {loadError}
+          {error} 5초 뒤 다시 시도합니다. 게임 진행은 계속할 수 있습니다.
         </p>
       )}
     </section>

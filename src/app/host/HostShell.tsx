@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEventState } from "@/hooks/useEventState";
+import { useTrackPresence } from "@/hooks/usePresence";
 import type { EventState } from "@/lib/types";
 
 const TABS = [
@@ -18,6 +19,8 @@ const PHASE = { ready: "준비", live: "진행 중", ended: "종료" };
 /** 모든 호스트 페이지 위에 붙는 탭 메뉴와 현재 스테이지 표시. 상태는 DB/Realtime에서 읽으므로 탭을 옮겨도 게임에 영향이 없다. */
 export default function HostShell({ initial, children }: { initial: EventState; children: React.ReactNode }) {
   const { state } = useEventState(initial);
+  // 호스트도 접속을 남긴다. 접속 현황에서는 참가자와 따로 "호스트 접속"으로 보인다.
+  useTrackPresence();
   const path = usePathname();
   const status = state.kind === "game" ? `${state.title} · ${PHASE[state.phase]}${state.revealed ? " · 결과 공개" : ""}` : state.title;
 

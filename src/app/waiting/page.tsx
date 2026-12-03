@@ -8,7 +8,7 @@ import WaitingForTeam from "./WaitingForTeam";
 
 /** 팀이 배정되지 않은 참가자의 대기 화면. 팀은 호스트만 정한다. */
 export default async function WaitingPage() {
-  const { supabase, userId, displayName } = await requireProfile("/");
+  const { supabase, displayName } = await requireProfile("/");
   const [team, admin, teams] = await Promise.all([
     supabase.rpc("my_team"),
     supabase.rpc("is_admin"),
@@ -21,7 +21,7 @@ export default async function WaitingPage() {
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       <Logo className="h-5 w-auto" />
       <TeamsProvider initial={teams}>
-        <WaitingForTeam userId={userId} displayName={displayName} />
+        <WaitingForTeam displayName={displayName} />
       </TeamsProvider>
       {admin.data === true && (
         <nav className="flex gap-5 font-bold text-gold underline underline-offset-4">

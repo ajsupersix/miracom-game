@@ -8,7 +8,7 @@ import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useTug } from "@/hooks/useTug";
 import { useTugBracket } from "@/hooks/useTugBracket";
 import type { LeaderboardRow, MatchSlot, Team, TugBracket as Bracket, TugState } from "@/lib/types";
-import type { TugStep } from "@/lib/tug";
+import { currentMatch, type TugStep } from "@/lib/tug";
 import { useTugSound } from "./useSounds";
 
 type Props = {
@@ -24,7 +24,8 @@ export default function TugBoard({ gameId, version, winner }: Props) {
   const bracket = useTugBracket(version, { pollMs: 3000 });
   // 경기마다 승자가 정해지면 팡파르를 울린다. (우승 팀은 마지막 경기의 승자이기도 하다.)
   useTugSound(round, step, winner ?? (round?.status === "done" ? round.winner_team : null));
-  const upcoming = bracket?.matches.find((m) => m.status === "pending") ?? null;
+  // 경기 사이에는 다음 경기(준비된 경기, 없으면 다음 대기 경기)의 대진을 보여 준다.
+  const upcoming = bracket ? currentMatch(bracket.matches) : null;
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col justify-center gap-10">

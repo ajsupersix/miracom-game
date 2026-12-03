@@ -5,7 +5,7 @@ Next.js(App Router) + Supabase + Tailwind. 화면: `/`(참가자, 진행에 따�
 ## 1. Supabase 설정
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 행사장과 가까운 리전(Seoul)을 권장합니다.
-2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0017`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
+2. **SQL Editor**에서 `supabase/migrations/`의 파일을 번호 순서대로(`0001` → `0018`) 전체를 붙여 넣고 **한 번씩** 실행합니다.
 3. **Project Settings → API Keys**에서 Project URL과 publishable key를 확인합니다.
 4. `.env.example`을 `.env.local`로 복사해 두 값을 넣습니다.
 5. 관리 탭의 **가입자 삭제**를 쓰려면 secret 키를 **Vercel 환경 변수** `SUPABASE_SECRET_KEY`(Production, 이름에 `NEXT_PUBLIC_`을 붙이지 않음)에 등록합니다. 이 키는 Server Action에서만 쓰이고 브라우저로 보내지지 않습니다. 없으면 삭제 기능만 동작하지 않습니다.
@@ -294,3 +294,8 @@ npm run seed:proverbs -- --dry-run    # 무엇이 추가될지만 보기
 - 릴레이 설정 저장 오류 수정: `host_rr_set_settings`의 UPDATE에 WHERE가 없어 Supabase API가 막았습니다(코드 21000). 테스트 DB에는 이 검사가 없어서 `tests/migrations.test.ts`가 WHERE 누락을 대신 잡습니다.
 - 릴레이 추첨: 접속이 확인된 팀원이 2명 미만이면 호스트 화면에 경고와 "접속 확인 없이 팀원 전체로 진행" 버튼이 나옵니다.
 - 참가자별 마지막 접속 시각(`profiles.last_seen_at`)을 남겨 팀 배정 탭에 "끊김 · 3분 전"처럼 보입니다.
+
+### 접속 하트비트·줄다리기 경기 단위 진행 (`0018_heartbeat_tug_matches.sql`)
+- 접속 현황: Realtime Presence 대신 하트비트. 로그인한 화면이 15초마다(화면이 다시 보이면 즉시) `touch_seen()`을 부르고, 서버가 마지막 접속 30초 안이면 접속 중으로 판정합니다(`admin_users().online`). 호스트 화면은 5초마다 읽습니다. 숫자는 호스트·관리자를 뺀 참가자 기준이며, 호스트 접속 수는 따로 보입니다.
+- 줄다리기: 경기 상태 대기/준비/진행 중/종료. 호스트는 「다음 경기 준비」(`host_tug_prepare`) → 「경기 시작」 → 자동 판정 순서로 진행합니다. 「이 경기 다시 하기」(`host_tug_redo`)는 그 경기 기록만 지웁니다. 동점이면 합계 방식일 때 1인당 평균으로 다시 비교하고, 그래도 같으면 "재경기 필요"로 같은 경기를 다시 합니다.
+- 경기 진행 중(줄다리기 `live`)에는 실행하지 마세요. 실행 후에는 준비 버튼을 눌러야 경기가 시작됩니다.

@@ -94,6 +94,7 @@ describe("줄다리기 결과", () => {
   beforeEach(async () => {
     await t.setStage("tug-of-war", "ready");
     await bracket(); // 준결승1: A vs B, 준결승2: C vs D
+    await as(HOST, "select host_tug_prepare()");
     await act("start");
     round = await current();
   });
@@ -136,7 +137,7 @@ describe("줄다리기 결과", () => {
     await as(A, "select tug_finalize($1)", [round]); // 0 : 0 무승부
     expect((await tugResults()).winner_team).toBeNull();
 
-    await act("start");
+    await act("start"); // 동점이라 같은 경기(재경기 필요)가 준비 상태로 남아 있다.
     const second = await current();
     expect(second).not.toBe(round);
     for (const uid of [A, B]) await join(uid, second);
@@ -150,6 +151,7 @@ describe("줄다리기 결과", () => {
       [2, "done", "B"],
     ]);
 
+    await as(HOST, "select host_tug_prepare()");
     await act("start"); // 준결승1이 끝났으므로 준결승2가 시작된다. 이전 판 기록은 그대로다.
     results = await tugResults();
     expect(results.rounds.map((r) => [r.no, r.status])).toEqual([

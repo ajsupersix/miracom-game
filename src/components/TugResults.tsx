@@ -26,7 +26,7 @@ export default function TugResults({ results, rows, userId }: Props) {
   const headline = winner
     ? `${teams[winner].name} 우승!`
     : tied
-      ? "무승부! 다시 겨룹니다"
+      ? "무승부! 재경기 필요"
       : latest
         ? "경기 진행 중"
         : "아직 경기 전입니다";

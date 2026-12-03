@@ -33,7 +33,7 @@ export default function EventScreen({ initial, initialInfo, games, userId, displ
   const { state, error } = useEventState(initial);
   const info = useEventInfo(initialInfo);
   const team = useMyTeam(initialTeam);
-  useTrackPresence(userId);
+  useTrackPresence();
 
   return (
     <>

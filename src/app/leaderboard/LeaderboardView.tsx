@@ -31,7 +31,7 @@ export default function LeaderboardView({ games, stages, initial, userId }: Prop
   const totals = useTeamScores(state.version, bonus.revision);
   const gameScores = useTeamGameScores(state.version);
   const [selected, setSelected] = useState(TEAM_TAB);
-  useTrackPresence(userId);
+  useTrackPresence();
 
   const statusOf = (id: string) => gameStatus(id, stages, state);
   const tabs: Tab[] = [

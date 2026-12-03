@@ -179,6 +179,7 @@ describe("팀 점수", () => {
     await t.setStage("tug-of-war", "ready");
     await expect(act("start")).rejects.toThrow("BRACKET_REQUIRED");
     await as(HOST, "select host_draw_bracket()");
+    await as(HOST, "select host_tug_prepare()");
     await act("start");
     await act("end"); // 마감 전 종료 → 판 무효
     await expect(act("reveal")).rejects.toThrow("NO_WINNER");

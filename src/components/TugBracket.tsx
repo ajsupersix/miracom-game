@@ -2,7 +2,7 @@
 
 import TeamName from "@/components/TeamName";
 import { useTeams } from "@/components/TeamsProvider";
-import { MATCH_LABEL } from "@/lib/tug";
+import { currentMatch, MATCH_LABEL } from "@/lib/tug";
 import type { Team, TugBracket as Bracket, TugMatch } from "@/lib/types";
 
 type Props = {
@@ -25,7 +25,7 @@ export default function TugBracket({ bracket, compact = false, big = false }: Pr
     return <p className={`text-center text-white/70 ${big ? "text-[32px]" : "text-sm"}`}>대진표가 아직 없습니다.</p>;
   }
   const bySlot = new Map(bracket.matches.map((m) => [m.slot, m]));
-  const next = bracket.matches.find((m) => m.status === "pending")?.slot ?? null;
+  const next = currentMatch(bracket.matches)?.slot ?? null;
   const gap = compact ? "gap-2" : "gap-3";
 
   return (
@@ -55,7 +55,8 @@ function MatchCard({ match, next, big, compact }: { match: TugMatch; next: boole
     >
       <p className={`mb-1 font-bold text-gold ${big ? "text-[32px]" : "text-xs"}`}>
         {MATCH_LABEL[match.slot]}
-        {next && <span className="ml-1 text-white/80">· 다음</span>}
+        {next && <span className="ml-1 text-white/80">· {match.status === "running" ? "진행 중" : match.status === "ready" ? "준비" : "다음"}</span>}
+        {match.rematch && <span className="ml-1 text-danger">· 재경기 필요</span>}
         {done && <span className="ml-1 text-white/70">· 종료</span>}
       </p>
       <Side team={match.team_a} state={sideState(match, match.team_a)} size={size} />

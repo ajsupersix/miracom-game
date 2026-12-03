@@ -12,10 +12,10 @@ const POLL_MS = 5000;
  * 호스트가 팀을 정하면 새로고침 없이 내 팀 화면으로 넘어간다.
  * 배정이 바뀌면 teams의 갱신 시각이 바뀌어 Realtime으로 알 수 있고(revision), 놓칠 때를 대비해 주기적으로도 확인한다.
  */
-export default function WaitingForTeam({ userId, displayName }: { userId: string; displayName: string }) {
+export default function WaitingForTeam({ displayName }: { displayName: string }) {
   const router = useRouter();
   // 팀이 없어도 호스트 화면에 "접속 중"으로 보이게 한다.
-  useTrackPresence(userId);
+  useTrackPresence();
   const { revision } = useTeams();
 
   useEffect(() => {

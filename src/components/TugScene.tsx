@@ -45,7 +45,7 @@ export default function TugScene({ round, step, loaded, winner: revealed, upcomi
         ? "진행 중인 경기가 없습니다"
         : "불러오는 중…"
       : !running
-        ? "무승부! 다시 겨룹니다"
+        ? "무승부! 재경기 필요"
         : step?.step === "countdown"
           ? "준비!"
           : step?.step === "running"

@@ -1,114 +1,59 @@
 "use client";
 
-import type { RealtimeChannel, RealtimeChannelOptions } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { joinSharedChannel } from "@/lib/supabase/shared-channel";
+import type { TeamUser } from "@/lib/types";
 
-const TOPIC = "presence:event";
-const RETRY_MS = [2000, 5000, 10000];
-const SEEN_MS = 60_000;
+/** 하트비트 주기. 서버는 마지막 접속이 30초 안이면 접속 중으로 본다. (0018) */
+const BEAT_MS = 15_000;
+const POLL_MS = 5_000;
 
 /**
- * 접속 현황 채널에 들어가고, 오류·시간 초과·닫힘이면 2·5·10초 간격으로 다시 들어간다.
- * onConnected는 연결될 때 true, 끊길 때 false로 불린다.
+ * 로그인한 화면: 15초마다 서버에 마지막 접속 시각을 남긴다. 화면이 다시 보이면 바로 남긴다.
+ * 화면이 숨겨져 있는 동안(다른 앱·화면 꺼짐)은 보내지 않으므로 30초 뒤 접속 중에서 빠진다.
  */
-function joinWithRetry(
-  options: RealtimeChannelOptions,
-  setup: (channel: RealtimeChannel) => void,
-  onConnected: (ok: boolean) => void,
-) {
-  let leave = () => {};
-  let tries = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let generation = 0;
-  let stopped = false;
-
-  const join = () => {
-    const mine = ++generation;
-    leave = joinSharedChannel(TOPIC, options, (channel) => {
-      setup(channel);
-      channel.subscribe((status) => {
-        // 일부러 나간 이전 채널의 CLOSED는 무시한다.
-        if (stopped || mine !== generation) return;
-        if (status === "SUBSCRIBED") {
-          tries = 0;
-          onConnected(true);
-        } else {
-          onConnected(false);
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            leave();
-            join();
-          }, RETRY_MS[Math.min(tries++, RETRY_MS.length - 1)]);
-        }
-      });
-    });
-  };
-
-  join();
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-    leave();
-  };
-}
-
-/** 참가자 화면: 접속 중임을 알리고, 마지막 접속 시각을 남긴다. 화면이 다시 보이면 바로 다시 알린다. */
-export function useTrackPresence(userId: string) {
+export function useTrackPresence() {
   useEffect(() => {
-    let channel: RealtimeChannel | undefined;
-    const visible = () => document.visibilityState === "visible";
-    // 마지막 접속 시각은 호스트 화면의 참고 정보라 실패해도 다시 시도하지 않는다. (다음 주기에 다시 남긴다.)
-    const seen = () => {
-      if (visible()) void createClient().rpc("touch_seen");
+    // 실패해도 다음 주기에 다시 보낸다.
+    const beat = () => {
+      if (document.visibilityState === "visible") void createClient().rpc("touch_seen");
     };
-
-    const stop = joinWithRetry(
-      { config: { presence: { key: userId } } },
-      (c) => (channel = c),
-      (ok) => {
-        if (!ok) return;
-        void channel?.track({});
-        seen();
-      },
-    );
-    const timer = setInterval(seen, SEEN_MS);
-    const onVisible = () => {
-      if (!visible()) return;
-      void channel?.track({});
-      seen();
-    };
-    document.addEventListener("visibilitychange", onVisible);
+    beat();
+    const timer = setInterval(beat, BEAT_MS);
+    document.addEventListener("visibilitychange", beat);
     return () => {
-      stop();
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", beat);
     };
-  }, [userId]);
+  }, []);
 }
 
 /**
- * 사회자 화면: 접속 중인 사용자 id 목록과 채널 연결 여부. 같은 사람의 여러 화면은 한 번만 센다.
- * 한 화면에서 한 번만 불러야 한다. 같은 채널을 두 번 열면 먼저 연 쪽이 멈춘다.
+ * 사회자 화면: 가입자 목록과 접속 상태를 5초마다 읽는다.
+ * online은 접속 중인 참가자(호스트·관리자 제외)의 id, connected는 마지막 읽기가 성공했는지.
  */
 export function useOnlineUsers() {
-  const [online, setOnline] = useState<string[]>([]);
-  const [connected, setConnected] = useState(true);
+  const [users, setUsers] = useState<TeamUser[]>([]);
+  const [error, setError] = useState("");
 
-  useEffect(
-    () =>
-      joinWithRetry(
-        { config: {} },
-        (channel) => {
-          channel.on("presence", { event: "sync" }, () => setOnline(Object.keys(channel.presenceState())));
-        },
-        setConnected,
-      ),
-    [],
-  );
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const { data, error } = await createClient().rpc("admin_users");
+      if (!active) return;
+      if (data) setUsers(data as TeamUser[]);
+      setError(error ? `참가자 목록을 불러오지 못했습니다. (코드 ${error.code || "없음"})` : "");
+    };
+    void load();
+    const timer = setInterval(load, POLL_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
-  return { online, connected };
+  const online = users.filter((u) => u.online && !u.is_admin).map((u) => u.user_id);
+  return { users, online, connected: !error, error };
 }
 
 export type Presence = ReturnType<typeof useOnlineUsers>;
