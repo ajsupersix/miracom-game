@@ -8,8 +8,8 @@ export const MATCH_LABEL: Record<MatchSlot, string> = {
   final: "결승",
 };
 
-/** 서버가 종료 후 마지막 전송을 받는 시간 (DB의 3초와 같아야 한다) */
-export const GRACE_MS = 3000;
+/** 종료 후 판정까지의 여유 (DB의 1초와 같아야 한다, 0019) */
+export const GRACE_MS = 1000;
 
 export type TugStep =
   | { step: "countdown"; count: number }

@@ -131,6 +131,13 @@ describe("줄다리기 판정", () => {
     await expect(finalize(round)).rejects.toThrow("TOO_EARLY");
   });
 
+  it("마감 1초 뒤 상태를 조회하면 서버가 바로 판정하고 다음 경기를 준비할 수 있다", async () => {
+    await playRound();
+    expect(await tug()).toMatchObject({ status: "done", winner_team: "B" });
+    expect(await as(A, "select phase from get_event_state()")).toEqual([{ phase: "ended" }]);
+    await prepare(); // 준결승 2 준비
+  });
+
   it("평균 방식: 참여 인원(0번 포함) 1인당 탭 수로 비교한다", async () => {
     await playRound();
     await finalize(round);

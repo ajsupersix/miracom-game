@@ -67,14 +67,17 @@ export function useTug({ version, watch = false, team }: Options) {
     return () => clearInterval(timer);
   }, [running]);
 
-  // 대형 화면·사회자가 먼저 요청하고, 휴대폰은 둘 다 없을 때를 대비한다.
+  // 판정은 tug_state 조회 때 서버가 한다(0019). 이 호출은 예비용이다.
   const roundId = round?.round_id;
   const endsAt = round?.ends_at;
   useEffect(() => {
     if (!running || !roundId || !endsAt || offset === null) return;
-    const delay = Date.parse(endsAt) + GRACE_MS + (watch ? 200 : 3000 + Math.random() * 2000) - (Date.now() + offset);
+    const delay = Date.parse(endsAt) + GRACE_MS + (watch ? 200 : 1000 + Math.random() * 1000) - (Date.now() + offset);
     let retry: ReturnType<typeof setInterval> | undefined;
-    const finalize = () => void createClient().rpc("tug_finalize", { p_round_id: roundId });
+    const finalize = async () => {
+      const { error } = await createClient().rpc("tug_finalize", { p_round_id: roundId });
+      if (error && error.message !== "TOO_EARLY") console.error("tug_finalize", error.message);
+    };
     const timer = setTimeout(() => {
       finalize();
       retry = setInterval(finalize, 2000);
