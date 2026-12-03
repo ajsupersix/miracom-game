@@ -119,7 +119,7 @@ export default function RelayPanel({
   return (
     <section className="space-y-4" aria-label="릴레이 그림 퀴즈">
       <div className={card}>
-        <h2 className="text-xl font-bold">릴레이 그림 퀴즈 · 팀 선택</h2>
+        <h2 className="text-2xl font-bold">릴레이 그림 퀴즈 · 팀 선택</h2>
         <p className="rounded-xl border border-danger-line/60 bg-danger-fill/10 px-3 py-2 text-sm text-danger">
           이 화면에는 제시어가 보입니다. 프로젝터에 띄우지 마세요.
         </p>
@@ -164,7 +164,7 @@ export default function RelayPanel({
 
       {round && (
         <div className={card} aria-live="polite">
-          <h2 className="text-xl font-bold">
+          <h2 className="text-2xl font-bold">
             <span className={teams[round.team].text}>{teams[round.team].name}</span> · {round.round_no}/{rounds}라운드
             <span className="ml-2 text-sm font-normal text-white/70">
               {round.status === "ready" ? "준비" : round.status === "running" ? "진행 중" : "판정 끝"}
@@ -264,7 +264,7 @@ export default function RelayPanel({
                 다음 사람으로 넘기기 (접속이 끊겼을 때)
               </button>
               <div className="grid grid-cols-2 gap-2">
-                <button disabled={busy} className={`${btn} bg-emerald-500 text-ink`} onClick={() => judge("correct")}>
+                <button disabled={busy} className={`${btn} bg-success-fill text-ink`} onClick={() => judge("correct")}>
                   정답 (+{round.hint_level >= 2 ? Math.floor(points / 2) : points})
                 </button>
                 <button disabled={busy} className={`${btn} bg-danger-fill`} onClick={() => judge("wrong")}>
@@ -375,7 +375,7 @@ function RelaySettings({
 
   return (
     <form onSubmit={save} className={card}>
-      <h2 className="text-xl font-bold">릴레이 설정</h2>
+      <h2 className="text-2xl font-bold">릴레이 설정</h2>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <label>
           <span className="text-white/70">1인당 그리기 (초)</span>

@@ -73,19 +73,21 @@ export default function HostPanel({
 
   return (
     <main className="host-ui mx-auto max-w-[1760px] px-4 py-6 xl:px-20 xl:py-8">
+      {/* 이 탭은 입장 상태와 스테이지 제어가 제목 역할을 한다. 화면을 아끼려고 제목은 스크린 리더용으로만 둔다. */}
+      <h1 className="sr-only">진행</h1>
       {/* 3열: 스테이지 제어(왼쪽) · 현재 게임 진행(가운데) · 응원 점수와 사운드(오른쪽). 좁은 화면에서는 한 줄로 쌓인다. */}
       <div className="grid gap-8 xl:grid-cols-3 xl:items-start">
         <div className="space-y-6">
           {/* 리허설 때 헷갈리지 않도록 현재 입장 상태를 크게 보여 준다. */}
           <section
             className={`flex items-center justify-between gap-4 rounded-3xl p-5 ${
-              entryOpen ? "bg-emerald-500/15 ring-4 ring-emerald-400" : "bg-danger-fill/10 ring-4 ring-danger-line"
+              entryOpen ? "bg-success-fill/15 ring-4 ring-success-line" : "bg-danger-fill/10 ring-4 ring-danger-line"
             }`}
             aria-label="입장 상태"
           >
             <div>
               <p className="text-lg text-white/70">참가자 입장</p>
-              <p className={`text-3xl font-bold ${entryOpen ? "text-emerald-300" : "text-danger"}`} role="status">
+              <p className={`text-3xl font-bold ${entryOpen ? "text-success" : "text-danger"}`} role="status">
                 {entryOpen ? "오픈" : "닫힘"}
               </p>
             </div>
@@ -95,7 +97,7 @@ export default function HostPanel({
               disabled={busy}
               onClick={toggleEntry}
               className={`min-h-16 rounded-2xl px-6 text-xl font-bold transition active:scale-96 disabled:opacity-30 ${
-                entryOpen ? "border border-danger-line text-danger" : "bg-emerald-500 text-ink"
+                entryOpen ? "border border-danger-line text-danger" : "bg-success-fill text-ink"
               }`}
             >
               {entryOpen ? "입장 닫기" : "입장 열기"}
@@ -166,7 +168,7 @@ export default function HostPanel({
 
           {game?.mode === "team" && !game.config.engine && ended && !state.revealed && (
             <section className="space-y-4 rounded-3xl surface p-8">
-              <h2 className="text-xl font-bold">
+              <h2 className="text-2xl font-bold">
                 승리 팀 직접 선택
                 {state.winner_team && <span className="ml-2 text-gold">선택: {teams[state.winner_team].name}</span>}
               </h2>

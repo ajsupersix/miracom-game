@@ -21,8 +21,8 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
   const live = state.phase === "live";
 
   return (
-    <main className="host-ui mx-auto max-w-[1100px] px-4 py-6 xl:py-10">
-      <h1 className="mb-6 text-[32px] font-bold">게임 설정</h1>
+    <main className="host-ui mx-auto max-w-[1760px] px-4 py-6 xl:px-20 xl:py-10 [&>*]:max-w-[1100px]">
+      <h1 className="mb-8 text-[40px] font-bold">게임 설정</h1>
       <div role="tablist" aria-label="게임" className="mb-8 flex flex-wrap gap-2">
         {[...games.map((g) => ({ id: g.id, title: g.title })), { id: COMMON, title: "공통" }].map((t) => (
           <button
@@ -52,7 +52,7 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
         )}
         {game && !game.config.engine && (
           <section className="space-y-3 rounded-3xl surface p-8">
-            <h2 className="text-xl font-bold">{game.title}</h2>
+            <h2 className="text-2xl font-bold">{game.title}</h2>
             <p className="text-white/70">{game.description}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-lg">
               <dt className="text-white/70">도전 횟수</dt>
@@ -68,7 +68,7 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
           <>
             <ScoringSettings busy={busy} run={run} only="individual" />
             <section className="space-y-3 rounded-3xl surface p-8">
-              <h2 className="text-xl font-bold">스테이지 순서</h2>
+              <h2 className="text-2xl font-bold">스테이지 순서</h2>
               <ol className="flex flex-wrap gap-2 text-lg">
                 {stages.map((s, i) => (
                   <li key={s.id} className="rounded-full border border-white/20 px-4 py-1">
@@ -79,7 +79,7 @@ export default function GamesTab({ games, stages, initial }: { games: Game[]; st
               <p className="text-sm text-white/65">진행 중에는 진행 탭에서 이전/다음으로 이동하세요.</p>
             </section>
             <section className="space-y-3 rounded-3xl surface p-8">
-              <h2 className="text-xl font-bold">응원 점수 빠른 버튼</h2>
+              <h2 className="text-2xl font-bold">응원 점수 빠른 버튼</h2>
               <p className="text-lg">점수 {QUICK_POINTS.map(signed).join(" · ")}</p>
               <p className="text-lg">사유 {QUICK_REASONS.join(" · ")}</p>
               <p className="text-sm text-white/65">진행 탭의 응원 점수에서 쓰는 목록입니다.</p>

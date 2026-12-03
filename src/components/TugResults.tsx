@@ -73,7 +73,7 @@ function TeamCard({ team, round, win, big }: { team: Team; round: TugRoundResult
       <div className={`flex items-center justify-center gap-1 ${teams[team].text}`}>
         {win && (
           <span className="shrink-0" aria-label="승리">
-            👑
+            🏆
           </span>
         )}
         <TeamName name={teams[team].name} size={big ? "3.2cqh" : "1.125rem"} className="text-center" />

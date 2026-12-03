@@ -1,10 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-/** 은은하게 내리는 눈. 동작 줄이기 설정이면 그리지 않는다. */
+/** 은은하게 내리는 눈. 동작 줄이기 설정이거나 호스트(작업) 화면이면 그리지 않는다. */
 export default function Snowfall() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const off = usePathname().startsWith("/host");
 
   useEffect(() => {
     const canvas = ref.current;
@@ -49,7 +51,8 @@ export default function Snowfall() {
       cancelAnimationFrame(frame);
       removeEventListener("resize", resize);
     };
-  }, []);
+  }, [off]);
 
+  if (off) return null;
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-0" />;
 }

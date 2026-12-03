@@ -13,6 +13,7 @@ import { useMyTeam } from "@/hooks/useMyTeam";
 import { useTrackPresence } from "@/hooks/usePresence";
 import { useTeamScores } from "@/hooks/useTeamScores";
 import type { EventInfo } from "@/lib/event-info";
+import { MEDALS } from "@/lib/medals";
 import { rankTeams, winnerOf } from "@/lib/teams";
 import type { EventState, Game, Team } from "@/lib/types";
 import IndividualPlay from "./IndividualPlay";
@@ -115,7 +116,7 @@ function Screen({
   if (state.revealed) {
     return (
       <main className="mx-auto max-w-xl px-4 py-6">
-        <h1 className="mb-4 text-center text-2xl font-bold text-gold">{state.title} 결과</h1>
+        <h1 className="mb-4 text-center text-3xl font-bold text-gold">{state.title} 결과</h1>
         <Scores version={state.version} />
         <Ranking game={game} userId={userId} />
       </main>
@@ -171,8 +172,8 @@ function Final({ version }: { version: number }) {
         {ranked.map(({ team, rank, points }) => (
           <li
             key={team}
-            className={`flex items-center gap-3 rounded-2xl border px-4 ${
-              scores && rank === 1 ? "surface-hero py-5" : "surface border-white/15 py-3"
+            className={`flex items-center gap-3 rounded-2xl border px-4 ${scores && rank === 1 ? "py-5" : "py-3"} ${
+              scores && MEDALS[rank - 1] ? MEDALS[rank - 1].className : "surface border-white/15"
             }`}
           >
             <span className="w-9 text-center text-2xl font-bold tabular-nums" aria-label={`${rank}위`}>

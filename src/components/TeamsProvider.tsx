@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { readableTeamText, textOnTeam } from "@/lib/teams";
 import type { Team, TeamInfo } from "@/lib/types";
 
 const POLL_MS = 5000;
@@ -32,7 +33,8 @@ function teamCss(list: TeamInfo[]) {
       const c = /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : FALLBACK_COLOR;
       const id = safe(t.team);
       return (
-        `.team-${id}-text{color:${c}}.team-${id}-bg{background-color:${c}}` +
+        // 글자는 바탕에서 읽히도록 보정하고, 팀 색 바탕 위 글자는 흰색/검정 중 읽히는 쪽을 쓴다.
+        `.team-${id}-text{color:${readableTeamText(c)}}.team-${id}-bg{background-color:${c};color:${textOnTeam(c)}}` +
         `.team-${id}-border{border-color:${c}}.team-${id}-soft{background-color:color-mix(in srgb,${c} 20%,transparent)}`
       );
     })

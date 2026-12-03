@@ -12,7 +12,7 @@ export default function WelcomeLive({ initial }: { initial: EventInfo }) {
   return (
     <>
       {info.welcome_message && (
-        <p className="whitespace-pre-line text-center text-xl leading-relaxed text-white/90 wrap-anywhere">
+        <p className="whitespace-pre-line text-center text-lg leading-relaxed text-white/90 wrap-anywhere">
           {info.welcome_message}
         </p>
       )}

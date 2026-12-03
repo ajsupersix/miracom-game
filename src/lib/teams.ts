@@ -39,3 +39,34 @@ export function parseEmails(text: string) {
   }
   return { emails: [...emails], invalid };
 }
+
+/** "#rrggbb"의 상대 휘도(WCAG) */
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const hex2 = (n: number) => Math.round(n).toString(16).padStart(2, "0");
+
+/**
+ * 남색 바탕 위에 쓰는 팀 색 글자. 너무 어두우면 흰색을 조금씩 섞어 밝힌다.
+ * 기준 휘도 0.25는 남색(#0a1633) 대비 약 5:1. 바탕의 파란 빛과 프로젝터를 감안해 4.5:1보다 여유를 둔다.
+ */
+export function readableTeamText(hex: string) {
+  for (let t = 0; t < 1; t += 0.05) {
+    const mixed =
+      "#" + [1, 3, 5].map((i) => hex2(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + 255 * t)).join("");
+    if (luminance(mixed) >= 0.25) return mixed;
+  }
+  return "#ffffff";
+}
+
+/** 팀 색 바탕 위 글자색: 흰색과 검정(ink) 중 대비가 큰 쪽 */
+export function textOnTeam(hex: string) {
+  const l = luminance(hex);
+  const ink = luminance("#1d1d1d");
+  return 1.05 / (l + 0.05) >= (l + 0.05) / (ink + 0.05) ? "#ffffff" : "#1d1d1d";
+}

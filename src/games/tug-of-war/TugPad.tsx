@@ -72,7 +72,7 @@ export default function TugPad({ team, taps, view, onTap, children }: Props) {
           }}
           className={`flex aspect-square shrink-0 touch-manipulation flex-col items-center justify-center rounded-[50%] border-8 font-bold text-white [-webkit-tap-highlight-color:transparent] ${
             done ? "h-[min(90vw,32rem,45dvh)]" : "h-[min(90vw,32rem,62dvh)]"
-          } ${running ? `${teams[team].bg} border-white/70 shadow-2xl` : "border-white/10 bg-neutral-600 text-white/80"}`}
+          } ${running ? `${teams[team].bg} border-white/70 shadow-2xl` : `${teams[team].border} bg-white/10 text-white/80`}`}
         >
           {view.mode === "countdown" && (
             <span className="text-[9rem] leading-none tabular-nums" aria-live="assertive">

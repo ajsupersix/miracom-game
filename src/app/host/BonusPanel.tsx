@@ -63,7 +63,7 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
 
   return (
     <section className="space-y-4 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">응원 점수</h2>
+      <h2 className="text-2xl font-bold">응원 점수</h2>
 
       {compact && (
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="text-lg text-white/70 underline">
@@ -168,7 +168,7 @@ export default function BonusPanel({ items, compact = false }: { items: TeamBonu
                   <button
                     disabled={busy}
                     onClick={() => cancel(item)}
-                    className="w-12 rounded-lg border border-danger-line/60 py-1 text-xs text-danger disabled:opacity-40"
+                    className="w-12 rounded-lg border border-danger-line/60 py-2 text-xs text-danger disabled:opacity-40"
                   >
                     취소
                   </button>

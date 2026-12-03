@@ -13,7 +13,7 @@ export default function TeamsTab({ initial, users, emails }: { initial: EventSta
 
   return (
     <main className="host-ui mx-auto max-w-[1760px] px-4 py-6 xl:px-20 xl:py-10">
-      <h1 className="mb-8 text-[32px] font-bold">팀 배정</h1>
+      <h1 className="mb-8 text-[40px] font-bold">팀 배정</h1>
       {message && (
         <p role="status" className="mb-4 text-gold">
           {message}

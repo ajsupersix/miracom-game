@@ -53,7 +53,7 @@ function MatchCard({ match, next, big, compact }: { match: TugMatch; next: boole
       }
       aria-current={next ? "step" : undefined}
     >
-      <p className={`mb-1 font-bold text-gold ${big ? "text-2xl" : "text-xs"}`}>
+      <p className={`mb-1 font-bold text-gold ${big ? "text-[32px]" : "text-xs"}`}>
         {MATCH_LABEL[match.slot]}
         {next && <span className="ml-1 text-white/80">· 다음</span>}
         {done && <span className="ml-1 text-white/70">· 종료</span>}

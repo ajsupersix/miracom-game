@@ -42,7 +42,7 @@ export default function SoundPanel() {
 
   return (
     <section className="space-y-3 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">대시보드 사운드</h2>
+      <h2 className="text-2xl font-bold">대시보드 사운드</h2>
       <label className="block">
         <span className="flex justify-between text-sm text-white/70">
           <span>음량</span>

@@ -114,7 +114,7 @@ export default function RelayPlay({ userId, team, version, ended }: Props) {
     <main className="mx-auto flex max-w-xl flex-col gap-3 px-4 py-4 text-center" aria-live="polite">
       {head}
       {round.role === "drawer" && round.word && (
-        <p className="rounded-2xl border border-gold/60 bg-gold/10 py-3 text-lg text-white/80">
+        <p className="surface rounded-2xl border border-gold/60 py-3 text-lg text-white/80">
           제시어 <strong className="ml-1 text-3xl text-gold">{round.word}</strong>
         </p>
       )}
@@ -146,7 +146,8 @@ function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: 
       <Screen title="당신은 정답자!" titleClass="text-gold">
         {head}
         <p className="text-lg">팀원들의 그림을 보고 제시어를 맞혀 주세요.</p>
-        <p className="text-white/70">제시어는 보이지 않아요. 시작하면 앞의 화면을 봐 주세요.</p>
+        <p className="text-2xl font-bold">시작하면 앞의 화면을 보세요</p>
+        <p className="text-white/70">제시어는 이 화면에 나오지 않아요.</p>
       </Screen>
     );
   }
@@ -159,7 +160,7 @@ function Ready({ round, mine, head }: { round: RelayState; mine: boolean; head: 
         </p>
         <ol className="w-full space-y-1 text-left">
           {round.turns.map((t) => (
-            <li key={t.seq} className="rounded-xl bg-white/10 px-4 py-2">
+            <li key={t.seq} className="surface rounded-2xl px-4 py-2">
               <span className="mr-2 text-gold">{t.seq}번</span>
               {t.name ?? "참가자"}
             </li>

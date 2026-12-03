@@ -59,7 +59,7 @@ export default function ScoringSettings({
 
   return (
     <form onSubmit={save} className="space-y-3 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">
+      <h2 className="text-2xl font-bold">
         {only === "tug" ? "줄다리기 순위별 배점" : only === "individual" ? "개인전 배점 방식" : "배점 설정"}
       </h2>
       {only !== "individual" && (

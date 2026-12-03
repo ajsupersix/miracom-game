@@ -14,7 +14,7 @@ export default function TugSettings({ game, live, busy, run }: { game: Game; liv
 
   return (
     <section className="space-y-3 rounded-3xl surface p-8">
-      <h2 className="text-xl font-bold">줄다리기 판정 방식</h2>
+      <h2 className="text-2xl font-bold">줄다리기 판정 방식</h2>
       <div className="grid grid-cols-2 gap-3">
         {(
           [

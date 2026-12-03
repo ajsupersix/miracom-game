@@ -43,13 +43,10 @@ export default function BonusOverlay({ current, onDone }: { current?: TeamBonus;
             transition={{ type: "spring", stiffness: 180, damping: 14 }}
             className={`max-w-[100cqh] rounded-[4cqh] border-[0.8cqh] bg-navy/95 px-[6cqh] py-[4cqh] text-center shadow-[0_0_8cqh_rgba(0,0,0,0.6)] ${teams[current.team].border}`}
           >
-            <p className="text-[9cqh] leading-none" aria-hidden>
-              {positive ? "🎉" : "📉"}
-            </p>
-            <div className="mt-[1.5cqh]">
+            <div>
               <TeamName name={teams[current.team].name} size="8cqh" className={`text-center ${teams[current.team].text}`} />
             </div>
-            <p className={`text-[14cqh] font-bold leading-tight tabular-nums ${positive ? "gold-text" : "text-white"}`}>
+            <p className={`text-[14cqh] font-bold leading-tight tabular-nums ${positive ? "gold-text gold-shimmer" : "text-white"}`}>
               {signed(current.points)}점!
             </p>
             {current.reason && <p className="mt-[1cqh] text-[6cqh] font-bold text-white wrap-anywhere">{current.reason}</p>}

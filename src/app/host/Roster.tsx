@@ -127,10 +127,10 @@ export default function Roster({ live }: { live: boolean }) {
               {/* 접속 상태는 색 점과 글자로 함께 보인다. (색만으로 구분하지 않는다) */}
               <span
                 aria-hidden
-                className={`size-2.5 shrink-0 rounded-full ${isOnline ? "bg-emerald-400" : "border-2 border-white/55"}`}
+                className={`size-2.5 shrink-0 rounded-full ${isOnline ? "bg-success-line" : "border-2 border-white/55"}`}
               />
               <span className="truncate font-bold">{name}</span>
-              <span className={`shrink-0 text-xs ${isOnline ? "text-emerald-300" : "text-white/65"}`}>
+              <span className={`shrink-0 text-xs ${isOnline ? "text-success" : "text-white/65"}`}>
                 {isOnline ? "접속" : `끊김 · ${ago(u.last_seen_at)}`}
               </span>
             </span>
@@ -192,7 +192,7 @@ export default function Roster({ live }: { live: boolean }) {
   return (
     <>
       <section>
-        <h2 className="mb-2 text-xl font-bold">
+        <h2 className="mb-2 text-2xl font-bold">
           접속 중 <span className="text-gold">{onlinePlayers.length}명</span>
           <span className="ml-2 text-base font-normal text-white/70">/ 가입 {players.length}명</span>
         </h2>
@@ -241,7 +241,7 @@ export default function Roster({ live }: { live: boolean }) {
         </div>
 
         <div>
-          <h2 className="mb-1 text-xl font-bold">팀별 인원</h2>
+          <h2 className="mb-1 text-2xl font-bold">팀별 인원</h2>
           <ul className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             {TEAM_IDS.map((id) => {
               const over = teams[id].members > teams[id].capacity;
@@ -266,7 +266,7 @@ export default function Roster({ live }: { live: boolean }) {
         )}
 
         <div>
-          <h2 className="text-xl font-bold">
+          <h2 className="text-2xl font-bold">
             미배정 <span className="text-gold">{unassigned.length}명</span>
           </h2>
           {unassigned.length === 0 ? (
@@ -277,7 +277,7 @@ export default function Roster({ live }: { live: boolean }) {
         </div>
 
         <div>
-          <h2 className="text-xl font-bold">배정 완료 {assigned.length}명</h2>
+          <h2 className="text-2xl font-bold">배정 완료 {assigned.length}명</h2>
           <ul className="divide-y divide-white/10">{assigned.map(row)}</ul>
         </div>
       </section>

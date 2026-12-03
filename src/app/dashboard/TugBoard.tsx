@@ -58,7 +58,7 @@ export function TugLive({
         <TugScene round={round} step={step} loaded={loaded} winner={null} upcoming={upcoming} />
       </div>
       <div className="w-[380px] shrink-0">
-        <h2 className="mb-8 text-[32px] font-bold text-gold">토너먼트</h2>
+        <h2 className="mb-8 text-[40px] font-bold text-gold">토너먼트</h2>
         <TugBracket bracket={bracket} big />
       </div>
     </div>

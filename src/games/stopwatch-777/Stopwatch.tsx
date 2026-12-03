@@ -257,7 +257,7 @@ export default function Stopwatch({ game, initialAttempts, open }: PlayProps) {
           else if (pressedIn === "sendFailed") void send();
           else void start();
         }}
-        className={`h-32 w-full touch-manipulation rounded-3xl text-4xl font-bold shadow-lg transition active:scale-96 disabled:opacity-50 ${
+        className={`h-32 w-full touch-manipulation rounded-2xl text-4xl font-bold transition active:scale-96 disabled:opacity-50 ${
           phase === "running" ? "bg-gold text-ink" : "bg-brand text-white"
         }`}
       >
