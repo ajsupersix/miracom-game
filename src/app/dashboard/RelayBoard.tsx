@@ -206,11 +206,14 @@ function Standings({ summary }: { summary: ReturnType<typeof useRelaySummary> })
   );
 }
 
+const LAND_EARLY_MS = 3500;
+
 /** 정답자 룰렛 추첨과 그리기 순서 발표 */
 function Announce({ round, serverNow }: { round: RelayState; serverNow: number }) {
   const teams = useTeams();
   const team = teams[round.team];
-  const announced = !!round.announce_at && serverNow >= Date.parse(round.announce_at);
+  // 서버 공개 시각(배정 후 5초)보다 앞당겨 멈춰서, 이름이 도는 연출이 약 3초에 끝난다. (대시보드는 관리자라 정답자를 미리 받는다.)
+  const announced = !!round.announce_at && serverNow >= Date.parse(round.announce_at) - LAND_EARLY_MS;
   const guesser = announced ? (round.guesser?.name ?? null) : null;
   // 그리기 순서는 룰렛이 정답자에게 멈추는 순간 함께 보여 준다.
   const rouletteKey = `${round.round_id}:${round.announce_at}`;
@@ -270,7 +273,10 @@ function Roulette({
     onLandedRef.current = onLanded;
   });
 
+  // 상태를 1초마다 다시 읽으면 배열이 새로 만들어진다. 내용이 같으면 감속을 처음부터 다시 하지 않도록 문자열로 비교한다.
+  const namesKey = names.join("\n");
   useEffect(() => {
+    const names = namesKey ? namesKey.split("\n") : [];
     if (!names.length) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
@@ -299,7 +305,7 @@ function Roulette({
       active = false;
       clearTimeout(timer);
     };
-  }, [names, landOn]);
+  }, [namesKey, landOn]);
 
   useEffect(() => {
     if (landed) {
