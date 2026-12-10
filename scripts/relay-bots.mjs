@@ -106,14 +106,14 @@ function shapesFor(seq) {
   return [lerp([0.1, 0.85], [0.5, 0.65], 25), lerp([0.5, 0.65], [0.9, 0.85], 25)];
 }
 
-/** 자기 차례 동안 선을 80ms마다 보내고, 2초마다 DB에 저장한다. */
+/** 자기 차례 동안 선을 300ms마다 보내고, 2초마다 DB에 저장한다. */
 async function drawTurn(bot, round, turn, channel, offset) {
   const nowS = () => Date.now() + offset;
   while (nowS() < Date.parse(turn.starts_at)) await sleep(50);
   const end = Date.parse(turn.ends_at) - 600;
   const shapes = shapesFor(turn.seq).map((pts, i) => ({ id: `${bot.label}-${turn.seq}-${i}`, pts: round4(pts) }));
   const total = shapes.reduce((n, s) => n + s.pts.length, 0);
-  const perChunk = Math.max(1, Math.ceil((total * 80) / Math.max(end - nowS(), 500)));
+  const perChunk = Math.max(1, Math.ceil((total * 300) / Math.max(end - nowS(), 500)));
   const local = [];
   let lastSave = nowS();
   let sent = 0;
@@ -130,7 +130,7 @@ async function drawTurn(bot, round, turn, channel, offset) {
         lastSave = nowS();
         await bot.client.rpc("rr_save_strokes", { p_round_id: round.round_id, p_seq: turn.seq, p_strokes: local });
       }
-      await sleep(80);
+      await sleep(300);
     }
   }
   const { error } = await bot.client.rpc("rr_save_strokes", { p_round_id: round.round_id, p_seq: turn.seq, p_strokes: local });

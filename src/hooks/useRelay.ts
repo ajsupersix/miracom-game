@@ -78,7 +78,7 @@ type Outgoing = { seq: number; chunks: Chunk[] };
 /**
  * 라운드의 그림. 그리는 사람이 보낸 선을 실시간으로 받고(Broadcast),
  * 처음 들어왔거나 연결이 끊겼다 돌아오면 DB에 저장된 그림으로 채운다.
- * 내 차례에는 draw()로 그리면 화면에 바로 반영하고 80ms마다 묶어 보내며, 2초마다 DB에 스냅샷을 저장한다.
+ * 내 차례에는 draw()로 그리면 화면에 바로 반영하고 300ms마다 묶어 보내며, 2초마다 DB에 스냅샷을 저장한다.
  */
 export function useRelayDrawing(round: RelayState | null, serverNow: number) {
   const roundId = round?.round_id ?? null;
@@ -123,7 +123,7 @@ export function useRelayDrawing(round: RelayState | null, serverNow: number) {
   // 저장본: 라운드가 바뀔 때, 상태가 바뀔 때, 그리고 진행 중에는 주기적으로
   useEffect(() => {
     const first = setTimeout(loadSaved, 0);
-    const poll = running ? setInterval(loadSaved, 3000) : undefined;
+    const poll = running ? setInterval(loadSaved, 6000) : undefined;
     return () => {
       clearTimeout(first);
       clearInterval(poll);
@@ -182,7 +182,7 @@ export function useRelayDrawing(round: RelayState | null, serverNow: number) {
     dirty.current = seq;
   }, []);
 
-  /** 내가 그리는 차례에만 켠다: 80ms마다 전송, 2초마다 저장, 끝나면 마지막 저장 후 해제 함수를 돌려준다. */
+  /** 내가 그리는 차례에만 켠다: 300ms마다 전송, 2초마다 저장, 끝나면 마지막 저장 후 해제 함수를 돌려준다. */
   const startSending = useCallback(
     (seq: number) => {
       const send = setInterval(flush, FLUSH_MS);

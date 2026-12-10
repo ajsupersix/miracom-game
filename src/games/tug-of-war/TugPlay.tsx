@@ -13,8 +13,8 @@ import { MATCH_LABEL, addTap, emptyBuckets, mergeBuckets, sum, tugResult, tugSte
 import type { Team } from "@/lib/types";
 import TugPad, { type PadView } from "./TugPad";
 
-/** 탭을 모아 보내는 간격 */
-const SEND_MS = 400;
+/** 탭을 모아 보내는 간격. 마지막 탭이 반영되려면 판정 여유(GRACE_MS, 1초)보다 짧아야 한다. */
+const SEND_MS = 600;
 
 type Local = { roundId: string; buckets: number[]; dirty: boolean };
 

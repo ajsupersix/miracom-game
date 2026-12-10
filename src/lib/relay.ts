@@ -4,8 +4,8 @@ import type { RelayState, RelayStroke, RelayTurn } from "./types";
 export const CANVAS_RATIO = 4 / 3;
 /** 연필 굵기: 캔버스 너비 대비 */
 export const PEN_WIDTH = 0.008;
-/** 그리는 중인 선을 모아서 보내는 간격(ms) */
-export const FLUSH_MS = 80;
+/** 그리는 중인 선을 모아서 보내는 간격(ms). Realtime 무료 한도(초당 100개)는 받는 화면 수만큼 곱해서 센다. */
+export const FLUSH_MS = 300;
 /** 진행 중인 그림을 DB에 스냅샷으로 저장하는 간격(ms). 새로 들어온 화면이 이어서 볼 수 있게 한다. */
 export const SNAPSHOT_MS = 2000;
 
