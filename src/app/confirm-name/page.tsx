@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Logo from "@/components/Logo";
+import { getClaims } from "@/lib/auth";
 import { safePath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import NameForm from "./NameForm";
@@ -7,13 +8,13 @@ import NameForm from "./NameForm";
 export default async function ConfirmNamePage({ searchParams }: PageProps<"/confirm-name">) {
   const next = safePath((await searchParams).next);
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data) redirect("/login");
+  const claims = await getClaims(supabase);
+  if (!claims) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("id").eq("id", data.claims.sub).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("id").eq("id", claims.sub).maybeSingle();
   if (profile) redirect(next);
 
-  const meta = data.claims.user_metadata ?? {};
+  const meta = claims.user_metadata ?? {};
   const defaultName = String(meta.full_name ?? meta.name ?? "").slice(0, 20);
 
   return (

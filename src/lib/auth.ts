@@ -1,12 +1,19 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 import type { Team } from "./types";
 
+/** 로그인 정보. 비로그인이면 undefined, 서버 장애로 확인하지 못하면 오류를 던져 "다시 시도" 화면이 뜬다. */
+export async function getClaims(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data, error } = await supabase.auth.getClaims();
+  if (isAuthRetryableFetchError(error)) throw error;
+  return data?.claims;
+}
+
 /** 로그인 + 이름 확인을 마친 사용자만 통과시킨다. */
 export async function requireProfile(next = "/") {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const userId = data?.claims.sub;
+  const userId = (await getClaims(supabase))?.sub;
   if (!userId) redirect(`/login?next=${encodeURIComponent(next)}`);
 
   const { data: profile, error } = await supabase

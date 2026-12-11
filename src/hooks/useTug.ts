@@ -11,7 +11,7 @@ type Options = {
   version: number;
   /** 대형 화면·사회자: 합계 방송을 구독하고 1초마다 조회한다. */
   watch?: boolean;
-  /** 내 팀. 지금 경기에 나오지 않는 팀이면 응원하는 쪽이므로 watch처럼 실시간으로 따라간다. */
+  /** 내 팀. 지금 경기에 나오지 않는 팀이면 응원하는 쪽이므로 합계 방송을 구독한다. */
   team?: Team;
 };
 
@@ -36,12 +36,13 @@ export function useTug({ version, watch = false, team }: Options) {
     };
     void load();
     // 휴대폰은 상태 변경을 놓친 경우에 대비해 드물게만 조회한다.
-    const poll = setInterval(load, live ? 1000 : 4000);
+    // 응원하는 휴대폰은 수가 많고 줄 위치를 방송으로 받으므로 1초마다 묻지 않는다. (DB 과부하 방지)
+    const poll = setInterval(load, watch ? 1000 : spectating ? 3000 : 4000);
     return () => {
       active = false;
       clearInterval(poll);
     };
-  }, [version, live]);
+  }, [version, watch, spectating]);
 
   useEffect(() => {
     if (!live) return;

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "@/lib/supabase/env";
 
@@ -37,7 +38,9 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  // 서버 장애로 확인하지 못한 것은 비로그인이 아니다. /login으로 보내지 않고, 페이지가 다시 확인해 "다시 시도" 화면을 보여 준다.
+  if (isAuthRetryableFetchError(error)) return response;
   const { pathname, search } = request.nextUrl;
   const redirectTo = (target: URL) => {
     const redirect = NextResponse.redirect(target);
